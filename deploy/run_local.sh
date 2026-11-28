@@ -12,7 +12,7 @@
 # Optional, in backend/.env (git-ignored): GEMINI_API_KEY=...   (better speech-to-text)
 # Optional env: GITHUB_TOKEN=... (Contents: Read and write) -> also writes the new address into
 #   frontend/server.json on main, so the Vercel site follows it automatically.
-# Optional env: PORT (8000), RSL_MODEL (mvit32-2 | mvit16-4 lighter), ENABLE_ASL (1), SIGN_STRIDE (16).
+# Optional env: PORT (8000), RSL_MODEL (mvit16-4 default on CPU | mvit32-2 more accurate), ENABLE_ASL (1), SIGN_STRIDE (16).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -79,7 +79,7 @@ if [[ "$(cat "$STAMP" 2>/dev/null)" != "$WANT" ]]; then
 fi
 
 # 3. Settings shared by the model download and the server.
-RSL_MODEL="${RSL_MODEL:-mvit32-2}"
+RSL_MODEL="${RSL_MODEL:-mvit16-4}"          # CPU: ~3 s per word vs ~7 s for mvit32-2
 export SIGN_VARIANTS="rsl=$RSL_MODEL,asl=signflow-a"
 export SIGN_LANGUAGES_ENABLED="$([[ "${ENABLE_ASL:-1}" == 1 ]] && echo rsl,asl || echo rsl)"
 export SIGN_STRIDE="${SIGN_STRIDE:-16}"           # CPU: fewer inferences per second of video

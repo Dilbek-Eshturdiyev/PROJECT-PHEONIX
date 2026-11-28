@@ -30,6 +30,6 @@ Shu manzilni ochsang, sayt to'liq ishlaydi (sayt ham, API ham bitta manzilda).
 
 - Kompyuter yoqiq va internetga ulangan turishi kerak. Yopsang, sayt "demo rejim"ga o'tadi.
 - Har qayta ishga tushirganda manzil o'zgaradi. `GITHUB_TOKEN` bersang, skript yangi manzilni `frontend/server.json`ga o'zi yozadi va Vercel 1 daqiqada yangilanadi.
-- CPU GPU'dan sekinroq: bitta so'z bir necha soniyada chiqadi. Tezroq kerak bo'lsa: `RSL_MODEL=mvit16-4 ./deploy/run_local.sh` (2 baravar yengil, aniqlik biroz past).
+- CPU GPU'dan sekinroq: bitta so'z bir necha soniyada chiqadi. Standart model `mvit16-4` (Ryzen 5 7520U da ~3 soniya/so'z). Aniqroq, lekin sekinroq (~7 soniya): `RSL_MODEL=mvit32-2 ./deploy/run_local.sh`.
 - Gemini (yaxshiroq ovoz → matn) uchun `backend/.env` fayliga `GEMINI_API_KEY=...` yoz. Bo'lmasa Whisper ishlatiladi.
 - Fayllar `~/.phoenix` papkasida turadi. O'chirib tashlasang hammasi tozalanadi.
