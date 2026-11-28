@@ -128,13 +128,14 @@ def fakes(app):
 
 async def test_providers(client):
     r = await client.get("/api/auth/providers")
-    assert r.json() == {"google": {"client_id": AUD}, "github": {"client_id": "Iv1.abc"}}
+    assert r.json() == {"google": {"client_id": AUD, "redirect": False},
+                        "github": {"client_id": "Iv1.abc", "redirect": False}, "redirect_uris": []}
 
 
 async def test_providers_off_by_default(app, client):
     app.state.settings.google_client_ids = ""
     app.state.settings.github_client_id = ""
-    assert (await client.get("/api/auth/providers")).json() == {"google": None, "github": None}
+    assert (await client.get("/api/auth/providers")).json() == {"google": None, "github": None, "redirect_uris": []}
     r = await client.post("/api/auth/google", json={"id_token": "x" * 30})
     assert r.status_code == 503 and r.json()["error"]["code"] == "auth_unavailable"
 
@@ -238,3 +239,115 @@ async def test_github_device_proxy(client, fakes, app):
     assert r.status_code == 200 and r.json()["user"]["email"] == "dev@x.uz" and r.json()["token"]
     r = await client.post("/api/auth/github/poll", json={"device_code": "dc-expired-0000"})
     assert r.status_code == 410 and r.json()["error"]["code"] == "code_expired"
+
+
+# ---------- Website redirect sign-in: one-time code -> session ----------
+SITE = "https://phoenix.example.uz/"
+VERIFIER = "v" * 64
+
+
+@pytest.fixture
+def web(app):
+    """Secrets set, Google/GitHub token endpoints mocked."""
+    s = app.state.settings
+    s.google_client_secret, s.github_client_secret = "g-secret", "gh-secret"
+    seen = []
+
+    def h(req):
+        seen.append(req)
+        if req.url.host == "oauth2.googleapis.com":
+            form = dict(x.split("=", 1) for x in req.content.decode().split("&"))
+            assert form["client_secret"] == "g-secret" and form["grant_type"] == "authorization_code"
+            if form["code"] == "used":
+                return httpx.Response(400, json={"error": "invalid_grant", "error_description": "Bad Request"})
+            return httpx.Response(200, json={"id_token": f"g-sub-web1:{form['code']}@x.uz", "access_token": "ya29"})
+        if req.url.path == "/login/oauth/access_token":
+            body = json.loads(req.content)
+            assert body["client_secret"] == "gh-secret" and body["client_id"] == "Iv1.abc"
+            if body["code"] == "used":
+                return httpx.Response(200, json={"error": "bad_verification_code"})
+            return httpx.Response(200, json={"access_token": f"424242424242:{body['code']}@x.uz"})
+        return httpx.Response(404)
+
+    app.state.oauth_http = lambda: httpx.AsyncClient(transport=httpx.MockTransport(h))
+    return seen
+
+
+async def test_providers_report_redirect_ready(client, web, app):
+    app.state.settings.auth_redirect_uris = SITE
+    r = (await client.get("/api/auth/providers")).json()
+    assert r["google"]["redirect"] and r["github"]["redirect"] and r["redirect_uris"] == [SITE]
+
+
+async def test_google_code_login(client, fakes, web):
+    r = await client.post("/api/auth/google/code",
+                          json={"code": "temur", "redirect_uri": SITE, "code_verifier": VERIFIER})
+    assert r.status_code == 200, r.text
+    assert r.json()["user"]["email"] == "temur@x.uz" and r.json()["token"]
+    form = web[0].content.decode()
+    assert f"code_verifier={VERIFIER}" in form and "redirect_uri=https%3A%2F%2Fphoenix.example.uz%2F" in form
+
+
+async def test_github_code_login(client, fakes, web):
+    r = await client.post("/api/auth/github/code", json={"code": "dev", "redirect_uri": SITE})
+    assert r.status_code == 200, r.text
+    assert r.json()["user"]["providers"] == ["github"] and r.json()["user"]["email"] == "dev@x.uz"
+    assert json.loads(web[0].content)["redirect_uri"] == SITE
+
+
+@pytest.mark.parametrize("prov", ["google", "github"])
+async def test_used_code_is_401(client, fakes, web, prov):
+    r = await client.post(f"/api/auth/{prov}/code", json={"code": "used", "redirect_uri": SITE})
+    assert r.status_code == 401 and r.json()["error"]["code"] == "invalid_code"
+
+
+@pytest.mark.parametrize("prov", ["google", "github"])
+async def test_code_login_needs_secret(client, fakes, prov):
+    r = await client.post(f"/api/auth/{prov}/code", json={"code": "abcd", "redirect_uri": SITE})
+    assert r.status_code == 503 and r.json()["error"]["code"] == "auth_unavailable"
+
+
+@pytest.mark.parametrize("uri,registered", [
+    ("http://evil.example/", ""),               # not https
+    ("https://site.uz/#x", ""),                 # fragment
+    ("https://other.uz/", SITE),                # not in the registered list
+])
+async def test_redirect_uri_is_checked(client, fakes, web, app, uri, registered):
+    app.state.settings.auth_redirect_uris = registered
+    r = await client.post("/api/auth/google/code", json={"code": "abcd", "redirect_uri": uri})
+    assert r.status_code == 400 and r.json()["error"]["code"] == "redirect_not_allowed"
+    assert web == []  # never reached Google
+
+
+async def test_localhost_redirect_allowed_for_development(client, fakes, web):
+    r = await client.post("/api/auth/github/code", json={"code": "loc", "redirect_uri": "http://localhost:5173/"})
+    assert r.status_code == 200, r.text
+
+
+async def test_code_login_adopts_device_history(client, fakes, web, app):
+    from app.history_store import save_history
+
+    dev = uuid.uuid4()
+    async with app.state.sessionmaker() as db:
+        await save_history(db, dev, "sign_to_text", "rsl", "Rahmat", ["Спасибо"])
+    r = await client.post("/api/auth/google/code", json={"code": "hist", "redirect_uri": SITE},
+                          headers={"X-Client-Id": str(dev)})
+    assert r.json()["adopted_history"] == 1
+
+
+async def test_google_exchange_unreachable():
+    from app.auth.providers import google_exchange_code
+
+    def boom(req):
+        raise httpx.ConnectError("down")
+
+    with pytest.raises(ProviderUnavailable):
+        await google_exchange_code("c", "id", "s", SITE, None, httpx.AsyncClient(transport=httpx.MockTransport(boom)))
+
+
+def test_redirect_uris_from_config_file(tmp_path):
+    from app.config import Settings
+
+    f = tmp_path / "auth.json"
+    f.write_text(json.dumps({"web_redirect_uris": ["https://a.uz/", "https://b.uz/"]}))
+    assert Settings(auth_config_path=str(f)).auth_redirect_uri_list == ["https://a.uz/", "https://b.uz/"]

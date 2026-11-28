@@ -150,3 +150,69 @@ async def github_device_poll(client_id: str, device_code: str, http: httpx.Async
     finally:
         if own:
             await http.aclose()
+
+
+# ---------- Website redirect sign-in (OAuth 2.0 authorization code + PKCE) ----------
+# The browser goes to Google/GitHub, the person agrees, and the provider sends the browser back to the
+# website with a one-time `code`. The website hands that code to us; we trade it for tokens using the
+# client secret (which never leaves the server), check whose account it is, and open a Phoenix session.
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+
+
+class CodeRejected(InvalidCredential):
+    """The one-time code is wrong, already used, expired, or was made for another return address."""
+
+
+async def google_exchange_code(code: str, client_id: str, client_secret: str, redirect_uri: str,
+                               code_verifier: str | None, http: httpx.AsyncClient | None = None) -> str:
+    """Trades the code for Google's ID token (a signed JWT, still to be verified by verify_google)."""
+    form = {"code": code, "client_id": client_id, "client_secret": client_secret,
+            "redirect_uri": redirect_uri, "grant_type": "authorization_code"}
+    if code_verifier:
+        form["code_verifier"] = code_verifier
+    own = http is None
+    http = http or httpx.AsyncClient(timeout=10.0)
+    try:
+        r = await http.post(GOOGLE_TOKEN_URL, data=form, headers={"Accept": "application/json"})
+        data = r.json() if r.content else {}
+    except (httpx.HTTPError, ValueError) as e:
+        raise ProviderUnavailable(str(e)) from e
+    finally:
+        if own:
+            await http.aclose()
+    if r.status_code == 200 and data.get("id_token"):
+        return data["id_token"]
+    err = data.get("error") or f"HTTP {r.status_code}"
+    if r.status_code in (400, 401) and err in ("invalid_grant", "redirect_uri_mismatch", "invalid_request"):
+        raise CodeRejected(data.get("error_description") or err)
+    if err in ("invalid_client", "unauthorized_client"):
+        log.error("Google rejected our client id/secret: %s", data.get("error_description") or err)
+    raise ProviderUnavailable(data.get("error_description") or err)
+
+
+async def github_exchange_code(code: str, client_id: str, client_secret: str, redirect_uri: str,
+                               code_verifier: str | None, http: httpx.AsyncClient | None = None) -> str:
+    """Trades the code for a GitHub access token (whose owner verify_github then looks up)."""
+    body = {"client_id": client_id, "client_secret": client_secret, "code": code, "redirect_uri": redirect_uri}
+    if code_verifier:
+        body["code_verifier"] = code_verifier
+    own = http is None
+    http = http or httpx.AsyncClient(timeout=10.0)
+    try:
+        r = await http.post(f"{GITHUB_WEB}/login/oauth/access_token", json=body,
+                            headers={"Accept": "application/json"})
+        data = r.json() if r.content else {}
+    except (httpx.HTTPError, ValueError) as e:
+        raise ProviderUnavailable(str(e)) from e
+    finally:
+        if own:
+            await http.aclose()
+    if r.status_code == 200 and data.get("access_token"):
+        return data["access_token"]
+    err = data.get("error") or f"HTTP {r.status_code}"
+    # GitHub answers 200 with an error field for bad codes.
+    if err in ("bad_verification_code", "redirect_uri_mismatch", "invalid_grant"):
+        raise CodeRejected(data.get("error_description") or err)
+    if err in ("incorrect_client_credentials", "unverified_user_email"):
+        log.error("GitHub refused the code exchange: %s", data.get("error_description") or err)
+    raise ProviderUnavailable(data.get("error_description") or err)
