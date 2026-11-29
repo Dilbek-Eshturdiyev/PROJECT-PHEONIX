@@ -42,7 +42,7 @@ export class AuthError extends Error { constructor(code) { super(code); this.cod
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // ---------- accounts ----------
-export async function register({ name, email, password, agreed }) {
+export async function register({ name, email, password, agreed, terms }) {
   name = String(name || '').trim(); email = String(email || '').trim().toLowerCase();
   if (!name) throw new AuthError('name');
   if (!EMAIL.test(email)) throw new AuthError('email');
@@ -52,7 +52,7 @@ export async function register({ name, email, password, agreed }) {
   if (all[email]) throw new AuthError('exists');
   const salt = newSalt();
   const now = new Date().toISOString();
-  all[email] = { name, email, salt, hash: await hashPw(password, salt), created: now, privacy: { version: String(agreed), at: now } };
+  all[email] = { name, email, salt, hash: await hashPw(password, salt), created: now, privacy: { version: String(agreed), at: now }, terms: { version: String(terms || agreed), at: now } };
   write(K.acc, all);
   write(K.ses, email);
   emit();

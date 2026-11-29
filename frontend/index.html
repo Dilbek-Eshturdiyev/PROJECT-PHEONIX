@@ -606,6 +606,30 @@
   </div>
 </section>
 
+<!-- ============ SHARTLAR (Terms of Use, js/privacy.js + js/terms-text.js) ============ -->
+<section id="shartlar" data-view="shartlar" hidden>
+  <div class="wrap pp">
+    <header class="pp-head">
+      <a class="co-back pp-back" href="#akkaunt" id="tu-back" hidden><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="tu-back-t"></span></a>
+      <svg class="pp-mark" viewBox="0 14 96 82" aria-hidden="true"><path d="M46 96A46 46 0 0 0 0 50M50 96A46 46 0 0 1 96 50M76 96A76 76 0 0 0 0 20M20 96A76 76 0 0 1 96 20" fill="none" stroke="currentColor" stroke-width="12"/></svg>
+      <h1 class="pp-title" id="tu-title" data-fly="up"></h1>
+      <p class="pp-lead" id="tu-lead" data-fly="up"></p>
+      <p class="pp-meta caption" id="tu-meta"></p>
+    </header>
+    <div class="pp-glance" data-fly="up">
+      <h2 class="pp-glance-t" id="tu-glance-t"></h2>
+      <ul id="tu-glance"></ul>
+    </div>
+    <div class="pp-grid">
+      <nav class="pp-toc" aria-labelledby="tu-toc-t">
+        <p class="pp-toc-t" id="tu-toc-t"></p>
+        <ol id="tu-toc"></ol>
+      </nav>
+      <article class="pp-body" id="tu-body"></article>
+    </div>
+  </div>
+</section>
+
 <!-- ============ AKKAUNT ============ -->
 <section id="akkaunt" data-view="akkaunt" hidden>
   <div class="wrap page acct">
@@ -628,7 +652,7 @@
             <span class="pw-wrap"><input name="password" type="password" autocomplete="current-password" minlength="6" required><button type="button" class="pw-eye" id="pw-eye" aria-pressed="false" data-i18n-aria="ac.pwShow"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="eye-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="eye-slash" d="M4 20 20 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></span>
           </label>
           <p class="auth-hint caption auth-only-up" data-i18n="ac.pwHint"></p>
-          <label class="check auth-agree auth-only-up"><input type="checkbox" name="agree" id="auth-agree"><span><span data-i18n="ac.agree1"></span><a href="#maxfiylik" id="auth-agree-link" data-i18n="ac.agreeLink"></a><span data-i18n="ac.agree2"></span></span></label>
+          <label class="check auth-agree auth-only-up"><input type="checkbox" name="agree" id="auth-agree"><span><span data-i18n="ac.agree1"></span><a href="#shartlar" class="auth-legal-link" data-i18n="ac.termsLink"></a><span data-i18n="ac.and"></span><a href="#maxfiylik" class="auth-legal-link" data-i18n="ac.agreeLink"></a><span data-i18n="ac.agree2"></span></span></label>
           <p class="auth-err" id="auth-err" role="alert"></p>
           <button class="ph-btn ph-btn--big auth-go" type="submit"><span id="auth-go" data-i18n="ac.goIn"></span><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
           <p class="auth-switch caption"><span id="auth-switch-q" data-i18n="ac.noAcc"></span> <button type="button" class="linkish" id="auth-switch" data-i18n="ac.tabUp"></button></p>
@@ -640,7 +664,7 @@
           <button class="oauth-btn" type="button" data-oauth="github"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg><span data-i18n="ac.ghBtn"></span></button>
         </div>
         <p class="acct-status caption" id="acct-status" aria-live="polite"></p>
-        <p class="acct-oauth-note caption" id="acct-oauth-note"><span data-i18n="ac.oauth1"></span><a href="#maxfiylik" data-i18n="ac.agreeLink"></a><span data-i18n="ac.oauth2"></span></p>
+        <p class="acct-oauth-note caption" id="acct-oauth-note"><span data-i18n="ac.oauth1"></span><a href="#shartlar" data-i18n="ac.termsLink"></a><span data-i18n="ac.and"></span><a href="#maxfiylik" data-i18n="ac.agreeLink"></a><span data-i18n="ac.oauth2"></span></p>
       </article>
 
       <article class="acct-card acct-me" id="acct-in" hidden data-fly="up">
@@ -779,7 +803,7 @@
 </div>
 
 <footer><div class="wrap">
-  <p class="foot-row"><span data-i18n="footer.line"></span><a href="#maxfiylik" data-i18n="footer.privacy"></a></p>
+  <p class="foot-row"><span data-i18n="footer.line"></span><a href="#shartlar" data-i18n="footer.terms"></a><a href="#maxfiylik" data-i18n="footer.privacy"></a></p>
   <p data-i18n="footer.lic"></p>
   <p data-i18n="footer.hands"></p>
 </div></footer>

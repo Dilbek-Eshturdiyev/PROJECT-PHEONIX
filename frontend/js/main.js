@@ -1,4 +1,4 @@
-// Phoenix website entry: page router (#landing, #suhbat, #learn, #history, #resurslar, #sozlamalar, #narxlar, #akkaunt, #tolov, #maxfiylik), site language,
+// Phoenix website entry: page router (#landing, #suhbat, #learn, #history, #resurslar, #sozlamalar, #narxlar, #akkaunt, #tolov, #maxfiylik, #shartlar), site language,
 // entrance animation, landing storyboard, bottom dock.
 import { applyTheme, initSettingsView, settings } from './settings.js';
 import { api, apiBase, getMode, resolveMode } from './api.js';
@@ -10,7 +10,7 @@ import { initFly, initProgress, replayFly } from './fly.js';
 import { initResources } from './resources.js';
 import { initPricing } from './pricing.js';
 import { finishOAuth, initAccount } from './account.js';
-import { initPrivacy } from './privacy.js';
+import { initPrivacy, initTerms } from './privacy.js';
 import { initCheckout } from './checkout.js';
 import { initCelebrate } from './celebrate.js';
 import { chooseRole, initChat } from './chat.js';
@@ -20,7 +20,7 @@ import { BY_READY, SIGN_LANGS, langName, langRegion } from './signlangs.js';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-const VIEWS = ['landing', 'suhbat', 'learn', 'history', 'resurslar', 'sozlamalar', 'narxlar', 'akkaunt', 'tolov', 'maxfiylik'];
+const VIEWS = ['landing', 'suhbat', 'learn', 'history', 'resurslar', 'sozlamalar', 'narxlar', 'akkaunt', 'tolov', 'maxfiylik', 'shartlar'];
 const pages = {};   // view name -> { enter(), leave() }
 let routed = false;  // the first view arrives with the intro, later ones fade in
 
@@ -303,6 +303,7 @@ async function init() {
   pages.narxlar = initPricing();
   pages.akkaunt = initAccount();
   pages.maxfiylik = initPrivacy();
+  pages.shartlar = initTerms();
   pages.tolov = initCheckout();
   pages.suhbat = initChat();
   // home page: the two mode buttons open the conversation page with that side already picked
