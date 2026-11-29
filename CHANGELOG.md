@@ -2,6 +2,15 @@
 
 Har bir versiyada nima qo'shilgani va o'zgargani. Sanalar 2026 yil.
 
+## 2026-11-30: Bosh sahifada jonli effektlar
+
+### Qo'shildi
+- Logo zarrachalarga aylanadi: sichqoncha ustidan o'tsa qizil zarrachalar tarqaladi va qaytib yig'iladi, bosilsa (yoki telefonda barmoq tegsa) portlab, qayta Phoenix shakliga keladi.
+- "Imo-ishora ostida ma'no bor" bo'limi: kamera ko'rgan so'zlar (ПРИВЕТ · Я · ВРАЧ) ustidan sichqoncha yoki barmoq yurgizilsa, ostidagi qizil qatlamda Phoenix yig'gan gap suyuqlikdek ochiladi. Hech kim tegmasa tomchi o'zi aylanib yuradi.
+- 10 ta imo-ishora tili qiyshaygan aylanuvchi silindrda: o'zi sekin aylanadi, sudrab aylantirsa bo'ladi, sahifa aylantirilsa tezlashadi.
+- Oxirgi qizil "Xush kelibsiz" bloki kichik oynadan butun kenglikka ochilib keladi.
+- Hammasi ekrandan tashqarida to'xtaydi, "kamroq harakat" sozlamasida (yoki `?motion=off`) qotib turadi.
+
 ## 2026-11-29: Imo-ishorani aniqroq tanish va ovoz bilan zaxira yo'l
 
 ### Qo'shildi

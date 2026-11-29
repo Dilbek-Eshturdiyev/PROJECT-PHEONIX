@@ -6,6 +6,7 @@ import { applyI18n, getLang, onLangChange, setLang, t } from './i18n.js';
 import { initLearn } from './learn.js';
 import { initHistory } from './history.js';
 import { RM } from './motion.js';
+import { initEffects } from './effects.js';
 import { initFly, initProgress, replayFly } from './fly.js';
 import { initResources } from './resources.js';
 import { initPricing } from './pricing.js';
@@ -315,6 +316,7 @@ async function init() {
   initHeroMark();
   intro();
   initStory();
+  initEffects();
   initReveal();
   if (window.Capacitor?.isNativePlatform?.()) document.documentElement.classList.add('is-app');
   initFly();
