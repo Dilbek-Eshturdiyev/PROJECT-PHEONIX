@@ -60,6 +60,15 @@ def test_random_pairs_sign_with_voice_and_relays_both_ways(tc):
         assert left == {"type": "partner_left", "room_open": False}
 
 
+def test_pro_flag_reaches_the_partner(tc):
+    with tc.websocket_connect(_url("sign", name="Ali") + "&pro=1") as a:
+        _recv(a)
+        with tc.websocket_connect(_url("voice", name="Vali") + "&pro=nope") as b:
+            pb, pa = _recv(b), _recv(a)
+            assert pb["partner"] == {"role": "sign", "name": "Ali", "pro": True}
+            assert pa["partner"] == {"role": "voice", "name": "Vali"}
+
+
 def test_same_role_waits_instead_of_pairing(tc):
     with tc.websocket_connect(_url("voice")) as a, tc.websocket_connect(_url("voice")) as b:
         assert _recv(a)["type"] == "waiting"

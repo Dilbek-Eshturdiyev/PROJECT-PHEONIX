@@ -33,6 +33,7 @@ const D = {
   "pr.f2": ["Natija o'zbek, rus yoki ingliz tilida, matn va ovoz bilan", "Результат на узбекском, русском или английском, текстом и голосом", "Output in Uzbek, Russian or English, as text and voice"],
   "pr.f3": ["Eshituvchi odamning gapi subtitr bo'lib chiqadi", "Речь слышащего человека появляется субтитрами", "The hearing person's speech appears as subtitles"],
   "pr.pro": ["Pro", "Pro", "Pro"],
+  "pro.title": ["Pro tarif egasi", "Владелец тарифа Pro", "Pro plan member"],
   "pr.proD": ["Kar yoki eshituvchi, Phoenix bilan har kuni gaplashadigan odam uchun.", "Для тех, кто разговаривает через Phoenix каждый день, глухой или слышащий.", "For anyone who talks through Phoenix every day, Deaf or hearing."],
   "pr.note": ["Narxlar so'mda. Karta orqali to'lov hali ulanmagan; hozircha Pro voucher kodi bilan ochiladi.", "Цены в сумах. Оплата картой ещё не подключена; пока Pro открывается кодом ваучера.", "Prices in UZS. Card payments are not connected yet; for now Pro opens with a voucher code."],
   "pr.cmpT": ["Rejalarni solishtirish", "Сравнение тарифов", "Compare plans"],

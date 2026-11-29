@@ -39,6 +39,10 @@ function paintUser() {
   const img = $('#acct-avatar'), ini = $('#acct-initial');
   img.hidden = !u.avatar_url; if (u.avatar_url) img.src = u.avatar_url;
   ini.hidden = !!u.avatar_url; ini.textContent = name.trim().charAt(0).toUpperCase();
+  // Pro: a red frame around the picture and a "Pro" tag beside the name
+  const pro = isPro();
+  $('#acct-av').toggleAttribute('data-pro', pro);
+  $('#acct-pro').hidden = !pro;
   $('#acct-providers').textContent = (u.providers || []).map(p => (p === 'github' ? 'GitHub' : p === 'google' ? 'Google' : p === 'email' ? t('ac.viaEmail') : p)).join(', ');
   const synced = $('#acct-synced');
   synced.dataset.i18n = u.local ? 'ac.localNote' : 'ac.synced';

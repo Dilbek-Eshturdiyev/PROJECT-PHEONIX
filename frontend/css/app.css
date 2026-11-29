@@ -1048,7 +1048,30 @@ html.phx-go .tx-launch{animation:launch-in 1.2s var(--ease-out) .9s both}
 .meter p{margin:0;color:var(--ink-muted)}
 .top-acct{position:relative}
 .top-acct[data-in]{border-color:color-mix(in srgb,var(--red) 45%,transparent)}
-.top-acct[data-pro]::after{content:"PRO";position:absolute;right:-8px;bottom:-6px;padding:2px 4px;border-radius:5px;background:var(--red);color:var(--on-red);font:800 8.5px/1 var(--font-display);letter-spacing:.04em}
+
+/* ---------- PRO: frame around the picture + "Pro" tag beside the name ---------- */
+/* the top-bar circle used to clip its own PRO label (overflow:hidden); the picture is rounded instead */
+.top-acct{overflow:visible}
+.top-acct img{border-radius:50%}
+.top-acct[data-pro],.pro-av[data-pro]>*{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--red)}
+.top-acct[data-pro]{border-color:var(--red);color:var(--red)}
+.top-acct[data-pro]::after{content:"PRO";position:absolute;right:-9px;bottom:-7px;padding:2px 4px;border-radius:5px;background:var(--red);color:var(--on-red);box-shadow:0 0 0 2px var(--surface);font:800 8.5px/1 var(--font-display);letter-spacing:.04em}
+.pro-av{position:relative;display:inline-grid;flex:none}
+.pro-av>*{grid-area:1/1}
+.pro-av[data-pro]::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--red) 55%,transparent);animation:pro-spin 14s linear infinite;pointer-events:none}
+.ch-acct-ini{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--red);color:var(--on-red);font:800 16px/1 var(--font-display)}
+.ch-acct-ini[hidden],.ch-acct-av:not(:has(:not([hidden]))){display:none}
+.ch-acct .pro-av[data-pro]::after{inset:-6px}
+.ch-acct[data-in=false] .ch-acct-av{display:none}
+.pro-tag{display:inline-flex;align-items:center;gap:3px;padding:3px 7px 3px 6px;border-radius:999px;background:var(--red);color:var(--on-red);font:800 11px/1 var(--font-display);letter-spacing:.05em;text-transform:uppercase;vertical-align:.2em;white-space:nowrap;animation:pro-pop .5s var(--ease-out) both}
+.pro-tag[hidden]{display:none}
+.pro-tag svg{width:10px;height:10px;fill:currentColor}
+.acct-h .pro-tag{font-size:12px;padding:4px 9px 4px 7px;vertical-align:.3em}
+.ch-peer-off .pro-tag{margin-top:-4px}
+.ch-peer-ic[data-pro]{outline:2.5px solid var(--red);outline-offset:5px}
+@keyframes pro-spin{to{transform:rotate(360deg)}}
+@keyframes pro-pop{from{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.pro-av[data-pro]::after,.pro-tag{animation:none}}
 
 /* ---------- PAYMENT (#tolov) ---------- */
 .co{padding-block:var(--space-4) var(--space-8)}
