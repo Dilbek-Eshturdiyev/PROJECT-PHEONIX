@@ -3,8 +3,8 @@
 // { rows: [[a, b]] } a two-column table. Inline: **bold**, [text](url), {email}.
 // Bump VERSION and UPDATED whenever the meaning changes: sign-up stores the version a person agreed to.
 
-export const VERSION = '1.0';
-export const UPDATED = '2026-11-29';
+export const VERSION = '1.1';
+export const UPDATED = '2026-11-30';
 
 const GOOGLE_TOS = 'https://policies.google.com/terms';
 const GITHUB_TOS = 'https://docs.github.com/site-policy/github-terms/github-terms-of-service';
@@ -105,7 +105,7 @@ export const TERMS = {
         "Bu bo'lim qonun bo'yicha cheklab bo'lmaydigan javobgarlikni, masalan qasddan yoki qo'pol ehtiyotsizlik bilan yetkazilgan zararni cheklamaydi."
       ] },
       { id: 'tugatish', h: "Akkauntni yopish va to'xtatish", body: [
-        "Akkauntingizni istalgan payt **Akkaunt** sahifasidagi «Akkauntni o'chirish» tugmasi bilan yoki {email} manziliga yozib yopasiz.",
+        "Akkauntingizni istalgan payt {email} manziliga yozib yopasiz.",
         "Shartlar jiddiy yoki takroran buzilsa, xizmat yoki boshqa foydalanuvchilarga xavf tug'ilsa yoki qonun talab qilsa, akkauntingizni to'xtatishimiz yoki yopishimiz mumkin. Imkon bo'lsa, sababini aytamiz va e'tiroz bildirish imkonini beramiz."
       ] },
       { id: 'ozgarish', h: "Shartlardagi o'zgarishlar", body: [
@@ -215,7 +215,7 @@ export const TERMS = {
         'Этот раздел не ограничивает ответственность, которую нельзя ограничить по закону, например за вред, причинённый умышленно или по грубой неосторожности.'
       ] },
       { id: 'tugatish', h: 'Закрытие и приостановка аккаунта', body: [
-        'Вы можете закрыть аккаунт в любой момент кнопкой «Удалить аккаунт» на странице **Аккаунт** или написав на {email}.',
+        'Вы можете закрыть аккаунт в любой момент написав на {email}.',
         'Мы можем приостановить или закрыть аккаунт при серьёзном или повторном нарушении Условий, при угрозе сервису или другим пользователям, а также если этого требует закон. По возможности мы сообщим причину и дадим возможность возразить.'
       ] },
       { id: 'ozgarish', h: 'Изменения условий', body: [
@@ -325,7 +325,7 @@ export const TERMS = {
         'This section does not limit liability that cannot be limited by law, such as for harm caused intentionally or through gross negligence.'
       ] },
       { id: 'tugatish', h: 'Closing and suspending accounts', body: [
-        'You can close your account at any time with the "Delete account" button on the **Account** page or by writing to {email}.',
+        'You can close your account at any time by writing to {email}.',
         'We may suspend or close an account for serious or repeated breaches of these Terms, when it puts the service or other users at risk, or when the law requires it. Where we can, we will tell you why and give you a chance to respond.'
       ] },
       { id: 'ozgarish', h: 'Changes to these terms', body: [

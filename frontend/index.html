@@ -513,7 +513,6 @@
       <div data-fly="right" class="set-row"><p><span data-i18n="set.speech"></span><small data-i18n="set.speechHint"></small></p><select class="sel" data-set="speechLang" data-i18n-aria="set.speech"><option value="auto" data-i18n="set.auto"></option><option value="uz">O'zbekcha</option><option value="ru">Русский</option><option value="en">English</option></select></div>
       <div data-fly="left" class="set-row"><p><span data-i18n="set.hist"></span><small data-i18n="set.histHint"></small></p><input class="switch" type="checkbox" data-set="saveHistory" data-i18n-aria="set.hist"></div>
       <div data-fly="right" class="set-row"><p data-i18n="set.theme"></p><select class="sel" data-set="theme" data-i18n-aria="set.theme"><option value="auto" data-i18n="set.themeAuto"></option><option value="light" data-i18n="set.themeLight"></option><option value="dark" data-i18n="set.themeDark"></option></select></div>
-      <div data-fly="right" class="set-row col"><label class="field"><span><span data-i18n="set.api"></span><small class="muted" data-i18n="set.apiHint"></small></span><input type="url" data-set="api" placeholder="https://….trycloudflare.com" inputmode="url" spellcheck="false"></label><span class="caption muted" id="api-status"></span></div>
       <div data-fly="right" class="set-row web-only"><p><span data-i18n="apk.t"></span><small data-i18n="apk.hint"></small></p><a class="ph-btn ph-btn--quiet" href="https://github.com/eshturdiyedilbek-max/PROJECT-PHEONIX/releases/latest/download/Phoenix.apk" rel="noopener"><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5 9l5 5 5-5M4 17h12" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="apk.btn"></span></a></div>
       <div data-fly="left" class="set-row"><p><span data-i18n="set.clear"></span><small data-i18n="set.clearHint"></small></p><button class="ph-btn ph-btn--quiet" type="button" id="clear-history" data-i18n="set.clearBtn"></button></div>
     </div>
@@ -678,12 +677,7 @@
           <div><h2 id="acct-name"></h2><p class="muted" id="acct-email"></p></div></div>
         <p class="acct-via caption"><span data-i18n="ac.via"></span> <span id="acct-providers"></span></p>
         <p id="acct-synced" data-i18n="ac.synced"></p>
-        <div class="acct-actions"><button class="ph-btn ph-btn--quiet" type="button" id="acct-logout" data-i18n="ac.logout"></button><button class="linkish acct-del" type="button" id="acct-del" data-i18n="ac.del"></button></div>
-        <div class="acct-del-box" id="acct-del-box" role="alertdialog" aria-labelledby="acct-del-t" aria-describedby="acct-del-p" hidden>
-          <p class="acct-del-t" id="acct-del-t" data-i18n="ac.delT"></p>
-          <p class="caption" id="acct-del-p" data-i18n="ac.delP"></p>
-          <div class="acct-actions"><button class="ph-btn acct-del-go" type="button" id="acct-del-go" data-i18n="ac.delGo"></button><button class="ph-btn ph-btn--quiet" type="button" id="acct-del-no" data-i18n="ac.delNo"></button></div>
-        </div>
+        <div class="acct-actions"><button class="ph-btn ph-btn--quiet" type="button" id="acct-logout" data-i18n="ac.logout"></button></div>
       </article>
 
       <aside class="acct-side" data-fly="up">
@@ -694,10 +688,6 @@
           <a class="ph-btn acct-upgrade" href="#tolov" id="acct-upgrade" data-i18n="pr.buy"></a>
           <a href="#narxlar" data-i18n="ac.plans"></a>
         </div>
-        <dl class="acct-facts">
-          <div><dt data-i18n="ac.device"></dt><dd><code id="acct-device"></code></dd></div>
-          <div><dt data-i18n="ac.server"></dt><dd id="acct-server"></dd></div>
-        </dl>
         <div class="acct-links"><a class="ph-btn ph-btn--quiet" href="#history" data-i18n="ac.history"></a><a class="ph-btn ph-btn--quiet" href="#sozlamalar" data-i18n="ac.settings"></a></div>
       </aside>
     </div>

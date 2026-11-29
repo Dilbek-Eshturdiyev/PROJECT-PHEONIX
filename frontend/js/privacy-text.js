@@ -3,8 +3,8 @@
 // Inline: **bold**, [text](url), {email}. Bump VERSION and UPDATED whenever the meaning changes:
 // sign-up stores the version a person agreed to.
 
-export const VERSION = '1.0';
-export const UPDATED = '2026-11-28';
+export const VERSION = '1.1';
+export const UPDATED = '2026-11-30';
 export const EMAIL = 'eshturdiyedilbek@gmail.com';
 
 const GOOGLE_PP = 'https://policies.google.com/privacy';
@@ -115,7 +115,7 @@ export const POLICY = {
           "ma'lumotlarni qayta ishlashga e'tiroz bildirish yoki uni cheklash;",
           "vakolatli davlat organiga shikoyat qilish."
         ] },
-        "Tarixni **Sozlamalar** sahifasida, akkauntni **Akkaunt** sahifasidagi «Akkauntni o'chirish» tugmasi bilan o'zingiz o'chirasiz. Boshqa so'rovlar uchun {email} manziliga yozing, 30 kun ichida javob beramiz."
+        "Tarixni **Sozlamalar** sahifasida, akkauntni o'chirish uchun {email} manziliga yozing. Boshqa so'rovlar uchun ham shu manzilga yozing, 30 kun ichida javob beramiz."
       ] },
       { id: 'bolalar', h: 'Bolalar', body: [
         "Phoenix'da akkaunt ochish uchun kamida 13 yoshda bo'lish kerak. 13 yoshdan kichik bola xizmatdan faqat ota-onasi yoki vasiysi roziligi va nazorati ostida foydalanishi mumkin. Bola roziligisiz ma'lumot berganini bilsangiz, bizga yozing, biz uni o'chiramiz."
@@ -236,7 +236,7 @@ export const POLICY = {
           'возразить против обработки данных или ограничить её;',
           'подать жалобу в уполномоченный государственный орган.'
         ] },
-        'Историю вы удаляете сами на странице **Настройки**, аккаунт кнопкой «Удалить аккаунт» на странице **Аккаунт**. По остальным запросам пишите на {email}, мы ответим в течение 30 дней.'
+        'Историю вы удаляете сами на странице **Настройки**, для удаления аккаунта пишите на {email}. По остальным запросам тоже пишите туда, мы ответим в течение 30 дней.'
       ] },
       { id: 'bolalar', h: 'Дети', body: [
         'Чтобы создать аккаунт в Phoenix, нужно быть не младше 13 лет. Ребёнок младше 13 лет может пользоваться сервисом только с согласия и под присмотром родителя или опекуна. Если вы узнали, что ребёнок передал данные без согласия, напишите нам, и мы их удалим.'
@@ -357,7 +357,7 @@ export const POLICY = {
           'object to or restrict processing;',
           'complain to the competent authority.'
         ] },
-        'Delete your history yourself on the **Settings** page and your account with the “Delete account” button on the **Account** page. For anything else write to {email}; we reply within 30 days.'
+        'Delete your history yourself on the **Settings** page and to delete your account write to {email}. For anything else write there too; we reply within 30 days.'
       ] },
       { id: 'bolalar', h: 'Children', body: [
         'You must be at least 13 to create a Phoenix account. A child under 13 may use the service only with the consent and supervision of a parent or guardian. If you learn that a child shared data without consent, write to us and we will delete it.'

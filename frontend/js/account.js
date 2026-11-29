@@ -1,10 +1,10 @@
 // Account page (#akkaunt): email + password sign-in / sign-up (plan.js, kept in this browser), plus real
 // Google and GitHub sign-in (OAuth 2.0 redirect with PKCE, finished by the Phoenix server). The free plan
 // works without an account; Pro is tied to one.
-import { api, apiBase, clientId, getAuth, getMode, onAuthChange, setAuth } from './api.js';
+import { api, apiBase, getAuth, getMode, onAuthChange, setAuth } from './api.js';
 import { onLangChange, t } from './i18n.js';
-import { AuthError, deleteLocalAccount, isPro, left, limit, login, logoutLocal, onPlanChange, register, who } from './plan.js';
-import { EMAIL, VERSION } from './privacy-text.js';
+import { AuthError, isPro, left, limit, login, logoutLocal, onPlanChange, register, who } from './plan.js';
+import { VERSION } from './privacy-text.js';
 import { VERSION as TERMS_VERSION } from './terms-text.js';
 import { RM } from './motion.js';
 
@@ -53,11 +53,6 @@ function paintPlan() {
   $('#acct-meter').dataset.low = String(l <= Math.ceil(lim / 5));
   $('#acct-meter-t').textContent = t(pro ? 'q.leftPro' : 'q.left', { left: l.toLocaleString('ru-RU').replace(/\s/g, '\u00a0'), limit: lim.toLocaleString('ru-RU').replace(/\s/g, '\u00a0') });
   $('#acct-upgrade').hidden = pro;
-}
-
-function paintFacts() {
-  $('#acct-device').textContent = clientId().slice(0, 8);
-  $('#acct-server').textContent = getMode() === 'offline' ? t('ac.offline') : apiBase().replace(/^https?:\/\//, '');
 }
 
 // ---------- Google / GitHub: OAuth 2.0 authorization code + PKCE ----------
@@ -299,22 +294,6 @@ export function initAccount() {
   // The policy link in the consent line: remember to offer a way back to this form.
   document.querySelectorAll('.auth-legal-link').forEach(a => a.addEventListener('click', () => { try { sessionStorage.setItem('phoenix_pp_from', 'signup'); } catch (e) {} }));
   $('#auth-agree').addEventListener('change', e => { e.target.closest('.check').toggleAttribute('data-on', e.target.checked); });
-  // Delete account: an inline confirmation, then the account and its plan are gone from this device.
-  const delBox = $('#acct-del-box');
-  $('#acct-del').addEventListener('click', () => { delBox.hidden = false; $('#acct-del-no').focus(); });
-  $('#acct-del-no').addEventListener('click', () => { delBox.hidden = true; $('#acct-del').focus(); });
-  $('#acct-del-go').addEventListener('click', async () => {
-    const u = who();
-    delBox.hidden = true;
-    if (u && !u.local) {
-      // Server accounts (Google/GitHub) are removed by request until the server offers self-service deletion.
-      location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Phoenix: delete account')}&body=${encodeURIComponent(u.email || u.id)}`;
-      return;
-    }
-    deleteLocalAccount();
-    setAuthMode('in');
-    status('ac.deleted');
-  });
   document.querySelectorAll('[data-oauth]').forEach(b => b.addEventListener('click', startOAuth));
   $('#acct-logout').addEventListener('click', async () => {
     if (getAuth()) {
@@ -324,14 +303,14 @@ export function initAccount() {
     logoutLocal();
     setAuthMode('in');
   });
-  onLangChange(() => { paintAuthErr(); if (!$('[data-view=akkaunt]').hidden) { paintFacts(); paintUser(); if (!who() || needReal()) paintOAuth(); } });
+  onLangChange(() => { paintAuthErr(); if (!$('[data-view=akkaunt]').hidden) { paintUser(); if (!who() || needReal()) paintOAuth(); } });
   setAuthMode('in');
   return {
     enter() {
       try { sessionStorage.removeItem('phoenix_pp_from'); } catch (e) {}  // back from the legal pages
       const { next, u } = paintNext();
       if (next && !u) setAuthMode('up');
-      paintFacts(); paintUser(); refreshMe(); offerSignIn();
+      paintUser(); refreshMe(); offerSignIn();
     },
     leave() { flash = null; }
   };
