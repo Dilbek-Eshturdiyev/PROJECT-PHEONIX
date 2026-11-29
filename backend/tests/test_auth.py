@@ -129,13 +129,15 @@ def fakes(app):
 async def test_providers(client):
     r = await client.get("/api/auth/providers")
     assert r.json() == {"google": {"client_id": AUD, "redirect": False},
-                        "github": {"client_id": "Iv1.abc", "redirect": False}, "redirect_uris": []}
+                        "github": {"client_id": "Iv1.abc", "redirect": False}, "redirect_uris": [],
+                        "chat_login": False}
 
 
 async def test_providers_off_by_default(app, client):
     app.state.settings.google_client_ids = ""
     app.state.settings.github_client_id = ""
-    assert (await client.get("/api/auth/providers")).json() == {"google": None, "github": None, "redirect_uris": []}
+    assert (await client.get("/api/auth/providers")).json() == {"google": None, "github": None, "redirect_uris": [],
+                                                                  "chat_login": False}
     r = await client.post("/api/auth/google", json={"id_token": "x" * 30})
     assert r.status_code == 503 and r.json()["error"]["code"] == "auth_unavailable"
 

@@ -213,7 +213,11 @@
             <label><input type="radio" name="ch-tgt" value="en"><span>English</span></label>
           </fieldset>
         </div>
-        <label class="ch-name"><span data-i18n="ch.name"></span><input id="ch-name" maxlength="24" autocomplete="nickname" data-i18n-ph="ch.namePh"></label>
+        <div class="ch-acct" id="ch-acct" data-in="false">
+          <img id="ch-acct-img" alt="" hidden referrerpolicy="no-referrer">
+          <p class="ch-acct-in"><span data-i18n="ch.meAs"></span> <b id="ch-acct-name"></b></p>
+          <p class="ch-acct-out"><span data-i18n="ch.meNeed"></span> <a href="#akkaunt" id="ch-acct-link" data-i18n="ch.meSignIn"></a></p>
+        </div>
         <div class="ch-ways">
           <div class="ch-way ch-way--random">
             <h2 data-i18n="ch.randomT"></h2>

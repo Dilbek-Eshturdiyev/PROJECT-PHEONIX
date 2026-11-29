@@ -5,11 +5,11 @@
 // The two also see each other: a WebRTC video call runs browser to browser, and /ws/chat only carries
 // its setup messages (offer, answer, network candidates, camera on/off).
 // Protocol: docs/API.md §10.
-import { api, clientId, isOffline, onModeChange, openSignSocket, resolveMode, wsUrl } from './api.js';
+import { api, clientId, getAuth, isOffline, onAuthChange, onModeChange, openSignSocket, resolveMode, setAuth, wsUrl } from './api.js';
 import { settings } from './settings.js';
 import { getLang, onLangChange, t } from './i18n.js';
 import { RM } from './motion.js';
-import { left, takeAttempt } from './plan.js';
+import { left, onPlanChange, takeAttempt, who } from './plan.js';
 import { replayFly } from './fly.js';
 import { BY_READY, findLang, isKnown, isReady, langName } from './signlangs.js';
 
@@ -117,9 +117,36 @@ export function initChat() {
   settings.onChange(k => { if (k === 'sign' || k === 'target') paintLangPick(); });
   paintLangPick();
 
-  const nameIn = el('ch-name');
-  nameIn.value = settings.get('chatName') || '';
-  nameIn.addEventListener('change', () => settings.set('chatName', nameIn.value.trim()));
+  // ---------- who is talking: always the signed-in account, never a typed name ----------
+  const myName = () => { const u = who(); return u ? (u.name || (u.email || '').split('@')[0] || t('ac.noname')) : ''; };
+  function paintMe() {
+    const u = who();
+    el('ch-acct').dataset.in = String(!!u);
+    el('ch-acct-name').textContent = myName();
+    const img = el('ch-acct-img');
+    img.hidden = !u?.avatar_url; if (u?.avatar_url) img.src = u.avatar_url;
+  }
+  onPlanChange(paintMe); onAuthChange(paintMe); paintMe();
+
+  // Before the first conversation the person signs in (Google/GitHub when this server has them, so the
+  // name is real). We remember what they were about to do and come back to it after sign-in.
+  const RESUME = 'phoenix_chat';
+  function toSignIn(real, room) {
+    try {
+      sessionStorage.setItem('phoenix_next', 'suhbat');
+      sessionStorage.setItem('phoenix_why', real ? 'chatReal' : 'chat');
+      sessionStorage.setItem(RESUME, JSON.stringify({ role: st.role, room: room ?? '' }));
+    } catch (e) {}
+    location.hash = '#akkaunt';
+  }
+  async function signedIn(room) {
+    let real = false;
+    if (!isOffline()) { try { real = !!(await api.authProviders())?.chat_login; } catch (e) { real = false; } }
+    if (who() && (!real || getAuth())) return true;
+    toSignIn(real, room);
+    return false;
+  }
+  el('ch-acct-link').addEventListener('click', e => { e.preventDefault(); toSignIn(false, null); });
   if (linkCode) el('ch-code').value = linkCode;
 
   // ---------- waiting screen ----------
@@ -163,7 +190,7 @@ export function initChat() {
     clearTimeout(st.retryTimer);
     closeWs();
     st.userLeft = false;
-    const ws = new WebSocket(wsUrl('ws/chat', { client_id: clientId(), role: st.role, room, name: settings.get('chatName') || '' }));
+    const ws = new WebSocket(wsUrl('ws/chat', { client_id: clientId(), role: st.role, room, name: myName(), ...(getAuth()?.token && { token: getAuth().token }) }));
     st.ws = ws;
     let fatal = false;
     ws.onopen = () => { st.retry = 0; banner('lost'); };
@@ -202,6 +229,12 @@ export function initChat() {
   const send = obj => { if (st.ws?.readyState === 1) { st.ws.send(JSON.stringify(obj)); return true; } return false; };
 
   function onError(m) {
+    if (m.code === 'login_required' || m.code === 'session_expired') {
+      if (m.code === 'session_expired') setAuth(null);
+      show('pick');
+      toSignIn(true, st.kind === 'code' ? (st.room || 'new') : '');
+      return true;
+    }
     if (['room_not_found', 'room_full', 'busy', 'bad_role', 'invalid_client_id'].includes(m.code)) {
       st.room = null; st.kind = null;
       show('pick');
@@ -220,6 +253,7 @@ export function initChat() {
     el('ch-join-err').hidden = true;
     banner('lost');
     if (!(await serverUp())) return;
+    if (!(await signedIn(room))) return;
     st.room = room && room !== 'new' ? room : null;
     st.kind = room ? 'code' : 'random';
     st.msgs = []; renderLog();
@@ -622,6 +656,14 @@ export function initChat() {
   show('pick');
   return {
     enter() {
+      paintMe();
+      let resume = null;
+      try { resume = JSON.parse(sessionStorage.getItem(RESUME) || 'null'); } catch (e) { resume = null; }
+      if (resume && who()) {
+        // back from sign-in: carry on with what they were doing
+        try { sessionStorage.removeItem(RESUME); } catch (e) {}
+        if (resume.role) { pickRole(resume.role); preRole = null; start(resume.room || ''); return; }
+      }
       if (preRole) { pickRole(preRole); preRole = null; }
       else if (linkCode && !st.role) el('ch-code').focus({ preventScroll: true });
       if (st.phase === 'pick') replayFly(view);

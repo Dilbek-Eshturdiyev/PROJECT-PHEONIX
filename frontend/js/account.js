@@ -15,9 +15,15 @@ function status(key, vars, tone) {
   el.dataset.tone = tone || '';
 }
 
+// Signed in by email, but the conversation asks for Google/GitHub: keep those buttons on screen.
+function needReal() {
+  let why = null; try { why = sessionStorage.getItem('phoenix_why'); } catch (e) {}
+  return why === 'chatReal' && !!who()?.local;
+}
+
 function paintUser() {
   const u = who();
-  $('#acct-out').hidden = !!u;
+  $('#acct-out').hidden = !!u && !needReal();
   $('#acct-in').hidden = !u;
   const topImg = $('#top-acct img'), topSvg = $('#top-acct svg');
   if (topImg) { topImg.hidden = !u?.avatar_url; if (u?.avatar_url) topImg.src = u.avatar_url; }
@@ -87,6 +93,29 @@ function returnUri() {
   return list.find(u => u === here) || list.find(u => { try { return new URL(u).origin === location.origin; } catch (e) { return false; } }) || null;
 }
 
+// The page may be opened straight from the Phoenix server (its trycloudflare address changes on every
+// restart), but Google and GitHub only return to the registered website address. Then we send the
+// person back through the website: the provider returns there, and the website hands ?code&state on to
+// this server's page, which holds the PKCE verifier and finishes the sign-in. The website forwards only
+// to the server it is set up to use (server.json), never to an address named in the link.
+const BOUNCE = '.b.';
+const viaSite = () => !returnUri() && !!prov?.redirect_uris?.length && location.protocol === 'https:';
+const encOrigin = o => b64url(new TextEncoder().encode(o));
+const decOrigin = s => { try { return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); } catch (e) { return ''; } };
+
+/** On the website: a sign-in that started on the server's own page goes back there. True when forwarding. */
+function forwardToServer(q) {
+  const st = q.get('state') || '', i = st.indexOf(BOUNCE);
+  if (i < 0) return false;
+  const target = decOrigin(st.slice(i + BOUNCE.length));
+  let server = '';
+  try { server = new URL(apiBase()).origin; } catch (e) { server = ''; }
+  if (!target || target === location.origin) return false;
+  if (target !== server) { flash = { key: 'ac.oaBounceOld', tone: 'bad' }; return false; }
+  location.replace(target + '/' + location.search);
+  return true;
+}
+
 const both = ps => ps.map(p => NAME[p]).join(t('ac.oaAnd'));
 
 function paintOAuth() {
@@ -97,7 +126,7 @@ function paintOAuth() {
     let why = '';
     if (getMode() === 'offline') why = 'server';
     else if (prov && !(prov[p]?.client_id && prov[p]?.redirect)) { why = 'off'; off.push(p); }
-    else if (prov && !returnUri()) { why = 'elsewhere'; elsewhere.push(p); }
+    else if (prov && !returnUri() && !viaSite()) { why = 'elsewhere'; elsewhere.push(p); }
     b.setAttribute('aria-disabled', String(!!why || !prov));
     b.dataset.why = why;
     b.removeAttribute('aria-busy');
@@ -119,7 +148,7 @@ function paintOAuth() {
 }
 
 async function offerSignIn() {
-  if (who()) return;
+  if (who() && !needReal()) return;
   paintOAuth();
   if (getMode() === 'offline') return;
   try { prov = await api.authProviders(); } catch (e) { prov = { google: null, github: null, redirect_uris: [] }; }
@@ -135,8 +164,9 @@ async function startOAuth(e) {
     if (!RM && st.textContent) { st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); }
     return;
   }
-  const ret = returnUri();
-  const state = randomString(24), verifier = randomString(48);
+  const bounce = viaSite();
+  const ret = bounce ? prov.redirect_uris[0] : returnUri();
+  const state = randomString(24) + (bounce ? BOUNCE + encOrigin(location.origin) : ''), verifier = randomString(48);
   const pend = { p, state, verifier, redirect_uri: ret, hash: location.hash || '#akkaunt', t: Date.now() };
   try { sessionStorage.setItem(PEND, JSON.stringify(pend)); } catch (err) { status('ac.fail', { msg: '' }, 'bad'); return; }
   b.setAttribute('aria-busy', 'true');
@@ -152,12 +182,14 @@ export async function finishOAuth() {
   const q = new URLSearchParams(location.search);
   if (!q.has('state') || !(q.has('code') || q.has('error'))) return;
   let pend = null;
-  try { pend = JSON.parse(sessionStorage.getItem(PEND) || 'null'); sessionStorage.removeItem(PEND); } catch (e) { pend = null; }
+  try { pend = JSON.parse(sessionStorage.getItem(PEND) || 'null'); } catch (e) { pend = null; }
+  if (pend?.state !== q.get('state') && forwardToServer(q)) return;
+  try { sessionStorage.removeItem(PEND); } catch (e) {}
   // The code is single-use and must not stay in the address bar or history.
   history.replaceState(null, '', location.pathname + (pend?.hash || '#akkaunt'));
   const p = pend?.p;
   if (!pend || pend.state !== q.get('state') || Date.now() - pend.t > 15 * 60 * 1000) {
-    flash = { key: 'ac.oaStale', tone: 'bad' }; return;
+    flash ||= { key: 'ac.oaStale', tone: 'bad' }; return;
   }
   if (q.has('error')) {
     flash = q.get('error') === 'access_denied' ? { key: 'ac.oaDenied' } : { key: 'ac.fail', vars: { msg: q.get('error_description') || '' }, tone: 'bad' };
@@ -199,9 +231,24 @@ function setAuthMode(m, focus) {
 function paintAuthErr() { $('#auth-err').textContent = authErr ? t('ac.e.' + authErr) : ''; }
 
 function afterSignIn() {
-  let next = null;
-  try { next = sessionStorage.getItem('phoenix_next'); sessionStorage.removeItem('phoenix_next'); } catch (e) {}
+  let next = null, why = null;
+  try { next = sessionStorage.getItem('phoenix_next'); why = sessionStorage.getItem('phoenix_why'); } catch (e) {}
+  // The conversation needs Google/GitHub on this server: an email sign-in does not open it.
+  if (why === 'chatReal' && !getAuth()) { status('ac.chatReal', null, 'bad'); paintNext(); return; }
+  try { sessionStorage.removeItem('phoenix_next'); sessionStorage.removeItem('phoenix_why'); } catch (e) {}
   if (next) location.hash = '#' + next;
+}
+
+/** The note above the forms: why we are asking to sign in, and where the person goes after. */
+function paintNext() {
+  let next = null, why = null;
+  try { next = sessionStorage.getItem('phoenix_next'); why = sessionStorage.getItem('phoenix_why'); } catch (e) {}
+  const u = who(), box = $('#acct-next');
+  box.hidden = !next || (!!u && !needReal());
+  const span = box.querySelector('span');
+  span.dataset.i18n = next === 'suhbat' ? (why === 'chatReal' ? 'ac.nextChatReal' : 'ac.nextChat') : 'ac.nextPro';
+  span.textContent = t(span.dataset.i18n);
+  return { next, u };
 }
 
 async function submitAuth(e) {
@@ -276,13 +323,12 @@ export function initAccount() {
     logoutLocal();
     setAuthMode('in');
   });
-  onLangChange(() => { paintAuthErr(); if (!$('[data-view=akkaunt]').hidden) { paintFacts(); paintUser(); if (!who()) paintOAuth(); } });
+  onLangChange(() => { paintAuthErr(); if (!$('[data-view=akkaunt]').hidden) { paintFacts(); paintUser(); if (!who() || needReal()) paintOAuth(); } });
   setAuthMode('in');
   return {
     enter() {
-      let next = null; try { next = sessionStorage.getItem('phoenix_next'); } catch (e) {}
-      $('#acct-next').hidden = !next || !!who();
-      if (next && !who()) setAuthMode('up');
+      const { next, u } = paintNext();
+      if (next && !u) setAuthMode('up');
       paintFacts(); paintUser(); refreshMe(); offerSignIn();
     },
     leave() { flash = null; }

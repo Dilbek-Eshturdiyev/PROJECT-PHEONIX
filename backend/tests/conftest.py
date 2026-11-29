@@ -17,6 +17,7 @@ def settings(tmp_path) -> Settings:
         load_models=False,
         ws_frame_rate_slack=100.0,
         serve_frontend=False,  # tests add routes after create_app; test_frontend.py turns the site on
+        google_client_secret="", github_client_secret="",  # sign-in secrets on this PC must not change tests
         gemini_api_key="",  # never call the real API from tests (repo .env may hold a key)  # tests push frames as fast as possible
     )
 
