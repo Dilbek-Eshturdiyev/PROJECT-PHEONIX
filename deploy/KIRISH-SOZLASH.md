@@ -27,6 +27,9 @@ Quyida `SAYT` deb yozilgan joyga saytning doimiy manzilini qo'y, oxirida `/` bil
 Uni topish: https://vercel.com/dashboard → loyihang (**project-pheonix**) → yuqorida **Domains** ostidagi manzil.
 Masalan: `https://project-pheonix-abc.vercel.app/`
 
+**Diqqat:** `project-pheonix-64jwcoq60-....vercel.app` kabi o'rtasida tasodifiy harflar bor manzil bitta deploy'niki.
+U har yangi deploy'da o'zgaradi va boshqa odamlarga Vercel login so'rashi mumkin. Google'ga ham, odamlarga ham faqat **Domains** dagi qisqa manzilni ber.
+
 ---
 
 ## 0. Sayt server manzilini o'zi kuzatsin (bir marta, 3 daqiqa)
@@ -64,6 +67,11 @@ Bu token ham sir: chatga yoki skrinshotga qo'yma.
 4. Contact information: o'z gmail'ing. **Next**, shartlarga belgi qo'yib **Create**.
 5. Chapda **Audience**: hamma kira olishi uchun **Publish app** ni bos.
    (Bosmasang, faqat "Test users" ro'yxatiga qo'shgan gmail'lar kira oladi.)
+6. Chapda **Branding** → **App domain** bo'limini to'ldir va **Save** bos:
+   - Application home page: `SAYT`
+   - Application privacy policy link: `SAYT#maxfiylik`
+   - Application terms of service link: `SAYT#shartlar`
+   (Authorized domains so'rasa, `SAYT` dagi domenni `https://` va `/` siz yoz, masalan `project-pheonix-abc.vercel.app`.)
 
 ### 1.3 Web client (sayt uchun)
 1. Chapda **Clients** → **Create client**.

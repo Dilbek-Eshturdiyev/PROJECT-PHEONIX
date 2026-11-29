@@ -5,6 +5,7 @@ import { api, apiBase, clientId, getAuth, getMode, onAuthChange, setAuth } from 
 import { onLangChange, t } from './i18n.js';
 import { AuthError, deleteLocalAccount, isPro, left, limit, login, logoutLocal, onPlanChange, register, who } from './plan.js';
 import { EMAIL, VERSION } from './privacy-text.js';
+import { VERSION as TERMS_VERSION } from './terms-text.js';
 import { RM } from './motion.js';
 
 const $ = s => document.querySelector(s);
@@ -255,7 +256,7 @@ async function submitAuth(e) {
   e.preventDefault();
   const f = e.currentTarget, btn = f.querySelector('.auth-go');
   if (btn.disabled) return;
-  const data = { name: f.name.value, email: f.email.value, password: f.password.value, agreed: f.agree.checked ? VERSION : null };
+  const data = { name: f.name.value, email: f.email.value, password: f.password.value, agreed: f.agree.checked ? VERSION : null, terms: f.agree.checked ? TERMS_VERSION : null };
   authErr = null; paintAuthErr();
   f.querySelectorAll('input').forEach(i => i.removeAttribute('aria-invalid'));
   btn.disabled = true; $('#auth-go').textContent = t('ac.busy');
@@ -296,7 +297,7 @@ export function initAccount() {
     pw.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', String(show));
   });
   // The policy link in the consent line: remember to offer a way back to this form.
-  $('#auth-agree-link').addEventListener('click', () => { try { sessionStorage.setItem('phoenix_pp_from', 'signup'); } catch (e) {} });
+  document.querySelectorAll('.auth-legal-link').forEach(a => a.addEventListener('click', () => { try { sessionStorage.setItem('phoenix_pp_from', 'signup'); } catch (e) {} }));
   $('#auth-agree').addEventListener('change', e => { e.target.closest('.check').toggleAttribute('data-on', e.target.checked); });
   // Delete account: an inline confirmation, then the account and its plan are gone from this device.
   const delBox = $('#acct-del-box');
@@ -327,6 +328,7 @@ export function initAccount() {
   setAuthMode('in');
   return {
     enter() {
+      try { sessionStorage.removeItem('phoenix_pp_from'); } catch (e) {}  // back from the legal pages
       const { next, u } = paintNext();
       if (next && !u) setAuthMode('up');
       paintFacts(); paintUser(); refreshMe(); offerSignIn();
