@@ -206,7 +206,11 @@ export function initCheckout() {
     } else {
       // Local email account or guest: local-only Pro (no badge)
       try { activatePro({ voucher: code, period }); }
-      catch (e) { if (e instanceof AuthError && e.code === 'signin') { needSignIn(); return false; } throw e; }
+      catch (e) {
+        if (e instanceof AuthError && e.code === 'signin') { needSignIn(); return false; }
+        if (e instanceof AuthError && e.code === 'voucher') { vErr = ['co.vBad']; paintMsgs(); return false; }
+        throw e;
+      }
     }
     celebrate({ name: u?.name || (u?.email || '').split('@')[0], gift: findVoucher(code)?.name || '' });
     return true;
@@ -231,6 +235,14 @@ export function initCheckout() {
 
   el.vonly.addEventListener('submit', async e => {
     e.preventDefault();
+    const code = el.v2.value.trim();
+    if (!code) { vErr = ['co.vEmpty']; el.v2.setAttribute('aria-invalid', 'true'); paintMsgs(); return; }
+    if (getAuth()?.token) {
+      // Server sign-in: skip local voucher list; server validates (server-only vouchers like TBA ACADEMY live here)
+      vErr = null; voucher = null; paintMsgs(); paintBill();
+      await unlock(code);
+      return;
+    }
     vErr = applyVoucher(el.v2);
     if (!voucher) { el.v2.setAttribute('aria-invalid', 'true'); paintMsgs(); paintBill(); shake(el.vonly); el.v2.focus(); return; }
     vErr = null; paintMsgs(); paintBill();
