@@ -5,6 +5,7 @@ import { api, apiBase, clientId, getAuth, getMode, onAuthChange, setAuth } from 
 import { onLangChange, t } from './i18n.js';
 import { AuthError, deleteLocalAccount, isPro, left, limit, login, logoutLocal, onPlanChange, register, who } from './plan.js';
 import { EMAIL, VERSION } from './privacy-text.js';
+import { TERMS_VERSION } from './terms-text.js';
 import { RM } from './motion.js';
 
 const $ = s => document.querySelector(s);
@@ -255,7 +256,7 @@ async function submitAuth(e) {
   e.preventDefault();
   const f = e.currentTarget, btn = f.querySelector('.auth-go');
   if (btn.disabled) return;
-  const data = { name: f.name.value, email: f.email.value, password: f.password.value, agreed: f.agree.checked ? VERSION : null };
+  const data = { name: f.name.value, email: f.email.value, password: f.password.value, agreed: f.agree.checked ? { privacy: VERSION, terms: TERMS_VERSION } : null };
   authErr = null; paintAuthErr();
   f.querySelectorAll('input').forEach(i => i.removeAttribute('aria-invalid'));
   btn.disabled = true; $('#auth-go').textContent = t('ac.busy');
@@ -295,8 +296,8 @@ export function initAccount() {
     const b = e.currentTarget, pw = $('#auth-form').password, show = pw.type === 'password';
     pw.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', String(show));
   });
-  // The policy link in the consent line: remember to offer a way back to this form.
-  $('#auth-agree-link').addEventListener('click', () => { try { sessionStorage.setItem('phoenix_pp_from', 'signup'); } catch (e) {} });
+  // The Terms and Policy links in the consent line: remember to offer a way back to this form.
+  $('#auth-agree').closest('.check').addEventListener('click', e => { if (e.target.closest('a.auth-legal')) try { sessionStorage.setItem('phoenix_pp_from', 'signup'); } catch (err) {} });
   $('#auth-agree').addEventListener('change', e => { e.target.closest('.check').toggleAttribute('data-on', e.target.checked); });
   // Delete account: an inline confirmation, then the account and its plan are gone from this device.
   const delBox = $('#acct-del-box');

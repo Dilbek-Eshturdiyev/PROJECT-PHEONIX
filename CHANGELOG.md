@@ -2,6 +2,16 @@
 
 Har bir versiyada nima qo'shilgani va o'zgargani. Sanalar 2026 yil.
 
+## 2026-11-29: Foydalanish shartlari
+
+### Qo'shildi
+- Foydalanish shartlari sahifasi (`#shartlar`), o'zbek, rus va ingliz tilida: tanish aniqligi va cheklovlar (Phoenix malakali tarjimon o'rnini bosmaydi, favqulodda holatda 112), akkaunt, taqiqlangan harakatlar, suhbatdagi xavfsizlik, kontent va video hissa, rejalar va to'lov, uchinchi tomon xizmatlari, kafolat, javobgarlik, akkauntni to'xtatish, amaldagi qonun. Matn `frontend/js/terms-text.js` da, versiya va sana bilan.
+- Ikkala huquqiy sahifa tepasida ular orasida o'tish tugmasi.
+
+### O'zgardi
+- Ro'yxatdan o'tishdagi rozilik belgisi endi ikkala hujjatni qamraydi: "Foydalanish shartlari va Maxfiylik siyosati bilan tanishib chiqdim va ularga roziman". Akkauntga ikkala hujjatning rozilik versiyasi yoziladi. Google/GitHub izohi ham shunday.
+- Sayt pastida "Foydalanish shartlari" havolasi.
+
 ## 2026-11-28: Maxfiylik siyosati va ro'yxatdan o'tishda rozilik
 
 ### Qo'shildi

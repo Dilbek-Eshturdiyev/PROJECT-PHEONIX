@@ -47,12 +47,12 @@ export async function register({ name, email, password, agreed }) {
   if (!name) throw new AuthError('name');
   if (!EMAIL.test(email)) throw new AuthError('email');
   if (String(password || '').length < 6) throw new AuthError('short');
-  if (!agreed) throw new AuthError('agree');   // the Privacy Policy consent box is required to sign up
+  if (!agreed) throw new AuthError('agree');   // the Terms of Use + Privacy Policy consent box is required to sign up
   const all = read(K.acc, {});
   if (all[email]) throw new AuthError('exists');
   const salt = newSalt();
   const now = new Date().toISOString();
-  all[email] = { name, email, salt, hash: await hashPw(password, salt), created: now, privacy: { version: String(agreed), at: now } };
+  all[email] = { name, email, salt, hash: await hashPw(password, salt), created: now, privacy: { version: String(agreed.privacy ?? agreed), at: now }, terms: { version: String(agreed.terms ?? ''), at: now } };
   write(K.acc, all);
   write(K.ses, email);
   emit();
