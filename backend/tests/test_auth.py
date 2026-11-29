@@ -353,3 +353,38 @@ def test_redirect_uris_from_config_file(tmp_path):
     f = tmp_path / "auth.json"
     f.write_text(json.dumps({"web_redirect_uris": ["https://a.uz/", "https://b.uz/"]}))
     assert Settings(auth_config_path=str(f)).auth_redirect_uri_list == ["https://a.uz/", "https://b.uz/"]
+
+
+# ---------- voucher redemption ----------
+
+async def test_redeem_tba_academy_sets_pro(client, fakes):
+    r = await client.post("/api/auth/google", json={"id_token": "g-sub-redem1:redem@example.com"})
+    token = r.json()["token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    assert r.json()["user"]["plan"] == "free"
+    r2 = await client.post("/api/auth/plan/redeem", json={"code": "TBA ACADEMY"}, headers=headers)
+    assert r2.status_code == 200, r2.text
+    assert r2.json()["user"]["plan"] == "pro"
+    me = await client.get("/api/auth/me", headers=headers)
+    assert me.json()["user"]["plan"] == "pro"
+
+
+async def test_redeem_case_and_spaces_insensitive(client, fakes):
+    r = await client.post("/api/auth/google", json={"id_token": "g-sub-redem2:redem2@example.com"})
+    token = r.json()["token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    r2 = await client.post("/api/auth/plan/redeem", json={"code": "tba-academy"}, headers=headers)
+    assert r2.status_code == 200 and r2.json()["user"]["plan"] == "pro"
+
+
+async def test_redeem_bad_code_is_400(client, fakes):
+    r = await client.post("/api/auth/google", json={"id_token": "g-sub-redem3:redem3@example.com"})
+    token = r.json()["token"]
+    r2 = await client.post("/api/auth/plan/redeem", json={"code": "FAKEVOUCHER"},
+                           headers={"Authorization": f"Bearer {token}"})
+    assert r2.status_code == 400 and r2.json()["error"]["code"] == "invalid_voucher"
+
+
+async def test_redeem_requires_sign_in(client):
+    r = await client.post("/api/auth/plan/redeem", json={"code": "TBA ACADEMY"})
+    assert r.status_code == 401

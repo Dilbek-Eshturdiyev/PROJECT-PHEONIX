@@ -10,6 +10,7 @@ The client then sends `Authorization: Bearer <token>` instead of X-Client-Id, an
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
@@ -242,3 +243,36 @@ async def logout(token: str | None = Depends(bearer_token), db: AsyncSession = D
         await store.delete_session(db, token)
         await db.commit()
     return Response(status_code=204)
+
+
+# Server-side voucher table: normalized_code -> plan granted
+_SERVER_VOUCHERS: dict[str, str] = {
+    "TBAACADEMY": "pro",
+}
+
+
+def _norm_voucher(s: str) -> str:
+    return re.sub(r"[\s\-_]", "", s).upper()
+
+
+class RedeemVoucher(BaseModel):
+    code: str = Field(min_length=1, max_length=100)
+
+
+@router.post("/plan/redeem")
+async def redeem_voucher(
+    body: RedeemVoucher,
+    user: User | None = Depends(current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Redeem a voucher code to upgrade the signed-in account's plan."""
+    if user is None:
+        raise ApiError(401, "not_signed_in", "Sign in to redeem a voucher")
+    plan = _SERVER_VOUCHERS.get(_norm_voucher(body.code))
+    if plan is None:
+        raise ApiError(400, "invalid_voucher", "Voucher code not found")
+    if user.plan != plan:
+        user.plan = plan
+        await db.commit()
+        await db.refresh(user)
+    return {"user": await user_json(db, user)}

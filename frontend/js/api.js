@@ -113,6 +113,7 @@ const liveApi = {
   loginCode: (provider, body) => request(`api/auth/${provider}/code`, { method: 'POST', json: body }),
   me: () => request('api/auth/me', { timeout: 8000 }),
   logout: () => request('api/auth/logout', { method: 'POST' }),
+  redeemVoucher: code => request('api/auth/plan/redeem', { method: 'POST', json: { code } }),
   deleteHistory: id => request(`api/history/${id}`, { method: 'DELETE' }),
   clearHistory: () => request('api/history', { method: 'DELETE' }),
   sentence: (signs, sign_lang, target_lang) => request('api/sentence', { method: 'POST', json: { signs, sign_lang, target_lang } }),
