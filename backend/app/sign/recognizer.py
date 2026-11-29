@@ -20,6 +20,9 @@ class Prediction:
     text: str
     confidence: float
     alternatives: list[tuple[str, float]] = field(default_factory=list)
+    # Full probability vector (one entry per class). The stream averages it over overlapping
+    # windows; None for hand-made predictions (tests), which are then taken as they are.
+    probs: np.ndarray | None = field(default=None, repr=False, compare=False)
 
 
 def _to_probs(scores: np.ndarray) -> np.ndarray:
@@ -125,14 +128,22 @@ class SignRecognizer:
         out = self.session.run([self.output_name], {self.input_name: self._clip(frames)})[0]
         probs = _to_probs(np.asarray(out).reshape(-1))
         n = min(len(probs), len(self.classes))
-        probs = probs[:n]
-        order = np.argsort(-probs)[:4]
-        best = int(order[0])
-        return Prediction(
-            text=self.classes[best],
-            confidence=float(probs[best]),
-            alternatives=[(self.classes[int(i)], float(probs[int(i)])) for i in order[1:4]],
-        )
+        return top_k(probs[:n], self.classes, self.no_sign_label)
+
+
+def top_k(probs: np.ndarray, classes: list[str], no_sign_label: str | None, k: int = 4) -> Prediction:
+    """Best class plus the next k-1 as alternatives. "No sign" is never offered as an alternative."""
+    order = np.argsort(-probs)
+    best = int(order[0])
+    alts: list[tuple[str, float]] = []
+    for i in order[1:]:
+        label = classes[int(i)]
+        if label == no_sign_label:
+            continue
+        alts.append((label, float(probs[int(i)])))
+        if len(alts) >= k - 1:
+            break
+    return Prediction(text=classes[best], confidence=float(probs[best]), alternatives=alts, probs=probs)
 
 
 def load_recognizer_for(spec) -> SignRecognizer | None:

@@ -1366,6 +1366,24 @@ html.cel-open{overflow:hidden}
 .ch-mic:hover svg{transform:scale(1.04)}
 .ch-mic[aria-pressed=true] svg{background:var(--ink);color:var(--surface)}
 .ch-lvl{--lvl:0;position:absolute;top:var(--space-5);left:50%;width:120px;height:120px;margin-left:-60px;border-radius:50%;background:color-mix(in srgb,var(--red) 22%,transparent);transform:scale(calc(1 + var(--lvl) * .7));transition:transform .08s linear}
+/* unsure model: best guesses to tap, plus "say it" */
+.ch-sugg{display:grid;gap:var(--space-2);padding:var(--space-3);border:1px solid color-mix(in srgb,var(--red) 30%,var(--line));border-radius:var(--radius-lg);background:var(--red-tint)}
+.ch-sugg-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.ch-sugg-head .caption{margin:0;color:var(--ink)}
+.ch-sugg-x{width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--ink-muted);font:400 22px/1 var(--font-sans);cursor:pointer}
+.ch-sugg-x:hover{background:var(--surface)}
+.ch-sugg-row{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.ch-chip{display:inline-flex;align-items:baseline;gap:6px;min-height:44px;padding:8px 14px;border:1.5px solid var(--red);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;font:700 17px/1.2 var(--font-display);letter-spacing:-.01em;transition:background-color .2s,color .2s,transform .3s var(--ease-out)}
+.ch-chip small{font:600 12px/1 var(--font-sans);color:var(--ink-muted)}
+.ch-chip:hover{background:var(--red);color:var(--on-red);transform:translateY(-2px)}
+.ch-chip:hover small{color:inherit}
+.ch-sugg.ch-in .ch-chip{animation:ch-in .6s var(--ease-out) both;animation-delay:calc(var(--i) * 70ms)}
+.ch-sugg-mic{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:4px 0;border:0;background:none;color:var(--red-ink);cursor:pointer;font:600 14px/1.3 var(--font-sans);text-decoration:underline;text-underline-offset:3px}
+.ch-sugg-mic svg,.ch-smic svg{width:18px;height:18px;flex:none}
+.ch-smic{position:relative;display:inline-flex;align-items:center;gap:6px;isolation:isolate}
+.ch-smic[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.ch-smic-lvl{--lvl:0;position:absolute;inset:-3px;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--red) 35%,transparent);opacity:var(--lvl);transform:scale(calc(1 + var(--lvl) * .08));transition:opacity .08s linear,transform .08s linear;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ch-sugg.ch-in .ch-chip{animation:none}.ch-chip:hover{transform:none}}
 .ch-type{display:flex;gap:var(--space-2)}
 .ch-type input{flex:1}
 .ch-log-wrap{position:relative;display:grid;border:1px solid var(--line);border-radius:var(--radius-xl);background:var(--surface-sunken)}

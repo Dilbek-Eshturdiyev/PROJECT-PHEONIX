@@ -269,3 +269,69 @@ def test_ws_bad_token(tc):
     with tc.websocket_connect("/ws/sign?token=nope&lang=rsl") as ws:
         assert _recv(ws)["code"] == "session_expired"
         assert ws.receive()["code"] == 4401
+
+
+def test_ws_ready_reports_thresholds(tc):
+    with tc.websocket_connect(_url()) as ws:
+        ws.send_text(json.dumps({"type": "start", "fps": 15}))
+        ready = _recv(ws)
+    assert ready["min_confidence"] == 0.5 and 0 < ready["suggest_confidence"] < 0.5
+
+
+def test_ws_sign_reports_source(tc):
+    with tc.websocket_connect(_url()) as ws:
+        ws.send_text(json.dumps({"type": "start", "fps": 15}))
+        _recv(ws)
+        for i in range(40):
+            ws.send_bytes(_jpeg(i))
+        assert _recv(ws)["source"] == "model"
+
+
+def test_ws_pick_adds_word_to_phrase(tc):
+    with tc.websocket_connect(_url()) as ws:
+        ws.send_text(json.dumps({"type": "pick", "text": "да"}))
+        assert _recv(ws)["code"] == "bad_message"  # before start
+        ws.send_text(json.dumps({"type": "start", "fps": 15, "smooth": False}))
+        _recv(ws)
+        ws.send_text(json.dumps({"type": "pick", "text": WORD, "source": "speech"}))
+        ev = _recv(ws)
+        assert ev["type"] == "sign" and ev["text"] == WORD and ev["source"] == "speech" and ev["index"] == 0
+        ws.send_text(json.dumps({"type": "pick", "text": "not a real sign"}))
+        assert _recv(ws)["code"] == "unknown_sign"
+        ws.send_text(json.dumps({"type": "pick"}))
+        assert _recv(ws)["code"] == "bad_message"
+        ws.send_text(json.dumps({"type": "stop"}))
+        final = _recv(ws)
+    assert final["signs"] == [WORD]
+
+
+def test_ws_still_camera_is_not_sent_to_model(tc):
+    frame = _jpeg(7)
+    with tc.websocket_connect(_url()) as ws:
+        ws.send_text(json.dumps({"type": "start", "fps": 15, "smooth": False}))
+        _recv(ws)
+        for _ in range(40):
+            ws.send_bytes(frame)  # the same picture over and over: nobody is signing
+        ws.send_text(json.dumps({"type": "stop"}))
+        final = _recv(ws)
+    assert final["type"] == "final" and final["signs"] == []
+
+
+def test_ws_unsure_model_sends_suggestions(app, settings, tmp_path):
+    classes = load_classes("data/rsl_classes.json")
+    # logit 6 among 1001 classes -> ~0.29 confidence: below 0.5, above the 0.15 suggestion line
+    path = make_fake_model(str(tmp_path / "unsure.onnx"), window=32, winner=classes.index(WORD), strength=6.0)
+    with TestClient(app) as c:
+        app.state.sign_recognizers = {"rsl": SignRecognizer(path, classes, "fake-unsure")}
+        with c.websocket_connect(_url()) as ws:
+            ws.send_text(json.dumps({"type": "start", "fps": 15, "smooth": False}))
+            _recv(ws)
+            for i in range(40):
+                ws.send_bytes(_jpeg(i))
+            msg = _recv(ws)
+            assert msg["type"] == "suggest", msg
+            assert msg["candidates"][0]["text"] == WORD and msg["index"] == 0
+            assert all(cand["text"] != "---" for cand in msg["candidates"])
+            ws.send_text(json.dumps({"type": "pick", "text": WORD}))
+            ev = _recv(ws)
+            assert ev["type"] == "sign" and ev["source"] == "picked"
