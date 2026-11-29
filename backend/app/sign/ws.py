@@ -13,7 +13,7 @@ from app.deps import parse_client_id
 from app.history_store import save_history
 from app.llm.sentence import smooth_sentence
 from app.sign.preprocess import BadFrame, decode_jpeg
-from app.sign.stream import SignEvent, SignStream
+from app.sign.stream import SignEvent, SignStream, SuggestEvent
 
 log = logging.getLogger("phoenix.ws")
 router = APIRouter(tags=["sign"])
@@ -64,8 +64,10 @@ class SignSession:
             await self.on_stop()
         elif kind == "reset":
             await self.on_reset()
+        elif kind == "pick":
+            await self.on_pick(msg)
         else:
-            await self.error("bad_message", "Expected JSON with type start, stop or reset")
+            await self.error("bad_message", "Expected JSON with type start, stop, reset or pick")
 
     async def on_start(self, msg: dict) -> None:
         fps = msg.get("fps", 15)
@@ -90,6 +92,9 @@ class SignSession:
             stride=s.sign_stride,
             min_confidence=min_conf,
             max_backlog=s.sign_max_backlog_frames,
+            smooth_windows=s.sign_smooth_windows,
+            suggest_confidence=s.sign_suggest_confidence,
+            min_motion=s.sign_min_motion,
         )
         self.max_frames_per_s = fps * s.ws_frame_rate_slack
         await self.send({
@@ -104,6 +109,8 @@ class SignSession:
             "tts_lang": self.spec.tts_lang,
             "smoothing": self.smooth and self.app.state.gemini is not None,
             "target_lang": self.target_lang,
+            "min_confidence": round(self.stream.min_confidence, 3),
+            "suggest_confidence": round(self.stream.suggest_confidence, 3),
         })
 
     async def on_stop(self) -> None:
@@ -113,7 +120,9 @@ class SignSession:
         if self.inflight is not None:
             await asyncio.gather(self.inflight, return_exceptions=True)
         if self.stream.ready():  # catch a sign made in the last fraction of a second
-            await self._infer(self.stream.next_window(), self.generation)
+            window = self._take_window()
+            if window is not None:
+                await self._infer(window, self.generation)
         signs = self.stream.phrase
         text = " ".join(signs)
         sentence, smoothed = text, False
@@ -135,6 +144,24 @@ class SignSession:
         })
         self.stream.reset()
         self.generation += 1
+
+    async def on_pick(self, msg: dict) -> None:
+        """The person chose the word: tapped one of the suggestions, or said it into the microphone."""
+        if self.stream is None:
+            await self.error("bad_message", "Send start before pick")
+            return
+        text = msg.get("text")
+        source = msg.get("source", "picked")
+        if not isinstance(text, str) or not text.strip() or len(text) > 200:
+            await self.error("bad_message", "pick needs a text")
+            return
+        if source not in ("picked", "speech"):
+            source = "picked"
+        event = self.stream.pick(text.strip(), source)
+        if event is None:
+            await self.error("unknown_sign", "That word is not in this sign language's dictionary")
+            return
+        await self._send_sign(event)
 
     async def on_reset(self) -> None:
         await self._cancel_inflight()
@@ -169,8 +196,17 @@ class SignSession:
         if self.stream is None or (self.inflight is not None and not self.inflight.done()):
             return
         if self.stream.ready():
-            window = self.stream.next_window()
-            self.inflight = asyncio.create_task(self._infer(window, self.generation))
+            window = self._take_window()
+            if window is not None:
+                self.inflight = asyncio.create_task(self._infer(window, self.generation))
+
+    def _take_window(self):
+        """Next window for the model, or None when nothing moved in it (counted as a pause)."""
+        window = self.stream.next_window()
+        if self.stream.is_still():
+            self.stream.mark_still()
+            return None
+        return window
 
     async def _infer(self, window, generation: int) -> None:
         try:
@@ -188,8 +224,14 @@ class SignSession:
         if generation != self.generation or self.stream is None:
             return  # phrase was reset/stopped while we were running
         event = self.stream.accept(pred)
-        if event is not None:
+        if isinstance(event, SignEvent):
             await self._send_sign(event)
+        elif isinstance(event, SuggestEvent):
+            await self.send({
+                "type": "suggest",
+                "candidates": [{"text": t, "confidence": round(float(c), 4)} for t, c in event.candidates],
+                "index": event.index,
+            })
 
     async def _send_sign(self, ev: SignEvent) -> None:
         await self.send({
@@ -199,6 +241,7 @@ class SignSession:
             "alternatives": [{"text": t, "confidence": round(float(c), 4)} for t, c in ev.alternatives],
             "phrase": ev.phrase,
             "index": ev.index,
+            "source": ev.source,
         })
 
     async def _cancel_inflight(self) -> None:

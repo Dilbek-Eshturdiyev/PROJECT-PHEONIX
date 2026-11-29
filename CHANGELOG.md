@@ -2,6 +2,19 @@
 
 Har bir versiyada nima qo'shilgani va o'zgargani. Sanalar 2026 yil.
 
+## 2026-11-29: Imo-ishorani aniqroq tanish va ovoz bilan zaxira yo'l
+
+### Qo'shildi
+- Model ishonchsiz bo'lsa, so'zni tashlab yubormaydi: kamera ostida "Aniq taniy olmadim. Shulardan biri edimi?" paneli va 1-4 ta taxmin tugmasi chiqadi. Bittasini bosish so'zni gapga qo'shadi (`/ws/sign` `suggest` va `pick` xabarlari).
+- Imo-ishora tomonida ham mikrofon ("Ovoz bilan subtitr"). Aytilgan so'z taxminlardan biriga to'g'ri kelsa, o'sha imo-ishora gapga qo'shiladi; bo'lmasa so'zlar suhbatdoshga subtitr bo'lib boradi. Video qo'ng'iroq paytida ham ishlaydi.
+- 15 soniya hech narsa tanilmasa: "Imo-ishorani taniy olmayapman" ogohlantirishi, yorug'lik va kadr haqida maslahat va "Mikrofonni yoqish" tugmasi.
+
+### O'zgardi
+- Qaror bitta oynaga emas, oxirgi 3 ta ustma-ust oynaning o'rtachasiga qarab qabul qilinadi (yangisi ko'proq og'irlikda). Bir lahzalik noto'g'ri so'zlar kamayadi.
+- Kadrda hech narsa qimirlamasa (kamera qotgan, yopilgan, odam qo'lini tushirgan) oyna modelga yuborilmaydi: CPU tejaladi va shovqindan "so'z" chiqmaydi.
+- "Imo-ishora yo'q" sinfi endi muqobil so'zlar ro'yxatida ko'rinmaydi.
+- Sozlamalar: `SIGN_SMOOTH_WINDOWS`, `SIGN_SUGGEST_CONFIDENCE`, `SIGN_MIN_MOTION`.
+
 ## 2026-11-28: Maxfiylik siyosati va ro'yxatdan o'tishda rozilik
 
 ### Qo'shildi

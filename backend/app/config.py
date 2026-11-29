@@ -19,6 +19,15 @@ class Settings(BaseSettings):
     sign_stride: int = 8  # model-rate frames between inferences
     sign_min_confidence: float = 0.5  # default; a language can override it in the JSON
     sign_max_backlog_frames: int = 64
+    # Accuracy without new data (app/sign/stream.py). Overlapping windows averaged before deciding;
+    # 1 = off. Each extra window looks ~0.5 s further back.
+    sign_smooth_windows: int = 3
+    # Below min_confidence but above this, the best guesses go to the person as tap-to-pick
+    # suggestions ("suggest" message) instead of being dropped. 0 = off.
+    sign_suggest_confidence: float = 0.15
+    # Mean change between frames (16x16 grey thumbnails, normalized units; 0.017 ~ 1 brightness
+    # level of 255) below which a window is treated as "nobody is signing" and skipped. 0 = off.
+    sign_min_motion: float = 0.01
     max_concurrent_inferences: int = 4
     max_ws_connections: int = 100
     ws_idle_timeout_s: float = 30.0

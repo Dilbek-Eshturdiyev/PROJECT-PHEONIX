@@ -278,9 +278,15 @@
           <!-- signing side: live words -->
           <div class="ch-sign" id="ch-sign" hidden>
             <p class="ch-live" id="ch-live" aria-live="polite"></p>
+            <div class="ch-sugg" id="ch-sugg" hidden aria-live="polite">
+              <div class="ch-sugg-head"><span class="caption" data-i18n="ch.suggT"></span><button type="button" class="ch-sugg-x" id="ch-sugg-x" data-i18n-aria="ch.suggX">×</button></div>
+              <div class="ch-sugg-row" id="ch-sugg-row"></div>
+              <button type="button" class="ch-sugg-mic" id="ch-sugg-mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-i18n="ch.suggMic"></span></button>
+            </div>
             <div class="ch-ctrl">
               <button type="button" class="ph-btn" id="ch-cam-btn" data-i18n="ch.camOn"></button>
               <button type="button" class="ph-btn ph-btn--quiet" id="ch-send-sign" disabled data-i18n="ch.sendSign"></button>
+              <button type="button" class="ph-btn ph-btn--quiet ch-smic" id="ch-smic" aria-pressed="false"><span class="ch-smic-lvl" id="ch-smic-lvl" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span id="ch-smic-l" data-i18n="ch.sMicOn"></span></button>
             </div>
             <p class="caption muted" data-i18n="ch.signHint"></p>
           </div>
@@ -289,7 +295,7 @@
             <button type="button" class="ch-mic" id="ch-mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="ch-mic-l" id="ch-mic-l" data-i18n="ch.micOn"></span></button>
             <span class="ch-lvl" id="ch-lvl" aria-hidden="true"></span>
             <button type="button" class="ph-btn ph-btn--quiet" id="ch-vcam-btn" data-i18n="ch.camOn"></button>
-            <p class="caption muted ch-privacy-row"><span id="ch-privacy" data-i18n="tx.privacyGemini"></span> <a href="#maxfiylik" data-i18n="pp.more"></a></p>
+            <p class="caption muted ch-privacy-row"><span id="ch-privacy" class="ch-privacy" data-i18n="tx.privacyGemini"></span> <a href="#maxfiylik" data-i18n="pp.more"></a></p>
           </div>
           <form class="ch-type" id="ch-type">
             <input id="ch-text" maxlength="500" autocomplete="off" data-i18n-ph="ch.typePh" data-i18n-aria="ch.typeAria">

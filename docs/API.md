@@ -1,4 +1,6 @@
-# Phoenix Backend — API Contract v1.3
+# Phoenix Backend — API Contract v1.4
+
+> **v1.4 (2026-11-29):** `/ws/sign` gets more reliable and never leaves the signer stuck. The server averages overlapping windows before deciding (fewer wrong words), skips windows where nothing moves, and never offers "no sign" as an alternative. New server message `suggest` (the model is unsure: here are its best guesses), new client message `pick` (the person chose the word by tapping it or saying it), `sign` gains `source`, `ready` gains `min_confidence`/`suggest_confidence`, new error `unknown_sign`. Backward compatible: old clients simply ignore `suggest`.
 
 > **v1.3 (2026-11-25):** `/api/health` gains `sign_devices` (`cuda`/`cpu` per loaded sign model). Backward compatible. Colab GPU deploy: [`deploy/COLAB.md`](../deploy/COLAB.md).
 
@@ -132,6 +134,9 @@ client                              server
   |== binary JPEG frame ==============>|   (repeat, ~15 per second)
   |== binary JPEG frame ==============>|
   |<--------- {"type":"sign", ...} ----|   (whenever a new sign is recognized)
+  |<------ {"type":"suggest", ...} ----|   (model unsure: best guesses to show as buttons)
+  |-- {"type":"pick", "text": ...} --->|   (person tapped / said one of them)
+  |<--------- {"type":"sign", ...} ----|   (the picked word, source "picked" or "speech")
   |-- {"type":"stop"} ---------------->|
   |<--------- {"type":"final", ...} ---|   (server then keeps socket open; send "start" again for a new phrase, or close)
 ```
@@ -163,6 +168,13 @@ client                              server
 { "type": "reset" }
 ```
 
+**Text frame `pick`**: the person chose the next word themselves, usually one of the `suggest` candidates, either by tapping it or by saying it into the microphone (the site matches the spoken text against the candidates).
+```json
+{ "type": "pick", "text": "Привет!", "source": "speech" }
+```
+- `text` must be a word this sign language knows (any entry of `/api/dictionary`), else error `unknown_sign`.
+- `source`: `picked` (tapped, default) or `speech`. The server answers with a normal `sign` message and the word joins the phrase (and the `final` sentence).
+
 ### Server → client
 
 **`ready`** — reply to `start`:
@@ -171,9 +183,11 @@ client                              server
   "type": "ready", "session_id": "6f1c…", "lang": "rsl", "model": "mvit32-2",
   "window_frames": 32, "target_fps": 15, "recommended_fps": 15,
   "text_lang": "ru", "tts_lang": "ru-RU",
-  "smoothing": true, "target_lang": "uz"
+  "smoothing": true, "target_lang": "uz",
+  "min_confidence": 0.5, "suggest_confidence": 0.15
 }
 ```
+`min_confidence`: a sign is accepted on its own at or above this. `suggest_confidence`: between this and `min_confidence` the server sends `suggest` instead (0 = suggestions off).
 `smoothing` is false if the client opted out or the server has no Gemini key.
 The first sign can arrive after about `window_frames / target_fps` seconds (~2 s). Show a "listening…" indicator until then. `target_fps` can be fractional (e.g. `7.5`); if you want to save bandwidth, send at `recommended_fps`.
 
@@ -185,13 +199,29 @@ The first sign can arrive after about `window_frames / target_fps` seconds (~2 s
   "confidence": 0.83,
   "alternatives": [ { "text": "здравствуйте", "confidence": 0.07 }, { "text": "пока", "confidence": 0.03 } ],
   "phrase": "привет",
-  "index": 0
+  "index": 0,
+  "source": "model"
 }
 ```
+- `source`: `model` (recognized from the camera), `picked` (tapped from `suggest`) or `speech` (said into the microphone). `alternatives` never contains the "no sign" class.
 - `text`: the recognized word (Russian). Append it to the subtitle line.
 - `phrase`: the full phrase so far (all signs joined by spaces) — you can just render this.
 - `index`: 0-based position of this sign in the phrase.
 - Speak it with the browser: `speechSynthesis.speak(new SpeechSynthesisUtterance(text))` with `lang` = `tts_lang` from `ready` (`ru-RU` or `en-US`; Settings can toggle voice on/off). No server TTS.
+
+**`suggest`** — the model sees a sign but is not sure enough to write it down:
+```json
+{
+  "type": "suggest",
+  "candidates": [ { "text": "Привет!", "confidence": 0.29 }, { "text": "пока", "confidence": 0.11 } ],
+  "index": 1
+}
+```
+- Show the candidates as buttons (best first, 1–4 of them). Tapping one sends `pick`. Hide them when the next `sign` or `final` arrives.
+- `index`: where the word would go in the phrase. The same best guess is not sent twice in a row.
+- Offer the microphone too: if the signer says the word, send it as `pick` with `source: "speech"`; if the spoken text matches no candidate, send it to the partner as subtitles.
+
+How the server decides (no new training data needed): windows overlap (a new one every `SIGN_STRIDE` frames), so each sign is seen several times. The last `SIGN_SMOOTH_WINDOWS` (default 3) probability vectors are averaged, newest counting most, before comparing with the thresholds. Windows where the picture hardly changes (`SIGN_MIN_MOTION`, default 0.01: frozen or covered camera, nobody signing) are not sent to the model at all and count as a pause. Tune with `SIGN_SUGGEST_CONFIDENCE` (default 0.15, 0 = off).
 
 **`final`** — reply to `stop`:
 ```json
@@ -222,6 +252,7 @@ The first sign can arrive after about `window_frames / target_fps` seconds (~2 s
 | `bad_frame` | binary is not a JPEG or > 300 KB | stays open, frame ignored |
 | `overloaded` | server is behind; frames are being dropped | stays open, informational (at most every 5 s) |
 | `inference_failed` | the model crashed on one window | stays open, keep sending frames |
+| `unknown_sign` | `pick` named a word this sign language does not have | stays open |
 
 Reconnect advice: on unexpected close, wait 1 s, 2 s, 4 s… (max 10 s) and reconnect, then send `start` again.
 

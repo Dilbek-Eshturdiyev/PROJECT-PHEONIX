@@ -385,12 +385,39 @@ export function initChat() {
   const canvas = document.createElement('canvas');
   canvas.width = FRAME_W; canvas.height = FRAME_H;
   const cctx = canvas.getContext('2d');
-  const cam = { stream: null, ws: null, ready: false, timer: 0, encoding: false, words: [] };
+  const cam = { stream: null, ws: null, ready: false, timer: 0, encoding: false, words: [], cands: [], quiet: 0 };
+  const STUCK_MS = 15000;
   const video = el('ch-cam');
 
   function paintLive() {
     el('ch-live').textContent = cam.words.join(' ');
     el('ch-send-sign').disabled = !cam.words.length;
+  }
+
+  // The model is unsure: show its best guesses as buttons. One tap (or saying the word into the
+  // microphone) adds it to the phrase, so a hard sign never blocks the conversation.
+  function paintSugg(list) {
+    cam.cands = list || [];
+    const box = el('ch-sugg'), row = el('ch-sugg-row');
+    box.hidden = !cam.cands.length;
+    row.innerHTML = cam.cands.map((c, i) => `<button type="button" class="ch-chip" data-text="${esc(c.text)}" style="--i:${i}"><b>${esc(c.text)}</b><small>${Math.round(c.confidence * 100)}%</small></button>`).join('');
+    if (cam.cands.length && !RM) { box.classList.remove('ch-in'); void box.offsetWidth; box.classList.add('ch-in'); }
+  }
+  function pickSign(text, source) {
+    if (cam.ws?.readyState === 1 && cam.ready) { cam.ws.send(JSON.stringify({ type: 'pick', text, source })); return true; }
+    return false;
+  }
+  el('ch-sugg-row').addEventListener('click', e => {
+    const b = e.target.closest('[data-text]'); if (b) pickSign(b.dataset.text, 'picked');
+  });
+  el('ch-sugg-x').addEventListener('click', () => paintSugg([]));
+  // nothing recognized for a while: offer the microphone so the words still reach the partner
+  function armStuck() {
+    clearTimeout(cam.quiet);
+    if (!cam.ready) return;
+    cam.quiet = setTimeout(() => {
+      if (cam.ready && !smic.on) banner('stuck', 'warn', 'ch.stuckL', 'ch.stuckT', { label: 'ch.stuckBtn', run: () => { banner('stuck'); micOn(smic); } });
+    }, STUCK_MS);
   }
   async function camOn() {
     banner('cam'); banner('model');
@@ -417,11 +444,15 @@ export function initChat() {
     ws.onopen = () => ws.send(JSON.stringify({ type: 'start', fps: 15, save_history: !!settings.get('saveHistory'), smooth: settings.get('smooth'), target_lang: settings.get('target') }));
     ws.onmessage = ev => {
       let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-      if (m.type === 'ready') { cam.ready = true; clearInterval(cam.timer); cam.timer = setInterval(sendFrame, 1000 / (m.recommended_fps || 15)); }
-      else if (m.type === 'sign') { cam.words.push(m.text); paintLive(); send({ type: 'draft', text: cam.words.join(' ') }); }
+      if (m.type === 'ready') { cam.ready = true; clearInterval(cam.timer); cam.timer = setInterval(sendFrame, 1000 / (m.recommended_fps || 15)); armStuck(); }
+      else if (m.type === 'sign') {
+        cam.words.push(m.text); paintLive(); paintSugg([]); banner('stuck'); armStuck();
+        send({ type: 'draft', text: cam.words.join(' ') });
+      }
+      else if (m.type === 'suggest') { paintSugg(m.candidates); armStuck(); }
       else if (m.type === 'final') {
         if (m.sentence) say(m.sentence, 'sign', m.sentence_lang);
-        cam.words = []; paintLive(); send({ type: 'draft', text: '' });
+        cam.words = []; paintLive(); paintSugg([]); send({ type: 'draft', text: '' });
       } else if (m.type === 'error' && (m.code === 'model_unavailable' || m.code === 'unsupported_language')) {
         // no recognizer for this language right now: keep the camera for the video call, stop sending frames
         banner('model', 'warn', 'ch.noModel', null);
@@ -429,7 +460,7 @@ export function initChat() {
         if (ws.readyState <= 1) ws.close(1000);
       }
     };
-    ws.onclose = () => { if (cam.ws === ws) { cam.ws = null; cam.ready = false; clearInterval(cam.timer); } };
+    ws.onclose = () => { if (cam.ws === ws) { cam.ws = null; cam.ready = false; clearInterval(cam.timer); clearTimeout(cam.quiet); } };
   }
   function sendFrame() {
     const ws = cam.ws;
@@ -441,7 +472,8 @@ export function initChat() {
     canvas.toBlob(b => { cam.encoding = false; if (b && ws.readyState === 1) ws.send(b); }, 'image/jpeg', JPEG_Q);
   }
   function camOff() {
-    clearInterval(cam.timer); cam.ready = false;
+    clearInterval(cam.timer); clearTimeout(cam.quiet); cam.ready = false;
+    banner('stuck'); paintSugg([]);
     const ws = cam.ws; cam.ws = null; if (ws && ws.readyState <= 1) ws.close(1000);
     cam.stream?.getTracks().forEach(x => x.stop()); cam.stream = null;
     showSelf(null);
@@ -468,67 +500,89 @@ export function initChat() {
     if (e.code === 'Space' && cam.stream && !view.hidden && !e.target.closest('input,button,select,textarea')) { e.preventDefault(); sendPhrase(); }
   });
 
-  // ---------- voice side: microphone -> /api/stt -> subtitles to the partner ----------
-  const mic = { stream: null, rec: null, on: false, ctx: null, analyser: null, peak: 0, raf: 0, queue: Promise.resolve() };
-  async function micOn() {
-    banner('mic');
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { banner('mic', 'danger', 'ch.micErr', null); return; }
-    try { mic.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-    catch (e) { banner('mic', 'danger', 'ch.micErr', null); return; }
-    mic.on = true; setMic(true);
+  // ---------- microphone -> /api/stt -> subtitles to the partner ----------
+  // The voice side has the big mic. The sign side has a small one too: when the camera cannot read a
+  // sign, the person can say it, and it still reaches the partner as subtitles.
+  function makeMic(ids, onText) {
+    return { ids, onText, stream: null, rec: null, on: false, ctx: null, analyser: null, peak: 0, raf: 0, queue: Promise.resolve() };
+  }
+  const mic = makeMic({ btn: 'ch-mic', lvl: 'ch-lvl', label: 'ch-mic-l', on: 'ch.micOn', stop: 'ch.micStop', banner: 'mic' },
+    r => say(r.text, 'speech', r.language));
+  const smic = makeMic({ btn: 'ch-smic', lvl: 'ch-smic-lvl', label: 'ch-smic-l', on: 'ch.sMicOn', stop: 'ch.sMicStop', banner: 'smic' },
+    r => onSignSideSpeech(r.text, r.language));
+
+  async function micOn(m) {
+    banner(m.ids.banner);
+    if (m.on) return;
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { banner(m.ids.banner, 'danger', 'ch.micErr', null); return; }
+    try { m.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { banner(m.ids.banner, 'danger', 'ch.micErr', null); return; }
+    m.on = true; setMic(m, true);
     try {
-      mic.ctx = new AudioContext();
-      mic.analyser = mic.ctx.createAnalyser(); mic.analyser.fftSize = 512;
-      mic.ctx.createMediaStreamSource(mic.stream).connect(mic.analyser);
-      const buf = new Uint8Array(mic.analyser.fftSize), lvl = el('ch-lvl');
+      m.ctx = new AudioContext();
+      m.analyser = m.ctx.createAnalyser(); m.analyser.fftSize = 512;
+      m.ctx.createMediaStreamSource(m.stream).connect(m.analyser);
+      const buf = new Uint8Array(m.analyser.fftSize), lvl = el(m.ids.lvl);
       const tick = () => {
-        if (!mic.on) return;
-        mic.analyser.getByteTimeDomainData(buf);
+        if (!m.on) return;
+        m.analyser.getByteTimeDomainData(buf);
         let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
         const rms = Math.sqrt(sum / buf.length) / 128;
-        mic.peak = Math.max(mic.peak, rms);
-        lvl.style.setProperty('--lvl', Math.min(1, rms * 8).toFixed(3));
-        mic.raf = requestAnimationFrame(tick);
+        m.peak = Math.max(m.peak, rms);
+        lvl?.style.setProperty('--lvl', Math.min(1, rms * 8).toFixed(3));
+        m.raf = requestAnimationFrame(tick);
       };
       tick();
-    } catch (e) { mic.peak = 1; }
-    chunk();
+    } catch (e) { m.peak = 1; }
+    chunk(m);
   }
-  function chunk() {
-    if (!mic.on) return;
+  function chunk(m) {
+    if (!m.on) return;
     const type = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'].find(x => MediaRecorder.isTypeSupported(x)) || '';
-    const rec = new MediaRecorder(mic.stream, type ? { mimeType: type } : undefined);
+    const rec = new MediaRecorder(m.stream, type ? { mimeType: type } : undefined);
     const parts = [];
-    mic.peak = mic.analyser ? 0 : 1;
+    m.peak = m.analyser ? 0 : 1;
     rec.ondataavailable = e => e.data.size && parts.push(e.data);
     rec.onstop = () => {
-      const loud = mic.peak > 0.02;
-      chunk();
+      const loud = m.peak > 0.02;
+      chunk(m);
       if (!parts.length || !loud) return;
       const blob = new Blob(parts, { type: rec.mimeType || type || 'audio/webm' });
       const req = api.stt(blob, { language: settings.get('speechLang'), saveHistory: false });
-      mic.queue = mic.queue.then(() => req).then(r => {
-        if (r?.text?.trim()) say(r.text, 'speech', r.language);
+      m.queue = m.queue.then(() => req).then(r => {
+        if (r?.text?.trim()) m.onText(r);
         const pk = r?.engine === 'gemini' ? 'tx.privacyGemini' : 'tx.privacyWhisper';
-        const pv = el('ch-privacy'); pv.dataset.i18n = pk; pv.textContent = t(pk);
-      }, () => {});
+        view.querySelectorAll('.ch-privacy').forEach(pv => { pv.dataset.i18n = pk; pv.textContent = t(pk); });
+      }, () => banner(m.ids.banner, 'warn', 'ch.sttErr', null));
     };
-    rec.start(); mic.rec = rec;
+    rec.start(); m.rec = rec;
     setTimeout(() => rec.state === 'recording' && rec.stop(), CHUNK_MS);
   }
-  function micOff() {
-    mic.on = false; cancelAnimationFrame(mic.raf);
-    if (mic.rec?.state === 'recording') mic.rec.stop();
-    mic.stream?.getTracks().forEach(x => x.stop()); mic.stream = null;
-    mic.ctx?.close().catch(() => {}); mic.ctx = null; mic.analyser = null;
-    el('ch-lvl').style.setProperty('--lvl', 0);
-    setMic(false);
+  function micOff(m) {
+    m.on = false; cancelAnimationFrame(m.raf);
+    if (m.rec?.state === 'recording') m.rec.stop();
+    m.stream?.getTracks().forEach(x => x.stop()); m.stream = null;
+    m.ctx?.close().catch(() => {}); m.ctx = null; m.analyser = null;
+    el(m.ids.lvl)?.style.setProperty('--lvl', 0);
+    setMic(m, false);
   }
-  function setMic(on) {
-    el('ch-mic').setAttribute('aria-pressed', String(on));
-    const l = el('ch-mic-l'); l.dataset.i18n = on ? 'ch.micStop' : 'ch.micOn'; l.textContent = t(l.dataset.i18n);
+  function setMic(m, on) {
+    el(m.ids.btn).setAttribute('aria-pressed', String(on));
+    const l = el(m.ids.label); l.dataset.i18n = on ? m.ids.stop : m.ids.on; l.textContent = t(l.dataset.i18n);
   }
-  el('ch-mic').addEventListener('click', () => (mic.on ? micOff() : micOn()));
+  el('ch-mic').addEventListener('click', () => (mic.on ? micOff(mic) : micOn(mic)));
+  el('ch-smic').addEventListener('click', () => (smic.on ? micOff(smic) : micOn(smic)));
+  el('ch-sugg-mic').addEventListener('click', () => micOn(smic));
+
+  // What the signing person said. If it names one of the signs the model was unsure about, that sign
+  // goes into the phrase (the voice confirms the sign). Anything else goes to the partner as subtitles.
+  const norm = x => String(x).toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+  function onSignSideSpeech(text, lang) {
+    const said = ` ${norm(text)} `;
+    const hit = cam.cands.find(c => { const w = norm(c.text); return w && said.includes(` ${w} `); });
+    if (hit && pickSign(hit.text, 'speech')) return;
+    say(text, 'speech', lang);
+  }
 
   // ---------- voice side: camera only for the call (no recognition, no attempt used) ----------
   const vcam = { stream: null };
@@ -640,7 +694,8 @@ export function initChat() {
   function stopInputs() {
     if (cam.stream || cam.ws) camOff();
     if (vcam.stream) vcamOff();
-    if (mic.on) micOff();
+    if (mic.on) micOff(mic);
+    if (smic.on) micOff(smic);
     window.speechSynthesis?.cancel?.();
   }
 

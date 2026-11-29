@@ -273,3 +273,125 @@ def test_asl_labels_are_wlasl_glosses_in_alphabetical_order():
     assert len(labels) == 2000 and len(set(labels)) == 2000
     assert labels == sorted(labels)
     assert labels[:3] == ["a", "a lot", "abdomen"]
+
+
+# ---- accuracy helpers: smoothing, suggestions, picks, motion gate ----------------------------
+
+class ProbRecognizer:
+    """Stub with labels so the stream can average probability vectors."""
+    window = 4
+    no_sign_label = NO_SIGN
+    classes = [NO_SIGN, "a", "b", "c", "d"]
+
+
+def _pred(**p):
+    from app.sign.recognizer import top_k
+
+    probs = np.array([p.get(c, 0.0) for c in ProbRecognizer.classes], dtype=np.float64)
+    probs = probs / probs.sum()
+    return top_k(probs, ProbRecognizer.classes, NO_SIGN)
+
+
+def test_top_k_never_offers_no_sign_as_alternative():
+    pred = _pred(a=0.5, **{NO_SIGN: 0.4}, b=0.05, c=0.03, d=0.02)
+    assert pred.text == "a"
+    assert [t for t, _ in pred.alternatives] == ["b", "c", "d"]
+
+
+def test_recognizer_alternatives_skip_no_sign(recognizer):
+    frames = [np.zeros((3, 224, 224), np.float32)] * recognizer.window
+    pred = recognizer.predict(frames)
+    assert pred.probs is not None and len(pred.probs) == len(recognizer.classes)
+    assert all(t != NO_SIGN for t, _ in pred.alternatives)
+
+
+def test_smoothing_ignores_a_one_window_flicker():
+    s = SignStream(ProbRecognizer(), client_fps=15, min_confidence=0.5, stride=1, smooth_windows=3)
+    ev = s.accept(_pred(a=0.9, b=0.1))
+    assert ev.text == "a"
+    assert s.accept(_pred(a=0.9, b=0.1)) is None
+    # one noisy window says "b" with 0.7: averaged with the two "a" windows it is not accepted
+    assert s.accept(_pred(a=0.3, b=0.7)) is None
+    assert s.phrase == ["a"]
+
+
+def test_smoothing_follows_a_real_change_of_sign():
+    s = SignStream(ProbRecognizer(), client_fps=15, min_confidence=0.5, stride=1, smooth_windows=3)
+    s.accept(_pred(a=0.9, b=0.1))
+    # a clear new sign wins as soon as it outweighs the older window (newest window counts double)
+    ev = s.accept(_pred(a=0.1, b=0.9))
+    assert ev is not None and ev.text == "b"
+    assert s.accept(_pred(a=0.05, b=0.95)) is None
+    assert s.phrase == ["a", "b"]
+
+
+def test_without_probs_stream_behaves_as_before():
+    s = SignStream(ProbRecognizer(), client_fps=15, min_confidence=0.5, stride=1, smooth_windows=3)
+    assert s.accept(Prediction("a", 0.9, [])).text == "a"
+    assert s.accept(Prediction("b", 0.9, [])).text == "b"
+
+
+def test_unsure_model_sends_suggestions_once():
+    from app.sign.stream import SuggestEvent
+
+    s = SignStream(ProbRecognizer(), client_fps=15, min_confidence=0.6, suggest_confidence=0.15, smooth_windows=1)
+    ev = s.accept(_pred(a=0.35, b=0.3, c=0.2, d=0.15))
+    assert isinstance(ev, SuggestEvent)
+    assert [t for t, _ in ev.candidates] == ["a", "b", "c", "d"] and ev.index == 0
+    assert s.accept(_pred(a=0.35, b=0.3, c=0.2, d=0.15)) is None  # same guess: not repeated
+    weak = s.accept(_pred(b=0.4, a=0.01, c=0.3, d=0.29))
+    assert [t for t, _ in weak.candidates] == ["b", "c", "d"]  # 1% guess left out
+    assert s.phrase == []
+
+
+def test_very_unsure_model_stays_quiet():
+    s = SignStream(ProbRecognizer(), client_fps=15, min_confidence=0.6, suggest_confidence=0.3, smooth_windows=1)
+    assert s.accept(_pred(a=0.26, b=0.25, c=0.25, d=0.24)) is None
+
+
+def test_pick_adds_word_and_checks_dictionary():
+    s = SignStream(ProbRecognizer(), client_fps=15)
+    s.accept(_pred(a=0.9, b=0.1))
+    ev = s.pick("c", "speech")
+    assert ev.text == "c" and ev.source == "speech" and ev.index == 1 and ev.phrase == "a c"
+    assert s.pick("zzz") is None
+    assert s.pick(NO_SIGN) is None
+    assert s.phrase == ["a", "c"]
+
+
+def test_motion_gate_skips_still_windows():
+    s = SignStream(StubRecognizer(window=4), client_fps=15, stride=2, min_motion=0.01)
+    still = np.zeros((3, 32, 32), np.float32)
+    for _ in range(4):
+        s.add_frame(still)
+    s.next_window()
+    assert s.is_still()
+    rng = np.random.default_rng(0)
+    for _ in range(4):
+        s.add_frame(rng.normal(size=(3, 32, 32)).astype(np.float32))
+    s.next_window()
+    assert not s.is_still()
+
+
+def test_motion_gate_off_by_zero():
+    s = SignStream(StubRecognizer(window=2), client_fps=15, min_motion=0.0)
+    f = np.zeros((3, 8, 8), np.float32)
+    s.add_frame(f); s.add_frame(f)
+    s.next_window()
+    assert not s.is_still()
+
+
+def test_still_window_counts_as_pause():
+    s = SignStream(ProbRecognizer(), client_fps=15, smooth_windows=1)
+    assert s.accept(_pred(a=0.9, b=0.1)) is not None
+    s.mark_still()
+    assert s.accept(_pred(a=0.9, b=0.1)) is not None
+    assert s.phrase == ["a", "a"]
+
+
+def test_smoothing_only_spans_overlapping_windows():
+    class R(ProbRecognizer):
+        window = 16
+    assert SignStream(R(), client_fps=15, stride=16, smooth_windows=3).smooth_windows == 1
+    assert SignStream(R(), client_fps=15, stride=8, smooth_windows=3).smooth_windows == 2
+    assert SignStream(StubRecognizer(window=32), client_fps=15, stride=8, smooth_windows=3).smooth_windows == 3
