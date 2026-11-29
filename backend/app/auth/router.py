@@ -86,6 +86,7 @@ async def providers(request: Request):
         "github": {"client_id": s.github_client_id, "redirect": bool(s.github_client_secret)}
         if s.github_client_id else None,
         "redirect_uris": s.auth_redirect_uri_list,
+        "chat_login": s.chat_login_required,
     }
 
 

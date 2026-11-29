@@ -8,6 +8,7 @@ import time
 from fastapi import APIRouter, Request, WebSocket, WebSocketDisconnect
 
 from app.chat.hub import ROLES, ChatError, ChatHub, Peer, clean_name
+from app.auth.store import user_for_token
 from app.deps import parse_client_id
 
 router = APIRouter(tags=["chat"])
@@ -50,7 +51,7 @@ async def chat_ice(request: Request):
 
 @router.websocket("/ws/chat")
 async def chat_ws(ws: WebSocket, client_id: str | None = None, role: str = "", room: str = "",
-                  name: str = ""):
+                  name: str = "", token: str = ""):
     await ws.accept()
     hub = hub_of(ws.app)
 
@@ -63,7 +64,20 @@ async def chat_ws(ws: WebSocket, client_id: str | None = None, role: str = "", r
     if role not in ROLES:
         return await reject("bad_role", "role must be sign or voice")
 
-    peer = Peer(ws=ws, role=role, name=clean_name(name))
+    # A signed-in person talks under their account name, which they cannot change here. The token is the
+    # Phoenix session token from Google/GitHub sign-in (same one the site sends as Authorization: Bearer).
+    user = None
+    if token:
+        async with ws.app.state.sessionmaker() as db:
+            user = await user_for_token(db, token)
+        if user is None:
+            return await reject("session_expired", "Your sign-in has expired; sign in again")
+    settings = getattr(ws.app.state, "settings", None)
+    if user is None and settings is not None and settings.chat_login_required:
+        return await reject("login_required", "Sign in with Google or GitHub to start a conversation")
+    shown = clean_name(user.name or (user.email or "").split("@")[0]) if user is not None else clean_name(name)
+
+    peer = Peer(ws=ws, role=role, name=shown)
     try:
         try:
             if room == "new":

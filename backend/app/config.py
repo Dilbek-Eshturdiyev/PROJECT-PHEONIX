@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     # comma-separated. Empty = taken from config/auth.json "web_redirect_uris".
     auth_redirect_uris: str = ""
     session_days: int = 60
+    # Who may join the two-person chat (WS /ws/chat). auto = a Google/GitHub account is required as soon as
+    # either sign-in is fully set up on this server; before that anyone may join. yes = always. no = never.
+    chat_require_login: Literal["auto", "yes", "no"] = "auto"
 
     upload_dir: str = "uploads"
     # Website served at "/" by the same server (one URL for the Colab tunnel). Empty = ../frontend next to backend/.
@@ -87,6 +90,19 @@ class Settings(BaseSettings):
     @property
     def auth_redirect_uri_list(self) -> list[str]:
         return [u.strip() for u in self.auth_redirect_uris.split(",") if u.strip()]
+
+    @property
+    def oauth_ready(self) -> bool:
+        """True when the website can sign people in with Google or GitHub (ID plus secret on this server)."""
+        google = bool(self.google_client_id_list and self.google_client_secret)
+        github = bool(self.github_client_id and self.github_client_secret)
+        return google or github
+
+    @property
+    def chat_login_required(self) -> bool:
+        if self.chat_require_login == "auto":
+            return self.oauth_ready
+        return self.chat_require_login == "yes"
 
     @property
     def cors_origin_list(self) -> list[str]:

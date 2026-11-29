@@ -147,3 +147,48 @@ def test_video_call_needs_a_partner_and_ice_servers_are_listed(tc):
         assert _recv(a)["code"] == "no_partner"
     ice = tc.get("/api/chat/ice").json()["ice_servers"]
     assert ice and all(s["urls"] for s in ice)
+
+
+# ---------- sign-in before talking ----------
+
+def _login(tc, app, sub="g-1", email="ali@example.com", name="Ali Valiyev"):
+    from app.auth.providers import Profile
+
+    app.state.settings.google_client_ids = "web-client"
+    app.state.verify_google = lambda token, aud: Profile("google", sub, email, name, None)
+    r = tc.post("/api/auth/google", json={"id_token": "x" * 30})
+    assert r.status_code == 200, r.text
+    return r.json()["token"]
+
+
+def test_login_required_when_oauth_is_set_up(tc, app):
+    s = app.state.settings
+    s.google_client_ids, s.google_client_secret = "web-client", "secret"
+    assert tc.get("/api/auth/providers").json()["chat_login"] is True
+    with tc.websocket_connect(_url("sign", name="Kimdir")) as ws:
+        assert _recv(ws)["code"] == "login_required"
+
+
+def test_signed_in_name_comes_from_account(tc, app):
+    token = _login(tc, app)
+    app.state.settings.chat_require_login = "yes"
+    with tc.websocket_connect(_url("sign", name="Soxta") + f"&token={token}") as a:
+        assert _recv(a)["type"] == "waiting"
+        with tc.websocket_connect(_url("voice", name="Hech kim")) as b:
+            assert _recv(b)["code"] == "login_required"
+        tok_b = _login(tc, app, sub="g-2", email="vali@example.com", name="")
+        with tc.websocket_connect(_url("voice") + f"&token={tok_b}") as b:
+            pb, pa = _recv(b), _recv(a)
+            assert pb["partner"]["name"] == "Ali Valiyev"
+            assert pa["partner"]["name"] == "vali"
+
+
+def test_bad_token_is_rejected(tc):
+    with tc.websocket_connect(_url("sign") + "&token=not-a-real-token") as ws:
+        assert _recv(ws)["code"] == "session_expired"
+
+
+def test_open_chat_when_login_not_required(tc, app):
+    app.state.settings.chat_require_login = "no"
+    with tc.websocket_connect(_url("sign", name="Ali")) as ws:
+        assert _recv(ws)["type"] == "waiting"

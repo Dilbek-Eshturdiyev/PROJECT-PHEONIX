@@ -31,7 +31,7 @@ Optional. The person proves who they are with Google or GitHub, the server check
 
 | Endpoint | Body | Notes |
 |---|---|---|
-| `GET /api/auth/providers` | | `{"google": {"client_id", "redirect"} \| null, "github": {"client_id", "redirect"} \| null, "redirect_uris": [...]}`. Public IDs from `backend/config/auth.json` (or `GOOGLE_CLIENT_IDS`, `GITHUB_CLIENT_ID`). `redirect` = the website sign-in is fully set up (server has the client secret). `redirect_uris` = website addresses registered as return addresses (`web_redirect_uris` / `AUTH_REDIRECT_URIS`); empty = any https address. |
+| `GET /api/auth/providers` | | `{"google": {"client_id", "redirect"} \| null, "github": {"client_id", "redirect"} \| null, "redirect_uris": [...], "chat_login": bool}`. Public IDs from `backend/config/auth.json` (or `GOOGLE_CLIENT_IDS`, `GITHUB_CLIENT_ID`). `redirect` = the website sign-in is fully set up (server has the client secret). `redirect_uris` = website addresses registered as return addresses (`web_redirect_uris` / `AUTH_REDIRECT_URIS`); empty = any https address. |
 | `POST /api/auth/google/code` | `{"code", "redirect_uri", "code_verifier"?}` | Website. Server trades the code at Google with `GOOGLE_CLIENT_SECRET`, verifies the returned ID token. `401 invalid_code` if the code is used/expired, `400 redirect_not_allowed` if `redirect_uri` is not registered. |
 | `POST /api/auth/github/code` | `{"code", "redirect_uri", "code_verifier"?}` | Website. Same, with `GITHUB_CLIENT_SECRET`. |
 | `POST /api/auth/google` | `{"id_token"}` | Mobile app: Google ID token from Android's account picker, issued for the **Web** client ID. Signature, audience, issuer and expiry are checked. |
@@ -380,7 +380,7 @@ the recognized sentence is sent here as text), the other in **voice** mode (thei
 and the subtitle is sent here). The server only pairs them and relays text: no frames or audio pass through
 this socket, and nothing is stored. Rooms live in the memory of one server process (the Colab/Kaggle setup).
 
-**Connect:** `WS /ws/chat?client_id=<uuid>&role=sign|voice[&room=...][&name=...]`
+**Connect:** `WS /ws/chat?client_id=<uuid>&role=sign|voice[&room=...][&token=...][&name=...]`
 
 | `room` | Meaning |
 | --- | --- |
@@ -388,7 +388,9 @@ this socket, and nothing is stored. Rooms live in the memory of one server proce
 | `new` | Open a room and get a 6-character code (letters and digits, no 0/O/1/I) to tell the other person. |
 | `K7M2QP` | Join that room (case-insensitive). |
 
-`name` is optional, up to 24 characters, shown to the partner.
+`token` is the session token from Google/GitHub sign-in. With it, the partner sees the account name and `name` is ignored. An unknown or expired token gets error `session_expired`.
+Who may join is set by `CHAT_REQUIRE_LOGIN`: `auto` (default) needs a token as soon as Google or GitHub sign-in is fully set up on the server (client ID + secret), `yes` always, `no` never. Without the needed token the server answers error `login_required` and closes. `GET /api/auth/providers` reports this as `chat_login`.
+Without a token, `name` is optional, up to 24 characters, shown to the partner. The website always sends the signed-in account's name.
 
 **Server → client**
 
