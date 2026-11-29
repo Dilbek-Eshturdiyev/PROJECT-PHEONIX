@@ -9,7 +9,7 @@ import { api, clientId, getAuth, isOffline, onAuthChange, onModeChange, openSign
 import { settings } from './settings.js';
 import { getLang, onLangChange, t } from './i18n.js';
 import { RM } from './motion.js';
-import { isPro, left, onPlanChange, takeAttempt, who } from './plan.js';
+import { left, onPlanChange, serverPro, takeAttempt, who } from './plan.js';
 import { replayFly } from './fly.js';
 import { BY_READY, findLang, isKnown, isReady, langName } from './signlangs.js';
 
@@ -126,7 +126,7 @@ export function initChat() {
     const img = el('ch-acct-img'), ini = el('ch-acct-ini');
     img.hidden = !u?.avatar_url; if (u?.avatar_url) img.src = u.avatar_url;
     ini.hidden = !u || !!u.avatar_url; ini.textContent = myName().trim().charAt(0).toUpperCase();
-    const pro = !!u && isPro();
+    const pro = !!u && serverPro();
     el('ch-acct-av').toggleAttribute('data-pro', pro);
     el('ch-acct-pro').hidden = !pro;
   }
@@ -194,7 +194,7 @@ export function initChat() {
     clearTimeout(st.retryTimer);
     closeWs();
     st.userLeft = false;
-    const ws = new WebSocket(wsUrl('ws/chat', { client_id: clientId(), role: st.role, room, name: myName(), ...(isPro() && { pro: 1 }), ...(getAuth()?.token && { token: getAuth().token }) }));
+    const ws = new WebSocket(wsUrl('ws/chat', { client_id: clientId(), role: st.role, room, name: myName(), ...(getAuth()?.token && { token: getAuth().token }) }));
     st.ws = ws;
     let fatal = false;
     ws.onopen = () => { st.retry = 0; banner('lost'); };

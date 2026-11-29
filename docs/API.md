@@ -42,7 +42,9 @@ Optional. The person proves who they are with Google or GitHub, the server check
 | `GET /api/auth/me` | | `{"user"}` |
 | `POST /api/auth/logout` | | 204, deletes the session. |
 
-Login response: `{"token", "expires_at", "user": {"id", "name", "email", "avatar_url", "providers": ["github","google"]}, "adopted_history"}`. Send the device's `X-Client-Id` with the login call and what that browser/phone translated before signing in moves into the account (`adopted_history` = rows moved). A Google and a GitHub account with the same verified email are one user.
+Login response: `{"token", "expires_at", "user": {"id", "name", "email", "avatar_url", "plan", "providers": ["github","google"]}, "adopted_history"}`. Send the device's `X-Client-Id` with the login call and what that browser/phone translated before signing in moves into the account (`adopted_history` = rows moved). A Google and a GitHub account with the same verified email are one user.
+
+`plan` is `"free"` (default) or `"pro"`. Only the server sets it (later: payments; for now `python scripts/set_plan.py <email> pro|free` in `backend/`). In `/ws/chat` the partner object carries `"pro": true` only for a signed-in account whose plan is `pro`; a `pro` query param from the site is ignored.
 
 Errors: `503 auth_unavailable` (provider not configured), `401 invalid_code` / `invalid_token` (proof rejected), `400 redirect_not_allowed`, `502 provider_unavailable` (could not reach Google/GitHub).
 

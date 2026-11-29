@@ -60,13 +60,12 @@ def test_random_pairs_sign_with_voice_and_relays_both_ways(tc):
         assert left == {"type": "partner_left", "room_open": False}
 
 
-def test_pro_flag_reaches_the_partner(tc):
+def test_site_cannot_claim_pro(tc):
     with tc.websocket_connect(_url("sign", name="Ali") + "&pro=1") as a:
         _recv(a)
-        with tc.websocket_connect(_url("voice", name="Vali") + "&pro=nope") as b:
-            pb, pa = _recv(b), _recv(a)
-            assert pb["partner"] == {"role": "sign", "name": "Ali", "pro": True}
-            assert pa["partner"] == {"role": "voice", "name": "Vali"}
+        with tc.websocket_connect(_url("voice", name="Vali")) as b:
+            pb, _ = _recv(b), _recv(a)
+            assert pb["partner"] == {"role": "sign", "name": "Ali"}
 
 
 def test_same_role_waits_instead_of_pairing(tc):
@@ -201,3 +200,29 @@ def test_open_chat_when_login_not_required(tc, app):
     app.state.settings.chat_require_login = "no"
     with tc.websocket_connect(_url("sign", name="Ali")) as ws:
         assert _recv(ws)["type"] == "waiting"
+
+
+def _set_plan(tc, app, email, plan):
+    from sqlalchemy import update
+
+    from app.models import User
+
+    async def go():
+        async with app.state.sessionmaker() as db:
+            await db.execute(update(User).where(User.email == email).values(plan=plan))
+            await db.commit()
+    tc.portal.call(go)
+
+
+def test_pro_comes_from_the_server_plan(tc, app):
+    tok_a = _login(tc, app)
+    assert tc.get("/api/auth/me", headers={"Authorization": f"Bearer {tok_a}"}).json()["user"]["plan"] == "free"
+    _set_plan(tc, app, "ali@example.com", "pro")
+    assert tc.get("/api/auth/me", headers={"Authorization": f"Bearer {tok_a}"}).json()["user"]["plan"] == "pro"
+    tok_b = _login(tc, app, sub="g-2", email="vali@example.com", name="Vali")
+    with tc.websocket_connect(_url("sign") + f"&token={tok_a}") as a:
+        _recv(a)
+        with tc.websocket_connect(_url("voice") + f"&token={tok_b}&pro=1") as b:
+            pb, pa = _recv(b), _recv(a)
+            assert pb["partner"] == {"role": "sign", "name": "Ali Valiyev", "pro": True}
+            assert pa["partner"] == {"role": "voice", "name": "Vali"}

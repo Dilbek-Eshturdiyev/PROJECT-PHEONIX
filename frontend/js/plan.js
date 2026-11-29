@@ -97,6 +97,9 @@ export function who() {
 // ---------- plan ----------
 export function proInfo() { const u = who(); return u ? read(K.pro, {})[u.id] || null : null; }
 export const isPro = () => !!proInfo();
+/** The Pro badge (frame + tag) shows only for a plan the server confirms for a signed-in Google/GitHub
+ *  account. Nothing saved in this browser can turn it on. */
+export const serverPro = () => getAuth()?.user?.plan === 'pro';
 
 export function activatePro({ voucher, period = 'm' }) {
   const u = who(); if (!u) throw new AuthError('signin');

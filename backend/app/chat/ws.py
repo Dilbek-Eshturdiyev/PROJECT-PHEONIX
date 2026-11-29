@@ -51,7 +51,7 @@ async def chat_ice(request: Request):
 
 @router.websocket("/ws/chat")
 async def chat_ws(ws: WebSocket, client_id: str | None = None, role: str = "", room: str = "",
-                  name: str = "", token: str = "", pro: str = ""):
+                  name: str = "", token: str = ""):
     await ws.accept()
     hub = hub_of(ws.app)
 
@@ -77,9 +77,8 @@ async def chat_ws(ws: WebSocket, client_id: str | None = None, role: str = "", r
         return await reject("login_required", "Sign in with Google or GitHub to start a conversation")
     shown = clean_name(user.name or (user.email or "").split("@")[0]) if user is not None else clean_name(name)
 
-    # The plan lives with the account on the person's device, so the site says whether it is Pro.
-    # It only changes the look (frame + tag), never limits or access.
-    peer = Peer(ws=ws, role=role, name=shown, pro=pro.strip().lower() in ("1", "true", "yes"))
+    # Pro comes only from the signed-in account's plan on this server, never from the site.
+    peer = Peer(ws=ws, role=role, name=shown, pro=user is not None and user.plan == "pro")
     try:
         try:
             if room == "new":

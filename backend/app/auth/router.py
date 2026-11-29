@@ -67,6 +67,7 @@ async def user_json(db: AsyncSession, u: User) -> dict:
         "name": u.name,
         "email": u.email,
         "avatar_url": u.avatar_url,
+        "plan": u.plan or "free",
         "providers": await store.providers_of(db, u),
     }
 
