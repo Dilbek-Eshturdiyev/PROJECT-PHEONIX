@@ -3,7 +3,7 @@
 // works without an account; Pro is tied to one.
 import { api, apiBase, getAuth, getMode, onAuthChange, setAuth } from './api.js';
 import { onLangChange, t } from './i18n.js';
-import { AuthError, isPro, left, limit, login, logoutLocal, onPlanChange, register, who } from './plan.js';
+import { AuthError, isPro, left, limit, login, logoutLocal, onPlanChange, register, serverPro, who } from './plan.js';
 import { VERSION } from './privacy-text.js';
 import { VERSION as TERMS_VERSION } from './terms-text.js';
 import { RM } from './motion.js';
@@ -30,7 +30,7 @@ function paintUser() {
   if (topImg) { topImg.hidden = !u?.avatar_url; if (u?.avatar_url) topImg.src = u.avatar_url; }
   if (topSvg) topSvg.style.display = u?.avatar_url ? 'none' : '';
   $('#top-acct')?.toggleAttribute('data-in', !!u);
-  $('#top-acct')?.toggleAttribute('data-pro', isPro());
+  $('#top-acct')?.toggleAttribute('data-pro', serverPro());
   paintPlan();
   if (!u) return;
   const name = u.name || u.email || t('ac.noname');
@@ -39,6 +39,10 @@ function paintUser() {
   const img = $('#acct-avatar'), ini = $('#acct-initial');
   img.hidden = !u.avatar_url; if (u.avatar_url) img.src = u.avatar_url;
   ini.hidden = !!u.avatar_url; ini.textContent = name.trim().charAt(0).toUpperCase();
+  // Pro: a red frame around the picture and a "Pro" tag beside the name
+  const pro = serverPro();
+  $('#acct-av').toggleAttribute('data-pro', pro);
+  $('#acct-pro').hidden = !pro;
   $('#acct-providers').textContent = (u.providers || []).map(p => (p === 'github' ? 'GitHub' : p === 'google' ? 'Google' : p === 'email' ? t('ac.viaEmail') : p)).join(', ');
   const synced = $('#acct-synced');
   synced.dataset.i18n = u.local ? 'ac.localNote' : 'ac.synced';

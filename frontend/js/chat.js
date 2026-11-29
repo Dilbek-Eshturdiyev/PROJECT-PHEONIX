@@ -9,7 +9,7 @@ import { api, clientId, getAuth, isOffline, onAuthChange, onModeChange, openSign
 import { settings } from './settings.js';
 import { getLang, onLangChange, t } from './i18n.js';
 import { RM } from './motion.js';
-import { left, onPlanChange, takeAttempt, who } from './plan.js';
+import { left, onPlanChange, serverPro, takeAttempt, who } from './plan.js';
 import { replayFly } from './fly.js';
 import { BY_READY, findLang, isKnown, isReady, langName } from './signlangs.js';
 
@@ -123,8 +123,12 @@ export function initChat() {
     const u = who();
     el('ch-acct').dataset.in = String(!!u);
     el('ch-acct-name').textContent = myName();
-    const img = el('ch-acct-img');
+    const img = el('ch-acct-img'), ini = el('ch-acct-ini');
     img.hidden = !u?.avatar_url; if (u?.avatar_url) img.src = u.avatar_url;
+    ini.hidden = !u || !!u.avatar_url; ini.textContent = myName().trim().charAt(0).toUpperCase();
+    const pro = !!u && serverPro();
+    el('ch-acct-av').toggleAttribute('data-pro', pro);
+    el('ch-acct-pro').hidden = !pro;
   }
   onPlanChange(paintMe); onAuthChange(paintMe); paintMe();
 
@@ -299,11 +303,14 @@ export function initChat() {
     sysLine('ch.joined');
     rtcStart(!!m.offer);
   }
+  const proTag = () => `<span class="pro-tag" title="${esc(t('pro.title'))}">${el('ch-peer-pro').querySelector('svg').outerHTML}Pro</span>`;
   function paintBar() {
     const p = st.partner; if (!p) return;
-    el('ch-with').innerHTML = `<b>${esc(p.name || t('ch.anon'))}</b> · ${esc(t('role.' + p.role))}`;
+    el('ch-with').innerHTML = `<b>${esc(p.name || t('ch.anon'))}</b>${p.pro ? ' ' + proTag() : ''} · ${esc(t('role.' + p.role))}`;
     el('ch-peer-ic').innerHTML = ICON[p.role] || '';
+    el('ch-peer-ic').toggleAttribute('data-pro', !!p.pro);
     el('ch-peer-name').textContent = p.name || t('ch.anon');
+    el('ch-peer-pro').hidden = !p.pro;
     el('ch-room-tag').textContent = st.kind === 'code' && st.room ? t('ch.roomTag', { code: st.room }) : '';
   }
   function onPartnerLeft(m) {

@@ -214,8 +214,8 @@
           </fieldset>
         </div>
         <div class="ch-acct" id="ch-acct" data-in="false">
-          <img id="ch-acct-img" alt="" hidden referrerpolicy="no-referrer">
-          <p class="ch-acct-in"><span data-i18n="ch.meAs"></span> <b id="ch-acct-name"></b></p>
+          <span class="pro-av ch-acct-av" id="ch-acct-av"><img id="ch-acct-img" alt="" hidden referrerpolicy="no-referrer"><span class="ch-acct-ini" id="ch-acct-ini" aria-hidden="true"></span></span>
+          <p class="ch-acct-in"><span data-i18n="ch.meAs"></span> <b id="ch-acct-name"></b> <span class="pro-tag" id="ch-acct-pro" data-i18n-title="pro.title" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8l1.5 3.4 3.7.4-2.8 2.5.8 3.6L6 8.9 2.8 10.7l.8-3.6L.8 4.6l3.7-.4z"/></svg>Pro</span></p>
           <p class="ch-acct-out"><span data-i18n="ch.meNeed"></span> <a href="#akkaunt" id="ch-acct-link" data-i18n="ch.meSignIn"></a></p>
         </div>
         <div class="ch-ways">
@@ -270,7 +270,7 @@
           <div class="ch-stage" id="ch-stage" data-peer="off" data-self="off">
             <div class="ch-peer">
               <video id="ch-peer-v" playsinline autoplay muted data-i18n-aria="ch.peerVideo"></video>
-              <div class="ch-peer-off"><span class="ch-peer-ic" id="ch-peer-ic"></span><b id="ch-peer-name"></b><span id="ch-peer-state"></span></div>
+              <div class="ch-peer-off"><span class="ch-peer-ic" id="ch-peer-ic"></span><b id="ch-peer-name"></b><span class="pro-tag" id="ch-peer-pro" data-i18n-title="pro.title" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8l1.5 3.4 3.7.4-2.8 2.5.8 3.6L6 8.9 2.8 10.7l.8-3.6L.8 4.6l3.7-.4z"/></svg>Pro</span><span id="ch-peer-state"></span></div>
             </div>
             <div class="ch-self"><video id="ch-cam" playsinline muted hidden></video><p class="ch-cam-off" id="ch-cam-off" data-i18n="ch.camOff"></p></div>
             <p class="ch-vid-st" id="ch-vid-st" role="status"></p>
@@ -673,8 +673,8 @@
       </article>
 
       <article class="acct-card acct-me" id="acct-in" hidden data-fly="up">
-        <div class="acct-who"><img id="acct-avatar" alt="" width="64" height="64" hidden><span class="acct-initial" id="acct-initial" aria-hidden="true"></span>
-          <div><h2 id="acct-name"></h2><p class="muted" id="acct-email"></p></div></div>
+        <div class="acct-who"><span class="pro-av acct-av" id="acct-av"><img id="acct-avatar" alt="" width="64" height="64" hidden><span class="acct-initial" id="acct-initial" aria-hidden="true"></span></span>
+          <div><h2 class="acct-h"><span id="acct-name"></span> <span class="pro-tag" id="acct-pro" data-i18n-title="pro.title" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8l1.5 3.4 3.7.4-2.8 2.5.8 3.6L6 8.9 2.8 10.7l.8-3.6L.8 4.6l3.7-.4z"/></svg>Pro</span></h2><p class="muted" id="acct-email"></p></div></div>
         <p class="acct-via caption"><span data-i18n="ac.via"></span> <span id="acct-providers"></span></p>
         <p id="acct-synced" data-i18n="ac.synced"></p>
         <div class="acct-actions"><button class="ph-btn ph-btn--quiet" type="button" id="acct-logout" data-i18n="ac.logout"></button></div>

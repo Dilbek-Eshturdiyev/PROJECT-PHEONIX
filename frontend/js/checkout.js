@@ -5,6 +5,7 @@ import { onLangChange, t } from './i18n.js';
 import { AuthError, PRO_PRICE, activatePro, findVoucher, fmtSum, isPro, onPlanChange, who } from './plan.js';
 import { celebrate } from './celebrate.js';
 import { RM } from './motion.js';
+import { api, getAuth, setAuth } from './api.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 
@@ -191,15 +192,27 @@ export function initCheckout() {
     return true;
   }
 
-  function unlock(code) {
-    try { activatePro({ voucher: code, period }); }
-    catch (e) { if (e instanceof AuthError && e.code === 'signin') { needSignIn(); return false; } throw e; }
+  async function unlock(code) {
     const u = who();
+    if (getAuth()?.token) {
+      // Signed-in with Google/GitHub: redeem on the server so plan is real and badge appears
+      try {
+        const r = await api.redeemVoucher(code);
+        setAuth({ ...getAuth(), user: r.user });
+      } catch (e) {
+        const msg = e?.body?.detail || e?.message || '';
+        vErr = ['co.vBad']; paintMsgs(); return false;
+      }
+    } else {
+      // Local email account or guest: local-only Pro (no badge)
+      try { activatePro({ voucher: code, period }); }
+      catch (e) { if (e instanceof AuthError && e.code === 'signin') { needSignIn(); return false; } throw e; }
+    }
     celebrate({ name: u?.name || (u?.email || '').split('@')[0], gift: findVoucher(code)?.name || '' });
     return true;
   }
 
-  el.card.addEventListener('submit', e => {
+  el.card.addEventListener('submit', async e => {
     e.preventDefault();
     cardErr = null;
     const d = digitsOf(el.num.value);
@@ -212,17 +225,17 @@ export function initCheckout() {
     if (bad.length) { cardErr = bad[0][1]; paintMsgs(); bad[0][0].focus(); shake(el.card); return; }
     // voucher typed but not applied yet: apply it now
     if (el.v1.value.trim() && !voucher) { v1msg = applyVoucher(el.v1); paintBill(); }
-    if (voucher && voucher.pct >= 100) { if (needSignIn()) return; unlock(el.v1.value); return; }
+    if (voucher && voucher.pct >= 100) { if (needSignIn()) return; await unlock(el.v1.value); return; }
     cardErr = ['co.e.noCharge']; paintMsgs();
   });
 
-  el.vonly.addEventListener('submit', e => {
+  el.vonly.addEventListener('submit', async e => {
     e.preventDefault();
     vErr = applyVoucher(el.v2);
     if (!voucher) { el.v2.setAttribute('aria-invalid', 'true'); paintMsgs(); paintBill(); shake(el.vonly); el.v2.focus(); return; }
     vErr = null; paintMsgs(); paintBill();
     if (needSignIn()) return;
-    unlock(el.v2.value);
+    await unlock(el.v2.value);
   });
   el.v2.addEventListener('input', () => { el.v2.setAttribute('aria-invalid', 'false'); if (vErr) { vErr = null; paintMsgs(); } });
 

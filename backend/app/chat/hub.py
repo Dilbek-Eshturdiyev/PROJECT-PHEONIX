@@ -46,6 +46,7 @@ class Peer:
     ws: WebSocket | None
     role: str
     name: str = ""
+    pro: bool = False  # Pro plan: the site shows a frame and a "Pro" tag next to this person
     room: "Room | None" = None
     send_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     closed: bool = False
@@ -60,7 +61,10 @@ class Peer:
                 self.closed = True
 
     def public(self) -> dict:
-        return {"role": self.role, "name": self.name}
+        out = {"role": self.role, "name": self.name}
+        if self.pro:
+            out["pro"] = True
+        return out
 
 
 @dataclass(eq=False)
