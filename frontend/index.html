@@ -84,6 +84,25 @@
     </div>
   </div>
 
+  <!-- Ink reveal: the glosses Phoenix reads from the signs; moving over them uncovers the sentence underneath (js/effects.js) -->
+  <div class="ink" id="ink">
+    <div class="wrap ink-in">
+      <header class="ink-head">
+        <h2 class="ink-title" data-reveal data-i18n="ink.title"></h2>
+        <p class="ink-lead" data-reveal data-i18n="ink.lead"></p>
+      </header>
+      <div class="ink-stage" id="ink-stage" data-reveal>
+        <div class="ink-top" aria-hidden="true">
+          <span class="ink-g g1">ПРИВЕТ</span><span class="ink-g g2">Я</span><span class="ink-g g3">ВРАЧ</span>
+          <span class="ink-meta caption" data-i18n="ink.over"></span>
+        </div>
+        <canvas class="ink-cv" aria-hidden="true"></canvas>
+        <svg class="ink-defs" aria-hidden="true" width="0" height="0"><filter id="ink-goo"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></svg>
+        <p class="ink-hint caption"><span class="ink-dot" aria-hidden="true"></span><span data-i18n="ink.hint"></span></p>
+      </div>
+    </div>
+  </div>
+
   <!-- Scroll storyboard: the stage stays in view while the five steps scroll past -->
   <div class="story" id="how">
     <div class="wrap story-head">
@@ -152,6 +171,7 @@
         <h2 class="l10-title" data-reveal data-i18n="l10.title"></h2>
         <p class="l10-lead" data-reveal data-i18n="l10.lead"></p>
       </header>
+      <div class="lring" id="lring" aria-hidden="true"><div class="lring-tilt"><div class="lring-spin" id="lring-spin"></div></div></div>
       <div class="l10-ready" id="l10-ready"></div>
       <div class="l10-soon">
         <p class="l10-soon-h" data-reveal><span data-i18n="l10.soonH"></span><span class="l10-soon-rule" aria-hidden="true"></span></p>
