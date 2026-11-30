@@ -332,6 +332,8 @@ const D = {
 
   // ---- settings ----
   'set.title': ['Sozlamalar', 'Настройки', 'Settings'],
+  'set.videoT': ["Phoenix qanday ishlaydi", 'Как работает Phoenix', 'How Phoenix works'],
+  'set.videoHint': ["Saytning hamma imkoniyati bitta qisqa videoda, 1 daqiqa 47 soniya.", 'Все возможности сайта в одном коротком видео, 1 минута 47 секунд.', 'Everything the site can do in one short video, 1 minute 47 seconds.'],
   'set.intro': ['Bu sozlamalar shu brauzerda saqlanadi.', 'Эти настройки хранятся в этом браузере.', 'These settings are saved in this browser.'],
   'set.uiLang': ['Sayt tili', 'Язык сайта', 'Site language'],
   'set.uiLangHint': ["Barcha bo'limlar shu tilda ko'rsatiladi.", 'Все разделы показываются на этом языке.', 'Every section is shown in this language.'],

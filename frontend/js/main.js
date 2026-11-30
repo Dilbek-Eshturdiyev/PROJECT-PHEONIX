@@ -343,3 +343,9 @@ async function init() {
 }
 
 init();
+
+// The explainer video in Settings stops when you leave the page, so its sound doesn't follow you around the site.
+window.addEventListener('hashchange', () => {
+  const v = document.getElementById('set-explainer');
+  if (v && !v.paused && location.hash !== '#sozlamalar') v.pause();
+});
