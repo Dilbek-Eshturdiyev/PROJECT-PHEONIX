@@ -1,54 +1,28 @@
-// The Phoenix mascot itself: a small round fire-bird drawn with three.js, built from code (no model file).
-// White body, red flame crest and tail, wing feathers that fan out like fingers when it waves.
-// In the dark theme the flames light up and embers rise; going back to light it shrinks into ash and is reborn.
+// The Phoenix mascot itself: a folded-paper fire-bird drawn with three.js, built from code (no model file).
+// Faceted red back and head, white chest and face, ink eyes, beak and legs. Its wings are the four arcs of the
+// Phoenix mark: folded they are two paper blades; when it greets you they open into the mark itself.
+// In the dark theme the red glows and embers rise from the crest; back to light it shrinks into ash and is reborn.
 // js/mascot.js owns the page side (where the bird sits, flying between places, the speech bubble);
 // this module only draws the bird and plays its moves. It loads on demand, so three.js never blocks the page.
 import * as THREE from '../vendor/three/three.module.min.js';
 
 export const BOX = 280;            // css size of the canvas; mascot.js scales it with a transform
-const CAM_Y = 0.5, VIEW_H = 4.6;   // the camera frames 4.6 world units around y = 0.5
+const CAM_Y = 0.36, VIEW_H = 3.85; // the camera frames 3.85 world units around y = 0.36
 const FEET_Y = -1.16;
 /** Where the feet touch the ground, as a fraction of the canvas height from the top. */
 export const FEET = 0.5 - (FEET_Y - CAM_Y) / VIEW_H;
 /** Where the head is, as a fraction of the canvas (for looking at the pointer and placing the bubble). */
-export const HEAD = { x: 0.5, y: 0.5 - (1.05 - CAM_Y) / VIEW_H, top: 0.5 - (2.25 - CAM_Y) / VIEW_H };
+export const HEAD = { x: 0.5, y: 0.5 - (0.8 - CAM_Y) / VIEW_H, top: 0.5 - (1.85 - CAM_Y) / VIEW_H };
 
 const PAL = {
-  light: { body: '#ffffff', belly: '#fde4e0', flameA: '#d9241c', flameB: '#ff5a4f', gold: '#f2a33a', cheek: '#ff8a80', rim: 0.9 },
-  dark:  { body: '#fff4f0', belly: '#ffd6c8', flameA: '#ff4128', flameB: '#ffc44d', gold: '#ffb43f', cheek: '#ff7466', rim: 2.6 },
+  light: { body: '#ffffff', red: '#d9241c', rim: 0.8 },
+  dark:  { body: '#f7ece9', red: '#ff4a36', rim: 2.4 },
 };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const damp = (cur, to, k, dt) => cur + (to - cur) * (1 - Math.exp(-k * dt));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const easeOutBack = p => 1 + 2.4 * Math.pow(p - 1, 3) + 1.4 * Math.pow(p - 1, 2);
-
-/** A flame or feather: a lathe teardrop, flattened, its tip curling sideways. Points along +Y from the origin. */
-function flameGeo(len, wid, bend, flat) {
-  const pts = [];
-  const seg = 30;
-  for (let i = 0; i <= seg; i++) {
-    const t = i / seg;
-    const r = wid * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.6)), 0.85) * (1 - 0.2 * t);
-    pts.push(new THREE.Vector2(Math.max(r, 1e-4), t * len));
-  }
-  const g = new THREE.LatheGeometry(pts, 18);
-  const p = g.attributes.position, n = g.attributes.normal;
-  const tt = new Float32Array(p.count);
-  for (let i = 0; i < p.count; i++) {
-    const t = p.getY(i) / len;
-    p.setX(i, p.getX(i) + bend * len * (t * t - 0.45 * Math.sin(Math.PI * t) * (1 - t)));
-    p.setZ(i, p.getZ(i) * flat);
-    // squash the normal the opposite way so the shading stays right after flattening
-    const nx = n.getX(i), ny = n.getY(i) - bend * 2 * t * n.getX(i) * 0.5, nz = n.getZ(i) / flat;
-    const l = Math.hypot(nx, ny, nz) || 1;
-    n.setXYZ(i, nx / l, ny / l, nz / l);
-    tt[i] = t;
-  }
-  g.setAttribute('t', new THREE.BufferAttribute(tt, 1));
-  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.count * 3), 3));
-  return g;
-}
 
 /** Soft round shadow texture, drawn once. */
 function shadowTex() {
@@ -93,121 +67,124 @@ export function createMascot(canvas, o) {
   scene.add(hemi, key, rim, fill);
 
   // ---------- materials ----------
+  // matte paper for the body, the brand red for everything that is the logo, ink for the details
   const uFire = { value: o.theme === 'dark' ? 1 : 0 };
-  const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0, ...extra });
-  const mBody = std(PAL.light.body, { roughness: 0.62, emissive: 0xffffff, emissiveIntensity: 0.26 });
-  const mBelly = std(PAL.light.belly, { roughness: 0.7 });
-  const mGold = std(PAL.light.gold, { roughness: 0.38, emissive: 0xff8a20, emissiveIntensity: 0 });
-  const mEye = std('#1b1112', { roughness: 0.18 });
-  const mShine = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const mCheek = std(PAL.light.cheek, { roughness: 0.8, transparent: true, opacity: 0.55 });
-  const mFlame = std(0xffffff, { vertexColors: true, roughness: 0.42 });
-  // flames glow with their own colour as the fire value rises
-  mFlame.onBeforeCompile = sh => {
-    sh.uniforms.uFire = uFire;
-    sh.fragmentShader = 'uniform float uFire;\n' + sh.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * uFire * 0.55;');
-  };
-
-  const flames = []; // { geo, kind: 'flame' | 'wing' }
-  const addFlame = (parent, len, wid, bend, flat, kind = 'flame') => {
-    const geo = flameGeo(len, wid, bend, flat);
-    flames.push({ geo, kind });
-    const m = new THREE.Mesh(geo, mFlame);
-    parent.add(m);
-    return m;
-  };
+  const mPaper = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.8, flatShading: true });
+  const twoTone = []; // faceted meshes coloured per facet: red back, white chest and face
+  function facetColors(geo, isWhite) {
+    const g = geo.index ? geo.toNonIndexed() : geo;
+    g.computeVertexNormals();
+    const p = g.attributes.position, n = g.attributes.normal, white = new Uint8Array(p.count);
+    const a = new THREE.Vector3(), nn = new THREE.Vector3();
+    for (let i = 0; i < p.count; i += 3) {
+      a.set(0, 0, 0); nn.set(0, 0, 0);
+      for (let k = 0; k < 3; k++) { a.x += p.getX(i + k) / 3; a.y += p.getY(i + k) / 3; a.z += p.getZ(i + k) / 3; nn.x += n.getX(i + k); nn.y += n.getY(i + k); nn.z += n.getZ(i + k); }
+      nn.normalize();
+      const w = isWhite(a, nn) ? 1 : 0;
+      white[i] = white[i + 1] = white[i + 2] = w;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.count * 3), 3));
+    twoTone.push({ g, white });
+    return g;
+  }
+  const mRed = new THREE.MeshStandardMaterial({ color: PAL.light.red, roughness: 0.5, emissive: PAL.light.red, emissiveIntensity: 0.06 });
+  const mRedFacet = mRed.clone(); mRedFacet.flatShading = true;
+  const mInk = new THREE.MeshStandardMaterial({ color: '#1b1112', roughness: 0.4, flatShading: true });
 
   // ---------- the bird ----------
   const root = new THREE.Group();          // hops, flight lean, rebirth scale
   const body = new THREE.Group();          // turns toward the pointer a little
   root.add(body); scene.add(root);
 
-  const sphere = (r, mat, w = 40, h = 28) => new THREE.Mesh(new THREE.SphereGeometry(r, w, h), mat);
-
-  const torso = sphere(0.9, mBody, 48, 32); torso.scale.set(1, 1.06, 0.95); torso.position.y = -0.2; body.add(torso);
-  const collar = sphere(0.66, mBody); collar.scale.set(1, 0.8, 0.92); collar.position.y = 0.42; body.add(collar);
-  const belly = sphere(0.62, mBelly); belly.scale.set(1, 1.08, 0.55); belly.position.set(0, -0.36, 0.56); body.add(belly);
+  // body: a folded-paper teardrop, seven facets around
+  const prof = [[0, -1.02], [0.36, -0.96], [0.6, -0.64], [0.64, -0.2], [0.5, 0.22], [0.3, 0.5], [0, 0.64]].map(([r, y]) => new THREE.Vector2(r, y));
+  const torsoGeo = new THREE.LatheGeometry(prof, 8);
+  torsoGeo.rotateY(Math.PI / 8); torsoGeo.scale(1, 1, 0.92);
+  const torso = new THREE.Mesh(facetColors(torsoGeo, (c, n) => n.z > 0.3 && c.y < 0.42), mPaper);
+  torso.rotation.x = 0.38; torso.position.z = 0.02;
+  body.add(torso);
 
   // head
-  const neck = new THREE.Group(); neck.position.set(0, 0.46, 0.06); body.add(neck);
-  const HC = new THREE.Vector3(0, 0.3, 0), HR = 0.7;
-  const head = sphere(HR, mBody, 48, 32); head.position.copy(HC); neck.add(head);
-  const onHead = (x, y, z, inset = 0) => new THREE.Vector3(x, y, z).normalize().multiplyScalar(HR - inset).add(HC);
+  const neck = new THREE.Group(); neck.position.set(0, 0.36, 0.34); body.add(neck);
+  const HC = new THREE.Vector3(0, 0.38, 0.02), HR = 0.4;
+  const headGeo = new THREE.IcosahedronGeometry(HR, 1);
+  const head = new THREE.Mesh(facetColors(headGeo, (c, n) => n.z > 0.5 && n.y < 0.55), mPaper); head.position.copy(HC); head.scale.set(1, 0.96, 1.08); neck.add(head);
+  const onHead = (x, y, z, out = 0) => new THREE.Vector3(x, y, z).normalize().multiplyScalar(HR + out).add(HC);
   const Z = new THREE.Vector3(0, 0, 1);
 
+  // eyes: two ink almonds with a slight slant, no cartoon shine
   const eyes = [];
   for (const s of [-1, 1]) {
-    const dir = new THREE.Vector3(s * 0.37, 0.12, 0.92).normalize();
+    const dir = new THREE.Vector3(s * 0.62, 0.18, 0.76).normalize();
     const g = new THREE.Group();
-    g.position.copy(onHead(dir.x, dir.y, dir.z, 0.035));
+    g.position.copy(onHead(dir.x, dir.y, dir.z, -0.01));
     g.quaternion.setFromUnitVectors(Z, dir);
-    const eye = sphere(0.118, mEye, 24, 16); eye.scale.set(1, 1.18, 0.62); g.add(eye);
-    const shine = sphere(0.036, mShine, 12, 8); shine.position.set(0.04, 0.055, 0.06); g.add(shine);
-    const shine2 = sphere(0.016, mShine, 8, 6); shine2.position.set(-0.04 * s, -0.04, 0.065); g.add(shine2);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 12), mInk);
+    eye.scale.set(1, 1.12, 0.5); g.add(eye);
     neck.add(g); eyes.push(g);
-    const cheek = sphere(0.1, mCheek, 16, 10);
-    const cd = new THREE.Vector3(s * 0.62, -0.16, 0.77).normalize();
-    cheek.position.copy(onHead(cd.x, cd.y, cd.z, 0.012));
-    cheek.quaternion.setFromUnitVectors(Z, cd);
-    cheek.scale.set(1.35, 0.8, 0.25);
-    neck.add(cheek);
   }
-
-  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 24), mGold);
-  beak.rotation.x = Math.PI / 2 + 0.32; beak.scale.set(1, 1, 0.78);
-  beak.position.copy(onHead(0, -0.02, 1, 0.02)).add(new THREE.Vector3(0, -0.03, 0.12));
+  // beak: a sharp four-sided ink point with a small hook
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.4, 4), mInk);
+  beak.rotation.x = Math.PI / 2 + 0.28; beak.rotation.y = Math.PI / 4; beak.scale.set(1, 1, 0.75);
+  beak.position.copy(onHead(0, -0.08, 1, 0.12));
   neck.add(beak);
 
-  // crest: three flames on top of the head, the middle one tallest
-  const crest = new THREE.Group(); crest.position.set(0, HC.y + HR - 0.12, -0.1); crest.rotation.x = -0.42; neck.add(crest);
-  const crestBits = [[-0.95, 0.5, -0.3, 0.12], [-0.45, 0.78, -0.22, 0.15], [0.05, 1.02, 0.12, 0.17], [0.52, 0.74, 0.26, 0.15], [0.98, 0.46, 0.3, 0.12]].map(([rz, len, bend, wid], i) => {
-    const pv = new THREE.Group(); pv.rotation.z = rz; pv.rotation.x = -Math.abs(rz) * 0.25; crest.add(pv);
-    addFlame(pv, len, wid, bend, 0.62);
+  // crest: three red blades swept back
+  const crest = new THREE.Group(); crest.position.set(0, HC.y + HR * 0.82, -0.08); crest.rotation.x = -0.75; neck.add(crest);
+  const crestBits = [[-0.42, 0.5], [0, 0.74], [0.42, 0.5]].map(([rz, len], i) => {
+    const pv = new THREE.Group(); pv.rotation.z = rz; crest.add(pv);
+    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.085, len, 3), mRedFacet);
+    blade.position.y = len / 2; blade.scale.set(1, 1, 0.42); pv.add(blade);
     return { pv, rz, i };
   });
 
-  // wings: three feathers each, fanned like fingers, resting along the sides
+  // wings: the four arcs of the Phoenix mark. At rest they fold back along the body; raised, the bird IS the logo.
+  const S = 0.028;                          // logo units (the 96 x 76 mark) to world units
+  const LOGO = new THREE.Vector3(0, -1.08, -0.3); // where the bottom middle of the mark sits in the raised pose
+  function arcBand(R, a0, a1) {
+    const w = 12 * S, sh = new THREE.Shape();
+    sh.absarc(0, 0, R * S + w / 2, a0, a1, false);
+    sh.absarc(0, 0, R * S - w / 2, a1, a0, true);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.014, bevelSegments: 2, curveSegments: 48 });
+    g.translate(0, 0, -0.05);
+    return g;
+  }
   const wings = [-1, 1].map(s => {
-    const w = new THREE.Group(); w.position.set(s * 0.84, 0.05, 0.02); body.add(w);
-    const fan = new THREE.Group(); fan.rotation.y = s * Math.PI / 2; w.add(fan);
-    [[1.08, 0.23, -0.12], [0.92, 0.21, 0.3], [0.74, 0.19, 0.7]].forEach(([len, wid, a]) => {
-      const pv = new THREE.Group(); pv.rotation.z = Math.PI - a * s; fan.add(pv);
-      addFlame(pv, len, wid, -0.1 * s, 0.38, 'wing');
-    });
-    return { w, fan, s };
-  });
-
-  // tail: long flames sweeping up behind the body, peeking out at the sides
-  const tail = new THREE.Group(); tail.position.set(0, -0.55, -0.5); body.add(tail);
-  const Y = new THREE.Vector3(0, 1, 0);
-  // each feather: direction of the tip (x is mirrored), length, sideways curl
-  const tailBits = [];
-  [[1.0, 0.36, -0.5, 1.15, 0.5, 0.34], [0.62, 0.8, -0.55, 1.5, 0.42, 0.32], [0.24, 1, -0.4, 1.85, 0.24, 0.26]].forEach(([dx, dy, dz, len, bend, wid]) => {
-    for (const s of [-1, 1]) {
-      const pv = new THREE.Group();
-      // tip along d, flat face turned toward the viewer so the curl reads from the front
-      const d = new THREE.Vector3(dx * s, dy, dz).normalize();
-      const fz = new THREE.Vector3(0, 0, 1).addScaledVector(d, -d.z).normalize();
-      const fx = new THREE.Vector3().crossVectors(d, fz);
-      pv.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(fx, d, fz));
-      pv.userData.q = pv.quaternion.clone();
-      tail.add(pv);
-      addFlame(pv, len, wid, bend * s, 0.62);
-      tailBits.push({ pv, i: tailBits.length });
+    // shoulder pivot; the arcs inside are placed so that rotation 0 reproduces the mark exactly
+    const pivot = new THREE.Vector3(s * 0.42, 0.3, LOGO.z);
+    const w = new THREE.Group(); w.position.copy(pivot); body.add(w);
+    // left wing = the two arcs centred on the mark's bottom-left corner, right wing = bottom-right corner
+    const cx = LOGO.x + s * 48 * S, cy = LOGO.y;
+    const a0 = s < 0 ? 0 : Math.PI / 2, a1 = s < 0 ? Math.PI / 2 : Math.PI;
+    for (const [R, dz] of [[46, 0.012], [76, -0.012]]) {
+      const m = new THREE.Mesh(arcBand(R, a0, a1), mRed);
+      m.position.set(cx - pivot.x, cy - pivot.y, dz);
+      w.add(m);
     }
+    // the folded wing: one red paper blade along the side. It hands over to the arcs when the wings open.
+    const fw = new THREE.Group(); fw.position.set(s * 0.56, 0.12, -0.02); body.add(fw);
+    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.05, 4), mRedFacet);
+    blade.rotation.z = Math.PI; blade.rotation.y = Math.PI / 4; blade.scale.set(1, 1, 0.3);
+    blade.position.y = -0.48; fw.add(blade);
+    return { w, fw, s };
   });
 
-  // feet
+  // tail: three short red blades pointing back and down
+  const tail = new THREE.Group(); tail.position.set(0, -0.5, -0.5); tail.rotation.x = -2.25; body.add(tail);
+  const tailBits = [[-0.32, 0.95], [0, 1.25], [0.32, 0.95]].map(([rz, len], i) => {
+    const pv = new THREE.Group(); pv.rotation.z = rz; tail.add(pv);
+    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.11, len, 3), mRedFacet);
+    blade.position.y = len / 2; blade.scale.set(1, 1, 0.42); pv.add(blade);
+    return { pv, i, s: Math.sign(rz) };
+  });
+
+  // legs: thin ink lines with three toes, like a drawn bird
   for (const s of [-1, 1]) {
-    const f = new THREE.Group(); f.position.set(s * 0.3, FEET_Y + 0.05, 0.22); body.add(f);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.14, 4, 10), mGold); leg.position.y = 0.1; f.add(leg);
-    for (const a of [-0.45, 0, 0.45]) {
-      const toe = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.13, 4, 10), mGold);
-      toe.rotation.order = 'YXZ'; toe.rotation.y = a + s * 0.12; toe.rotation.x = Math.PI / 2;
-      toe.position.set(Math.sin(a + s * 0.12) * 0.09, 0, Math.cos(a + s * 0.12) * 0.09);
-      f.add(toe);
+    const f = new THREE.Group(); f.position.set(s * 0.22, FEET_Y, 0.12); body.add(f);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.3, 6), mInk); leg.position.y = 0.15; f.add(leg);
+    for (const a of [-0.55, 0, 0.55]) {
+      const toe = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.03, 0.2), mInk);
+      toe.rotation.y = a; toe.position.set(Math.sin(a) * 0.09, 0.015, Math.cos(a) * 0.09); f.add(toe);
     }
   }
 
@@ -255,27 +232,17 @@ export function createMascot(canvas, o) {
 
   // ---------- colours ----------
   let mix = uFire.value; // 0 light palette, 1 dark palette
-  const cA = new THREE.Color(), cB = new THREE.Color(), cW = new THREE.Color('#ffffff');
   const L = k => new THREE.Color(PAL.light[k]), D = k => new THREE.Color(PAL.dark[k]);
   const lerpC = k => new THREE.Color().lerpColors(L(k), D(k), mix);
   function paint() {
-    mBody.color.copy(lerpC('body'));
-    mBelly.color.copy(lerpC('belly'));
-    mGold.color.copy(lerpC('gold')); mGold.emissiveIntensity = 0.25 * mix;
-    mCheek.color.copy(lerpC('cheek'));
-    cA.copy(lerpC('flameA')); cB.copy(lerpC('flameB'));
-    rim.intensity = PAL.light.rim + (PAL.dark.rim - PAL.light.rim) * mix;
-    for (const { geo, kind } of flames) {
-      const t = geo.attributes.t.array, c = geo.attributes.color;
-      for (let i = 0; i < t.length; i++) {
-        if (kind === 'wing') {
-          const k = smooth(0.28, 0.72, t[i]);
-          tmpC.lerpColors(cW, cA, k); if (t[i] > 0.85) tmpC.lerp(cB, smooth(0.85, 1, t[i]) * 0.7);
-        } else tmpC.lerpColors(cA, cB, smooth(0.25, 1, t[i]));
-        c.setXYZ(i, tmpC.r, tmpC.g, tmpC.b);
-      }
+    const red = lerpC('red'), paper = lerpC('body');
+    for (const { g, white } of twoTone) {
+      const c = g.attributes.color;
+      for (let i = 0; i < white.length; i++) { const k = white[i] ? paper : red; c.setXYZ(i, k.r, k.g, k.b); }
       c.needsUpdate = true;
     }
+    for (const m of [mRed, mRedFacet]) { m.color.copy(red); m.emissive.copy(red); m.emissiveIntensity = 0.06 + 0.5 * uFire.value; }
+    rim.intensity = PAL.light.rim + (PAL.dark.rim - PAL.light.rim) * mix;
   }
   paint();
 
@@ -299,11 +266,11 @@ export function createMascot(canvas, o) {
     neck.rotation.x = st.lookNow.y * 0.38;
     neck.rotation.z = -st.lookNow.x * 0.1 + Math.sin(t * 0.7) * 0.04;
     st.faceNow = damp(st.faceNow, st.facing, 2.5, dt);
-    body.rotation.y = st.lookNow.x * 0.28 + st.faceNow * 0.3;
+    body.rotation.y = st.lookNow.x * 0.28 + st.faceNow * 0.55;
 
     // breathing
     const br = Math.sin(t * 2.3);
-    torso.scale.y = 1.06 + br * 0.012; neck.position.y = 0.46 + br * 0.012;
+    torso.scale.y = 1 + br * 0.012; neck.position.y = 0.36 + br * 0.012;
 
     // blinking
     if (t > st.blinkAt) { st.blink = 0.0001; st.blinkAt = t + 2.2 + Math.random() * 3.6; if (Math.random() < 0.2) st.blinkAt = t + 0.28; }
@@ -314,38 +281,39 @@ export function createMascot(canvas, o) {
     // crest and tail sway like flames
     const fire = uFire.value;
     crestBits.forEach(({ pv, rz, i }) => {
-      pv.rotation.z = rz + Math.sin(t * (3.1 + i * 0.7) + i * 1.7) * (0.05 + fire * 0.05);
-      const s = 1 + Math.sin(t * (5 + i) + i) * 0.03 * (1 + fire * 2);
-      pv.scale.set(1, s, 1);
+      pv.rotation.z = rz + Math.sin(t * (2.6 + i * 0.6) + i * 1.7) * (0.03 + fire * 0.05);
+      pv.scale.set(1, 1 + Math.sin(t * (5 + i) + i) * 0.04 * fire, 1);
     });
-    tailBits.forEach(({ pv, i }) => {
-      pv.quaternion.copy(pv.userData.q);
-      pv.rotateZ(Math.sin(t * 2.1 + i * 1.3) * (0.05 + fire * 0.04));
-      pv.rotateX(Math.sin(t * 1.5 + i * 0.9) * 0.05);
-    });
+    tailBits.forEach(({ pv, i, s }) => { pv.rotation.z = s * 0.38 + Math.sin(t * 1.7 + i * 1.3) * 0.06; });
 
     // wings: rest, flap when flying, wave on greeting, ruffle now and then
     const flyAmp = st.flying;
     let flap = flyAmp > 0.02 ? (Math.sin(t * 19) * 0.5 + 0.5) * 1.5 * flyAmp : 0;
-    let waveR = 0, waveFan = 0;
+    // greeting: both wings rise into the exact Phoenix mark, hold, fold back
+    let raise = 0;
     if (st.wave >= 0) {
-      st.wave += dt / 2.0;
-      const p = st.wave, up = smooth(0, 0.18, p) * (1 - smooth(0.82, 1, p));
-      waveR = up * (2.6 + Math.sin(p * Math.PI * 9) * 0.3);
-      waveFan = up;
+      st.wave += dt / 2.2;
+      const p = st.wave;
+      raise = smooth(0, 0.22, p) * (1 - smooth(0.8, 1, p));
       if (p >= 1) st.wave = -1;
     }
     if (t > st.ruffleAt && st.wave < 0 && st.hop < 0) { st.ruffle = 0; st.ruffleAt = t + 10 + Math.random() * 8; }
     let ruffle = 0;
-    if (st.ruffle >= 0) { st.ruffle += dt / 0.7; ruffle = Math.sin(st.ruffle * Math.PI * 3) * (1 - st.ruffle) * 0.35; if (st.ruffle >= 1) st.ruffle = -1; }
-    if (st.hop >= 0) flap = Math.max(flap, Math.sin(clamp(st.hop, 0, 1) * Math.PI * 4) * 0.6 + 0.6);
-    wings.forEach(({ w, fan, s }) => {
-      const base = 0.2 + ruffle * 0.5 + Math.abs(ruffle) * 0.2;
-      const own = s > 0 ? waveR : 0;
-      w.rotation.z = s * (base + flap + own);
-      w.rotation.x = 0.12 - flap * 0.25 + own * 0.3;
-      // when waving, the feathers spread like an open hand
-      fan.children.forEach((pv, k) => { pv.rotation.z = Math.PI - [-0.12, 0.3, 0.7][k] * s * (1 + (s > 0 ? waveFan * 0.55 : 0)); });
+    if (st.ruffle >= 0) { st.ruffle += dt / 0.8; ruffle = Math.sin(st.ruffle * Math.PI) * 0.22; if (st.ruffle >= 1) st.ruffle = -1; }
+    if (st.hop >= 0) flap = Math.max(flap, Math.sin(clamp(st.hop, 0, 1) * Math.PI * 3) * 0.5 + 0.5);
+        const beat = flap > 0 ? Math.sin(t * 19) * 0.35 * Math.min(1, flap) : 0;
+    wings.forEach(({ w, fw, s }) => {
+      // folded: a small copy of the arcs hugging the side; open: full size, facing front, the mark itself
+      // arcs grow out of the shoulder into the full mark; the folded blade tucks away as they do
+      const k = smooth(0.05, 1, raise);
+      w.visible = k > 0.01;
+      w.scale.setScalar(Math.max(0.001, k));
+      w.rotation.z = -s * 0.5 * (1 - k);
+      fw.visible = k < 0.6;
+      fw.scale.setScalar(Math.max(0.001, 1 - smooth(0, 0.6, k)));
+      // folded blade: lifts in flight and on a tap, a small shrug now and then
+      fw.rotation.z = s * (0.18 + ruffle * 1.6 + flap * 1.1 + beat * 1.4);
+      fw.rotation.x = 0.28 - flap * 0.3;
     });
 
     // hop on tap
@@ -391,10 +359,12 @@ export function createMascot(canvas, o) {
     shadow.material.opacity = clamp(1 - y * 1.4, 0.2, 1) * scale;
     shadow.scale.setScalar(1 - y * 0.4);
 
+    for (const m of [mRed, mRedFacet]) m.emissiveIntensity = 0.06 + 0.5 * uFire.value;
+
     // embers: rise from the crest and tail while the bird is on fire
     if (uFire.value > 0.3 && Math.random() < dt * 14 * uFire.value) {
-      const src = Math.random() < 0.55 ? crestBits[(Math.random() * 5) | 0].pv : tailBits[(Math.random() * tailBits.length) | 0].pv;
-      src.localToWorld(tmpV.set((Math.random() - 0.5) * 0.1, 0.5 + Math.random() * 0.35, 0));
+      const src = crestBits[(Math.random() * 3) | 0].pv;
+      src.localToWorld(tmpV.set((Math.random() - 0.5) * 0.08, 0.3 + Math.random() * 0.4, 0));
       spawn(tmpV, (Math.random() - 0.5) * 0.3, 0.7 + Math.random() * 0.6, (Math.random() - 0.5) * 0.2, 0.06 + Math.random() * 0.07, pick(SPARK.dark), 0.55 + Math.random() * 0.4);
     }
     for (let i = 0; i < EMBER_MAX; i++) {

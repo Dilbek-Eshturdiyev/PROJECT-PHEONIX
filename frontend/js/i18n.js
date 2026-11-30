@@ -341,7 +341,7 @@ const D = {
   'set.mascotHint': ["Bosh sahifadagi va pastki paneldagi 3D qush. O'chirsangiz, ko'rinmaydi.", 'Трёхмерная птица на главной и на нижней панели. Выключите, и её не будет.', 'The 3D bird on the home page and the bottom bar. Turn it off to hide it.'],
   'mascot.label': ['Feniks, sayt maskoti. Bosing, gapiradi', 'Феникс, маскот сайта. Нажмите, и он заговорит', 'Feniks, the site mascot. Tap it to talk'],
   'mascot.hi': ['Salom! Men Feniks.', 'Привет! Я Феникс.', "Hi! I'm Feniks."],
-  'mascot.sign': ["Qanot silkitdim. Bu mening imo-ishoram.", 'Помахал крылом. Это мой жест.', "That wave? That's my sign."],
+  'mascot.sign': ["Qanotlarimni ochsam, Phoenix belgisiga aylanaman.", 'Раскрываю крылья, и я становлюсь знаком Phoenix.', 'Open my wings and I become the Phoenix mark.'],
   'mascot.theme': ["Qorong'i mavzuni yoqing, men alangalanaman.", 'Включите тёмную тему, и я вспыхну.', 'Switch to dark and watch me catch fire.'],
   'mascot.themeDark': ["Yorug' mavzuga qayting, kuldan qayta tug'ilaman.", 'Вернитесь к светлой теме, и я возрожусь из пепла.', 'Switch back to light and I rise from the ash.'],
   'mascot.cam': ["Kameraga imo-ishora qiling, Phoenix uni matnga aylantiradi.", 'Покажите жест в камеру, и Phoenix превратит его в текст.', 'Sign to the camera and Phoenix turns it into text.'],
