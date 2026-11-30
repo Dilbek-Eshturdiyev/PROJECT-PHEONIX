@@ -1,8 +1,11 @@
 # Builds the Phoenix computer app (desktop/) for Windows, macOS and Linux.
 # - Every pull request: the installers are attached to the run as artifacts (for testing).
-# - Every push to main: they are uploaded to the GitHub release "desktop" under fixed names, so the
-#   site's download links (frontend/js/apps.js) always give the newest build:
-#   .../releases/download/desktop/Phoenix-Windows.exe, Phoenix-macOS.dmg, Phoenix-Linux.deb, Phoenix-Linux.AppImage
+# - Every push to main: they are uploaded to the release "desktop" of the PUBLIC repo phoenix-releases
+#   (this code repo stays private), under fixed names, so the site's download links (frontend/js/apps.js)
+#   always give the newest build:
+#   github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/desktop/Phoenix-Windows.exe,
+#   Phoenix-macOS.dmg, Phoenix-Linux.deb, Phoenix-Linux.AppImage
+#   Needs the secret RELEASES_TOKEN: a token that may write "Contents" of phoenix-releases (deploy/ILOVALAR-RELIZ.md).
 name: Desktop apps
 
 on:
@@ -85,16 +88,17 @@ jobs:
           path: files
           merge-multiple: true
 
-      - name: Upload to the "desktop" release
+      - name: Upload to the "desktop" release of phoenix-releases
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_REPO: ${{ github.repository_owner }}/phoenix-releases
         run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::RELEASES_TOKEN secret is not set; installers were not published (see deploy/ILOVALAR-RELIZ.md)"; exit 0; fi
           ls -la files
           if ! gh release view desktop >/dev/null 2>&1; then
-            gh release create desktop --target "${{ github.sha }}" --latest=false \
+            gh release create desktop --latest=false \
               --title "Phoenix kompyuter ilovasi (Windows, macOS, Linux)" \
               --notes "Windows: Phoenix-Windows.exe · macOS: Phoenix-macOS.dmg · Linux: Phoenix-Linux.deb yoki Phoenix-Linux.AppImage. Fayllar har safar main yangilanganda almashtiriladi."
           fi
           gh release upload desktop files/* --clobber
-          gh release edit desktop --notes "Windows: Phoenix-Windows.exe · macOS: Phoenix-macOS.dmg · Linux: Phoenix-Linux.deb yoki Phoenix-Linux.AppImage. Oxirgi yig'ilish: commit ${{ github.sha }}, $(date -u +%Y-%m-%d)."
+          gh release edit desktop --notes "Windows: Phoenix-Windows.exe · macOS: Phoenix-macOS.dmg · Linux: Phoenix-Linux.deb yoki Phoenix-Linux.AppImage. Oxirgi yig'ilish: $(date -u +%Y-%m-%d)."

@@ -1,10 +1,10 @@
 // #ilovalar: download the computer app for Windows, macOS or Linux.
-// The files are built by .github/workflows/desktop-apps.yml and kept in the GitHub release "desktop"
-// under fixed names, so these links always give the newest build.
+// The files are built by .github/workflows/desktop-apps.yml and kept in the release "desktop" of the
+// public repo phoenix-releases (installers only, no code) under fixed names, so these links always give the newest build.
 import { onLangChange, t } from './i18n.js';
 import { RM } from './motion.js';
 
-const BASE = 'https://github.com/eshturdiyedilbek-max/PROJECT-PHEONIX/releases/download/desktop/';
+const BASE = 'https://github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/desktop/';
 const OS = {
   win: { name: 'Windows', file: 'Phoenix-Windows.exe', mb: 95 },
   mac: { name: 'macOS', file: 'Phoenix-macOS.dmg', mb: 210 },

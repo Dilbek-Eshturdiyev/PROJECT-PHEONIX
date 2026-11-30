@@ -12,12 +12,13 @@ bir xil ishlaydi. Tauri kichikroq, lekin Linux'da WebKitGTK ishlatadi va u yerda
 
 Saytdagi "Ilovalar" sahifasi (`#ilovalar`) yoki to'g'ridan-to'g'ri:
 
-- Windows: https://github.com/eshturdiyedilbek-max/PROJECT-PHEONIX/releases/download/desktop/Phoenix-Windows.exe
-- macOS: https://github.com/eshturdiyedilbek-max/PROJECT-PHEONIX/releases/download/desktop/Phoenix-macOS.dmg
-- Linux (Ubuntu, Debian, Mint): https://github.com/eshturdiyedilbek-max/PROJECT-PHEONIX/releases/download/desktop/Phoenix-Linux.deb
-- Boshqa Linux: https://github.com/eshturdiyedilbek-max/PROJECT-PHEONIX/releases/download/desktop/Phoenix-Linux.AppImage
+- Windows: https://github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/desktop/Phoenix-Windows.exe
+- macOS: https://github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/desktop/Phoenix-macOS.dmg
+- Linux (Ubuntu, Debian, Mint): https://github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/desktop/Phoenix-Linux.deb
+- Boshqa Linux: https://github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/desktop/Phoenix-Linux.AppImage
 
-Fayllarni `.github/workflows/desktop-apps.yml` har safar `main` yangilanganda yig'adi va "desktop" relizga qo'yadi.
+Fayllarni `.github/workflows/desktop-apps.yml` har safar `main` yangilanganda yig'adi va ochiq `phoenix-releases`
+reposining "desktop" relizga qo'yadi (kod reposi yopiq qoladi). Sozlash: `deploy/ILOVALAR-RELIZ.md`.
 
 ## O'zingiz ishga tushirish
 
