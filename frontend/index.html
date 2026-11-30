@@ -33,6 +33,7 @@
     <svg viewBox="0 14 96 82" aria-hidden="true"><path d="M46 96A46 46 0 0 0 0 50M50 96A46 46 0 0 1 96 50M76 96A76 76 0 0 0 0 20M20 96A76 76 0 0 1 96 20" fill="none" stroke="var(--accent)" stroke-width="12"/></svg>
     <span class="title">Phoenix</span>
   </a>
+  <a class="top-link web-only" href="#ilovalar" data-i18n="nav.apps"></a>
   <a class="top-link" href="#narxlar" data-i18n="nav.price"></a>
   <a class="top-acct" href="#akkaunt" data-i18n-aria="nav.acct" id="top-acct"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.4-3 4-4.5 7-4.5s5.6 1.5 7 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><img alt="" hidden></a>
   <button class="top-theme" type="button" id="theme-toggle"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -533,6 +534,7 @@
       <div data-fly="right" class="set-row"><p><span data-i18n="set.speech"></span><small data-i18n="set.speechHint"></small></p><select class="sel" data-set="speechLang" data-i18n-aria="set.speech"><option value="auto" data-i18n="set.auto"></option><option value="uz">O'zbekcha</option><option value="ru">Русский</option><option value="en">English</option></select></div>
       <div data-fly="left" class="set-row"><p><span data-i18n="set.hist"></span><small data-i18n="set.histHint"></small></p><input class="switch" type="checkbox" data-set="saveHistory" data-i18n-aria="set.hist"></div>
       <div data-fly="right" class="set-row"><p data-i18n="set.theme"></p><select class="sel" data-set="theme" data-i18n-aria="set.theme"><option value="auto" data-i18n="set.themeAuto"></option><option value="light" data-i18n="set.themeLight"></option><option value="dark" data-i18n="set.themeDark"></option></select></div>
+      <div data-fly="left" class="set-row web-only"><p><span data-i18n="apps.setT"></span><small data-i18n="apps.setHint"></small></p><a class="ph-btn ph-btn--quiet" href="#ilovalar"><span data-i18n="apps.setBtn"></span></a></div>
       <div data-fly="right" class="set-row web-only"><p><span data-i18n="apk.t"></span><small data-i18n="apk.hint"></small></p><a class="ph-btn ph-btn--quiet" href="https://github.com/eshturdiyedilbek-max/PROJECT-PHEONIX/releases/latest/download/Phoenix.apk" rel="noopener"><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5 9l5 5 5-5M4 17h12" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="apk.btn"></span></a></div>
       <div data-fly="left" class="set-row"><p><span data-i18n="set.clear"></span><small data-i18n="set.clearHint"></small></p><button class="ph-btn ph-btn--quiet" type="button" id="clear-history" data-i18n="set.clearBtn"></button></div>
     </div>
@@ -603,6 +605,42 @@
         <details data-fly="up"><summary data-i18n="pr.q3"></summary><p data-i18n="pr.a3"></p></details>
         <details data-fly="up"><summary data-i18n="pr.q4"></summary><p data-i18n="pr.a4"></p></details>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ILOVALAR (kompyuter va telefon ilovalari, js/apps.js) ============ -->
+<section id="ilovalar" data-view="ilovalar" hidden>
+  <div class="wrap ap">
+    <header class="ap-head">
+      <h1 class="ap-title" data-fly="up" data-i18n="apps.title"></h1>
+      <p class="ap-lead" data-fly="up" data-i18n="apps.lead"></p>
+      <div class="ap-os" role="tablist" data-i18n-aria="apps.os" data-fly="up">
+        <button type="button" role="tab" data-os="win" aria-selected="true">Windows</button><button type="button" role="tab" data-os="mac" aria-selected="false">macOS</button><button type="button" role="tab" data-os="linux" aria-selected="false">Linux</button>
+      </div>
+    </header>
+
+    <article class="ap-card" data-fly="up" role="tabpanel" aria-live="polite">
+      <svg class="ap-arcs" viewBox="0 14 96 82" aria-hidden="true"><path d="M46 96A46 46 0 0 0 0 50M50 96A46 46 0 0 1 96 50M76 96A76 76 0 0 0 0 20M20 96A76 76 0 0 1 96 20" fill="none" stroke="currentColor" stroke-width="12"/></svg>
+      <div class="ap-card-top"><span class="ph-tag ap-yours" id="ap-yours" data-i18n="apps.yours" hidden></span></div>
+      <h2 class="ap-name" id="ap-name"><span>Windows</span></h2>
+      <p class="ap-req" id="ap-req"></p>
+      <div class="ap-actions">
+        <a class="ph-btn ph-btn--big ph-btn--invert" id="ap-main" href="#" download><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5 9l5 5 5-5M4 17h12" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="ap-main-t"></span></a>
+        <a class="ap-alt" id="ap-alt" href="#" download hidden></a>
+      </div>
+      <p class="ap-file" id="ap-file"></p>
+    </article>
+
+    <div class="ap-steps">
+      <h2 data-fly="left" data-i18n="apps.steps"></h2>
+      <ol class="ap-list" id="ap-steps"></ol>
+      <p class="ap-why" data-fly="up" data-i18n="apps.why"></p>
+    </div>
+
+    <div class="ap-more">
+      <p data-fly="left"><b data-i18n="apps.updT"></b><span data-i18n="apps.upd"></span></p>
+      <p data-fly="right"><b data-i18n="apps.phone"></b><a href="https://github.com/eshturdiyedilbek-max/PROJECT-PHEONIX/releases/latest/download/Phoenix.apk" rel="noopener" data-i18n="apk.btn"></a></p>
     </div>
   </div>
 </section>

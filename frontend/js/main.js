@@ -1,4 +1,4 @@
-// Phoenix website entry: page router (#landing, #suhbat, #learn, #history, #resurslar, #sozlamalar, #narxlar, #akkaunt, #tolov, #maxfiylik, #shartlar), site language,
+// Phoenix website entry: page router (#landing, #suhbat, #learn, #history, #resurslar, #sozlamalar, #narxlar, #akkaunt, #tolov, #maxfiylik, #shartlar, #ilovalar), site language,
 // entrance animation, landing storyboard, bottom dock.
 import { applyTheme, initSettingsView, settings } from './settings.js';
 import { api, apiBase, getMode, resolveMode } from './api.js';
@@ -10,6 +10,7 @@ import { initEffects } from './effects.js';
 import { initFly, initProgress, replayFly } from './fly.js';
 import { initResources } from './resources.js';
 import { initPricing } from './pricing.js';
+import { initApps } from './apps.js';
 import { finishOAuth, initAccount } from './account.js';
 import { initPrivacy, initTerms } from './privacy.js';
 import { initCheckout } from './checkout.js';
@@ -21,7 +22,7 @@ import { BY_READY, SIGN_LANGS, langName, langRegion } from './signlangs.js';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-const VIEWS = ['landing', 'suhbat', 'learn', 'history', 'resurslar', 'sozlamalar', 'narxlar', 'akkaunt', 'tolov', 'maxfiylik', 'shartlar'];
+const VIEWS = ['landing', 'suhbat', 'learn', 'history', 'resurslar', 'sozlamalar', 'narxlar', 'akkaunt', 'tolov', 'maxfiylik', 'shartlar', 'ilovalar'];
 const pages = {};   // view name -> { enter(), leave() }
 let routed = false;  // the first view arrives with the intro, later ones fade in
 
@@ -302,6 +303,7 @@ async function init() {
   pages.sozlamalar = { enter: checkApi };
   pages.resurslar = initResources();
   pages.narxlar = initPricing();
+  pages.ilovalar = initApps();
   pages.akkaunt = initAccount();
   pages.maxfiylik = initPrivacy();
   pages.shartlar = initTerms();
@@ -318,7 +320,8 @@ async function init() {
   initStory();
   initEffects();
   initReveal();
-  if (window.Capacitor?.isNativePlatform?.()) document.documentElement.classList.add('is-app');
+  // inside the Android app or the computer app: hide the download buttons (they are for the website)
+  if (window.Capacitor?.isNativePlatform?.() || window.phoenixDesktop) document.documentElement.classList.add('is-app');
   initFly();
   initProgress();
   initDock();
