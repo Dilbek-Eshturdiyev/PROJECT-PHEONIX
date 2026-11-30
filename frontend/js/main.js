@@ -267,16 +267,20 @@ function initDock() {
   dock.addEventListener('pointerleave', () => { x = null; dock.classList.remove('magnify'); raf ||= requestAnimationFrame(paint); });
 }
 
-// Real demo recording: shown once frontend/assets/demo/real.mp4 exists (the owner's screen + camera recording).
+// Homepage video block: the owner's real screen + camera recording (assets/demo/real.mp4) when it exists,
+// otherwise the motion-graphics explainer that is also in Settings.
 async function loadDemoVideo() {
-  const src = 'assets/demo/real.mp4';
+  const real = 'assets/demo/real.mp4';
+  let isReal = false;
   try {
-    const r = await fetch(src, { method: 'HEAD' });
-    if (!r.ok || !(r.headers.get('content-type') || '').startsWith('video')) return;
-  } catch (e) { return; }
+    const r = await fetch(real, { method: 'HEAD' });
+    isReal = r.ok && (r.headers.get('content-type') || '').startsWith('video');
+  } catch (e) { /* no recording yet */ }
   const slot = $('#video-slot');
   const v = document.createElement('video');
-  Object.assign(v, { src, controls: true, preload: 'metadata', playsInline: true, muted: true });
+  Object.assign(v, { controls: true, playsInline: true });
+  if (isReal) Object.assign(v, { src: real, preload: 'metadata', muted: true });
+  else Object.assign(v, { src: 'assets/explainer/phoenix-explainer.mp4', preload: 'none', poster: 'assets/explainer/phoenix-explainer-poster.jpg' });
   v.dataset.i18nAria = 'demo.aria';
   v.setAttribute('aria-label', t('demo.aria'));
   slot.replaceChildren(v);
@@ -344,8 +348,7 @@ async function init() {
 
 init();
 
-// The explainer video in Settings stops when you leave the page, so its sound doesn't follow you around the site.
+// The explainer videos (Settings, homepage) stop when you change page, so its sound doesn't follow you around the site.
 window.addEventListener('hashchange', () => {
-  const v = document.getElementById('set-explainer');
-  if (v && !v.paused && location.hash !== '#sozlamalar') v.pause();
+  document.querySelectorAll('#set-explainer, #video-slot video').forEach(v => { if (!v.paused) v.pause(); });
 });
