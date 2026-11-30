@@ -226,3 +226,17 @@ def test_pro_comes_from_the_server_plan(tc, app):
             pb, pa = _recv(b), _recv(a)
             assert pb["partner"] == {"role": "sign", "name": "Ali Valiyev", "pro": True}
             assert pa["partner"] == {"role": "voice", "name": "Vali"}
+
+
+def test_partner_sees_profile_mode(tc, app):
+    tok_a = _login(tc, app)
+    r = tc.put("/api/auth/profile", json={"mode": "sign", "age": 24, "purpose": "talk"},
+               headers={"Authorization": f"Bearer {tok_a}"})
+    assert r.status_code == 200, r.text
+    tok_b = _login(tc, app, sub="g-2", email="vali@example.com", name="Vali")
+    with tc.websocket_connect(_url("sign") + f"&token={tok_a}") as a:
+        _recv(a)
+        with tc.websocket_connect(_url("voice") + f"&token={tok_b}&mode=sign") as b:
+            pb, pa = _recv(b), _recv(a)
+            assert pb["partner"] == {"role": "sign", "name": "Ali Valiyev", "mode": "sign"}
+            assert pa["partner"] == {"role": "voice", "name": "Vali"}  # no profile yet, nothing claimed

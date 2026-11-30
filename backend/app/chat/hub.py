@@ -47,6 +47,7 @@ class Peer:
     role: str
     name: str = ""
     pro: bool = False  # Pro plan: the site shows a frame and a "Pro" tag next to this person
+    mode: str | None = None  # from the account profile: "sign" (sign language user) or "voice" (hearing)
     room: "Room | None" = None
     send_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     closed: bool = False
@@ -64,6 +65,8 @@ class Peer:
         out = {"role": self.role, "name": self.name}
         if self.pro:
             out["pro"] = True
+        if self.mode:
+            out["mode"] = self.mode
         return out
 
 

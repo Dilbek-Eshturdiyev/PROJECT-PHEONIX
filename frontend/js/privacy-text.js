@@ -3,7 +3,7 @@
 // Inline: **bold**, [text](url), {email}. Bump VERSION and UPDATED whenever the meaning changes:
 // sign-up stores the version a person agreed to.
 
-export const VERSION = '1.1';
+export const VERSION = '1.2';
 export const UPDATED = '2026-11-30';
 export const EMAIL = 'eshturdiyedilbek@gmail.com';
 
@@ -35,6 +35,7 @@ export const POLICY = {
         { h3: 'Akkaunt' },
         "Email va parol bilan ro'yxatdan o'tsangiz: ismingiz, email manzilingiz va parolingiz. Parol hech qachon ochiq ko'rinishda saqlanmaydi, faqat tuzli PBKDF2-SHA-256 xeshi saqlanadi. Shuningdek, Maxfiylik siyosatiga qaysi sanada va qaysi versiyasiga rozilik berganingizni yozib qo'yamiz.",
         "Google yoki GitHub orqali kirsangiz: o'sha xizmat bizga bergan ism, email, profil rasmi va akkaunt identifikatori. Parolingizni biz ko'rmaymiz, u Google yoki GitHub'da qoladi.",
+        "Birinchi kirishdan keyin uchta savol beramiz: imo-ishora tilida gaplashasizmi yoki eshituvchimisiz, yoshingiz va Phoenix'dan nima uchun foydalanmoqchisiz. Javoblar akkauntingizga yoziladi. Yoshingiz va maqsadingizni faqat siz ko'rasiz; suhbatdoshingiz faqat sizning rejimingizni (imo-ishora foydalanuvchisi yoki eshituvchi) ko'radi, shunda u qanday gaplashishni biladi. Bu javoblarni Akkaunt sahifasida istalgan payt o'zgartirasiz.",
         { h3: 'Kamera (imo-ishorani tanish)' },
         "Imo-ishora rejimida kamerani yoqsangiz, video kadrlar shifrlangan ulanish orqali serverimizga yuboriladi. Server ularni operativ xotirada tahlil qiladi, qaysi so'z ko'rsatilganini aniqlaydi va kadrlarni darhol o'chiradi. Kadrlar diskka yozilmaydi, saqlanmaydi va roziligingizsiz modelni o'qitishga ishlatilmaydi.",
         "Phoenix imo-ishorani taniydi, odamni emas. Biz yuzni tanish yoki shaxsni aniqlash bilan shug'ullanmaymiz va biometrik profil tuzmaymiz.",
@@ -156,6 +157,7 @@ export const POLICY = {
         { h3: 'Аккаунт' },
         'При регистрации по email и паролю: имя, адрес email и пароль. Пароль никогда не хранится в открытом виде, только его хеш PBKDF2-SHA-256 с солью. Мы также записываем, когда и с какой версией Политики конфиденциальности вы согласились.',
         'При входе через Google или GitHub: имя, email, фото профиля и идентификатор аккаунта, которые передал этот сервис. Ваш пароль мы не видим, он остаётся у Google или GitHub.',
+        'После первого входа мы задаём три вопроса: общаетесь ли вы на жестовом языке или вы слышащий, ваш возраст и для чего вам Phoenix. Ответы сохраняются в аккаунте. Возраст и цель видите только вы; собеседник видит только ваш режим (пользователь жестового языка или слышащий), чтобы знать, как с вами общаться. Ответы можно изменить в любой момент на странице «Аккаунт».',
         { h3: 'Камера (распознавание жестов)' },
         'Если вы включаете камеру в режиме жестов, кадры по зашифрованному соединению отправляются на наш сервер. Сервер анализирует их в оперативной памяти, определяет показанное слово и сразу удаляет кадры. Они не записываются на диск, не хранятся и не используются для обучения модели без вашего согласия.',
         'Phoenix распознаёт жесты, а не людей. Мы не распознаём лица, не устанавливаем личность и не создаём биометрических профилей.',
@@ -277,6 +279,7 @@ export const POLICY = {
         { h3: 'Account' },
         'If you sign up with email and password: your name, email address and password. The password is never stored as is, only as a salted PBKDF2-SHA-256 hash. We also record when you agreed to the Privacy Policy and to which version.',
         'If you sign in with Google or GitHub: the name, email, profile picture and account ID that service shares with us. We never see your password; it stays with Google or GitHub.',
+        'After your first sign-in we ask three questions: whether you use sign language or are a hearing person, your age, and what you want to use Phoenix for. The answers are saved to your account. Only you see your age and purpose; the person you talk with sees only your mode (sign language user or hearing), so they know how to talk with you. You can change the answers at any time on the Account page.',
         { h3: 'Camera (sign recognition)' },
         'When you turn on the camera in sign mode, video frames are sent to our server over an encrypted connection. The server analyses them in memory, works out which sign was shown and deletes the frames straight away. They are never written to disk, never kept and never used to train a model without your consent.',
         'Phoenix recognizes signs, not people. We do not recognize faces, identify individuals or build biometric profiles.',

@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#140c0c" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/onboard.css">
 <script>
   // Before first paint: theme from settings, and hide entrance items until the intro runs.
   try { const t = JSON.parse(localStorage.getItem('phoenix_settings') || '{}').theme || 'light'; if (t !== 'auto') document.documentElement.dataset.theme = t; } catch (e) {}
@@ -235,7 +236,7 @@
         </div>
         <div class="ch-acct" id="ch-acct" data-in="false">
           <span class="pro-av ch-acct-av" id="ch-acct-av"><img id="ch-acct-img" alt="" hidden referrerpolicy="no-referrer"><span class="ch-acct-ini" id="ch-acct-ini" aria-hidden="true"></span></span>
-          <p class="ch-acct-in"><span data-i18n="ch.meAs"></span> <b id="ch-acct-name"></b> <span class="pro-tag" id="ch-acct-pro" data-i18n-title="pro.title" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8l1.5 3.4 3.7.4-2.8 2.5.8 3.6L6 8.9 2.8 10.7l.8-3.6L.8 4.6l3.7-.4z"/></svg>Pro</span></p>
+          <p class="ch-acct-in"><span data-i18n="ch.meAs"></span> <b id="ch-acct-name"></b> <span class="pro-tag" id="ch-acct-pro" data-i18n-title="pro.title" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8l1.5 3.4 3.7.4-2.8 2.5.8 3.6L6 8.9 2.8 10.7l.8-3.6L.8 4.6l3.7-.4z"/></svg>Pro</span> <span class="mode-tag" id="ch-acct-mode" hidden></span></p>
           <p class="ch-acct-out"><span data-i18n="ch.meNeed"></span> <a href="#akkaunt" id="ch-acct-link" data-i18n="ch.meSignIn"></a></p>
         </div>
         <div class="ch-ways">
@@ -290,7 +291,7 @@
           <div class="ch-stage" id="ch-stage" data-peer="off" data-self="off">
             <div class="ch-peer">
               <video id="ch-peer-v" playsinline autoplay muted data-i18n-aria="ch.peerVideo"></video>
-              <div class="ch-peer-off"><span class="ch-peer-ic" id="ch-peer-ic"></span><b id="ch-peer-name"></b><span class="pro-tag" id="ch-peer-pro" data-i18n-title="pro.title" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8l1.5 3.4 3.7.4-2.8 2.5.8 3.6L6 8.9 2.8 10.7l.8-3.6L.8 4.6l3.7-.4z"/></svg>Pro</span><span id="ch-peer-state"></span></div>
+              <div class="ch-peer-off"><span class="ch-peer-ic" id="ch-peer-ic"></span><b id="ch-peer-name"></b><span class="pro-tag" id="ch-peer-pro" data-i18n-title="pro.title" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8l1.5 3.4 3.7.4-2.8 2.5.8 3.6L6 8.9 2.8 10.7l.8-3.6L.8 4.6l3.7-.4z"/></svg>Pro</span><span class="mode-tag" id="ch-peer-mode" hidden></span><span id="ch-peer-state"></span></div>
             </div>
             <div class="ch-self"><video id="ch-cam" playsinline muted hidden></video><p class="ch-cam-off" id="ch-cam-off" data-i18n="ch.camOff"></p></div>
             <p class="ch-vid-st" id="ch-vid-st" role="status"></p>
@@ -697,6 +698,15 @@
           <div><h2 class="acct-h"><span id="acct-name"></span> <span class="pro-tag" id="acct-pro" data-i18n-title="pro.title" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8l1.5 3.4 3.7.4-2.8 2.5.8 3.6L6 8.9 2.8 10.7l.8-3.6L.8 4.6l3.7-.4z"/></svg>Pro</span></h2><p class="muted" id="acct-email"></p></div></div>
         <p class="acct-via caption"><span data-i18n="ac.via"></span> <span id="acct-providers"></span></p>
         <p id="acct-synced" data-i18n="ac.synced"></p>
+        <div class="acct-prof" id="acct-prof" hidden>
+          <div class="acct-prof-head"><h3 data-i18n="ac.profT"></h3><button type="button" class="acct-prof-edit" id="acct-prof-edit" data-i18n="ac.profEdit"></button></div>
+          <dl class="acct-prof-list">
+            <div class="acct-prof-mode"><dt data-i18n="ac.modeL"></dt><dd><span class="mode-tag" id="acct-mode"></span></dd></div>
+            <div><dt data-i18n="ac.ageL"></dt><dd id="acct-age"></dd></div>
+            <div><dt data-i18n="ac.purL"></dt><dd id="acct-purpose"></dd></div>
+          </dl>
+          <p class="caption acct-prof-note" data-i18n="ac.profPrivate"></p>
+        </div>
         <div class="acct-actions"><button class="ph-btn ph-btn--quiet" type="button" id="acct-logout" data-i18n="ac.logout"></button></div>
       </article>
 
@@ -796,6 +806,74 @@
   </div>
 </section>
 </main>
+
+<!-- After the first Google/GitHub sign-in: how you talk, age, purpose (js/onboard.js) -->
+<dialog class="ob" id="ob" aria-labelledby="ob-h1">
+  <form class="ob-in" id="ob-form" method="dialog" novalidate>
+    <div class="ob-top">
+      <p class="ob-kicker" data-i18n="ob.kicker"></p>
+      <p class="ob-count" aria-live="polite"><b id="ob-n">1</b><span>/ 3</span></p>
+      <div class="ob-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+
+    <section class="ob-step" data-step="1">
+      <h2 class="ob-h" id="ob-h1" tabindex="-1" data-i18n="ob.modeT"></h2>
+      <p class="ob-p" data-i18n="ob.modeP"></p>
+      <div class="ob-modes" role="radiogroup" aria-labelledby="ob-h1">
+        <label class="ob-mode ob-mode--sign">
+          <input type="radio" name="mode" value="sign">
+          <span class="ob-art" aria-hidden="true">
+            <svg viewBox="0 0 120 80"><path class="ob-arc a1" d="M20 70A40 40 0 0 1 60 30"/><path class="ob-arc a2" d="M100 70A40 40 0 0 0 60 30"/><path class="ob-arc a3" d="M8 70A52 52 0 0 1 60 18"/><path class="ob-arc a4" d="M112 70A52 52 0 0 0 60 18"/><circle class="ob-dot" cx="60" cy="30" r="5"/></svg>
+          </span>
+          <b data-i18n="ob.sign"></b>
+          <small data-i18n="ob.signP"></small>
+          <span class="ob-tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3L15 6.5"/></svg></span>
+        </label>
+        <label class="ob-mode ob-mode--voice">
+          <input type="radio" name="mode" value="voice">
+          <span class="ob-art" aria-hidden="true">
+            <svg viewBox="0 0 120 80"><rect class="ob-wave" x="22" y="30" width="8" height="20" rx="4"/><rect class="ob-wave" x="38" y="20" width="8" height="40" rx="4"/><rect class="ob-wave" x="54" y="10" width="8" height="60" rx="4"/><rect class="ob-wave" x="70" y="22" width="8" height="36" rx="4"/><rect class="ob-wave" x="86" y="32" width="8" height="16" rx="4"/></svg>
+          </span>
+          <b data-i18n="ob.voice"></b>
+          <small data-i18n="ob.voiceP"></small>
+          <span class="ob-tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3L15 6.5"/></svg></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="ob-step" data-step="2" hidden>
+      <h2 class="ob-h" id="ob-h2" data-i18n="ob.ageT"></h2>
+      <p class="ob-p" data-i18n="ob.ageP"></p>
+      <div class="ob-age">
+        <button type="button" class="ob-step-btn" id="ob-minus" data-i18n-aria="ob.ageMinus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+        <input class="ob-age-in" id="ob-age" name="age" type="number" inputmode="numeric" min="5" max="120" placeholder="18" aria-labelledby="ob-h2" autocomplete="off">
+        <button type="button" class="ob-step-btn" id="ob-plus" data-i18n-aria="ob.agePlus"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg></button>
+      </div>
+      <p class="ob-note" id="ob-age-note" aria-live="polite"></p>
+    </section>
+
+    <section class="ob-step" data-step="3" hidden>
+      <h2 class="ob-h" id="ob-h3" tabindex="-1" data-i18n="ob.purT"></h2>
+      <p class="ob-p" data-i18n="ob.purP"></p>
+      <div class="ob-purs" role="radiogroup" aria-labelledby="ob-h3">
+        <label class="ob-pur"><input type="radio" name="purpose" value="talk"><span data-i18n="ob.pur.talk"></span></label>
+        <label class="ob-pur"><input type="radio" name="purpose" value="family"><span data-i18n="ob.pur.family"></span></label>
+        <label class="ob-pur"><input type="radio" name="purpose" value="learn"><span data-i18n="ob.pur.learn"></span></label>
+        <label class="ob-pur"><input type="radio" name="purpose" value="work"><span data-i18n="ob.pur.work"></span></label>
+        <label class="ob-pur"><input type="radio" name="purpose" value="study"><span data-i18n="ob.pur.study"></span></label>
+        <label class="ob-pur"><input type="radio" name="purpose" value="other"><span data-i18n="ob.pur.other"></span></label>
+      </div>
+    </section>
+
+    <p class="ob-err" id="ob-err" role="alert"></p>
+    <div class="ob-foot">
+      <button type="button" class="ph-btn ph-btn--quiet" id="ob-back" data-i18n="ob.back"></button>
+      <button type="button" class="ob-later" id="ob-later" data-i18n="ob.later"></button>
+      <button type="submit" class="ph-btn ob-next" id="ob-next" disabled><span id="ob-next-t" data-i18n="ob.next"></span><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <p class="ob-small" data-i18n="ob.foot"></p>
+    </div>
+  </form>
+</dialog>
 
 <!-- Pro unlocked: a full-screen welcome (js/celebrate.js) -->
 <div class="cel" id="cel" role="dialog" aria-modal="true" aria-labelledby="cel-title" hidden>

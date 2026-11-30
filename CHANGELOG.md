@@ -2,6 +2,15 @@
 
 Har bir versiyada nima qo'shilgani va o'zgargani. Sanalar 2026 yil.
 
+## 2026-11-30: Kirishdan keyin "Tanishaylik" savollari
+
+### Qo'shildi
+- Google yoki GitHub bilan birinchi kirgandan keyin uch qadamli oyna: qanday gaplashasiz (imo-ishora tilida yoki ovoz bilan), yoshingiz va Phoenix nima uchun kerak. Bir marta so'raladi, javob serverda akkauntga yoziladi (`PUT /api/auth/profile`). "Keyinroq" bosilsa keyingi tashrifda yana so'raydi.
+- Akkaunt sahifasida "Siz haqingizda" bloki: rejim, yosh, maqsad va "O'zgartirish" tugmasi.
+- Suhbatda suhbatdosh rejimi ko'rinadi: "Imo-ishora foydalanuvchisi" yoki "Eshituvchi". Yosh va maqsad hech kimga ko'rsatilmaydi.
+- Suhbat sahifasi profil rejimiga qarab imo-ishora yoki ovozli tomonni o'zi tanlab qo'yadi.
+- Maxfiylik siyosati 1.2: yangi savollar va kim nimani ko'rishi yozildi.
+
 ## 2026-11-30: Bosh sahifada jonli effektlar
 
 ### Qo'shildi

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, timezone
+from typing import Literal
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Header, Request, Response
@@ -69,6 +70,8 @@ async def user_json(db: AsyncSession, u: User) -> dict:
         "email": u.email,
         "avatar_url": u.avatar_url,
         "plan": u.plan or "free",
+        "profile": {"mode": u.mode, "age": u.age, "purpose": u.purpose,
+                    "done": u.mode is not None and u.age is not None and u.purpose is not None},
         "providers": await store.providers_of(db, u),
     }
 
@@ -275,4 +278,24 @@ async def redeem_voucher(
         user.plan = plan
         await db.commit()
         await db.refresh(user)
+    return {"user": await user_json(db, user)}
+
+
+# ---------- profile: asked once after sign-in, editable on the Account page ----------
+
+class ProfileIn(BaseModel):
+    mode: Literal["sign", "voice"]
+    age: int = Field(ge=5, le=120)
+    purpose: Literal["talk", "family", "learn", "work", "study", "other"]
+
+
+@router.put("/profile")
+async def save_profile(body: ProfileIn, user: User | None = Depends(current_user),
+                       db: AsyncSession = Depends(get_db)):
+    """Save who the person is: sign language user or hearing person, age and what they use Phoenix for."""
+    if user is None:
+        raise ApiError(401, "not_signed_in", "Sign in to save your profile")
+    user.mode, user.age, user.purpose = body.mode, body.age, body.purpose
+    await db.commit()
+    await db.refresh(user)
     return {"user": await user_json(db, user)}

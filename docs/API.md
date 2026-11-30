@@ -40,11 +40,14 @@ Optional. The person proves who they are with Google or GitHub, the server check
 | `POST /api/auth/github` | `{"access_token"}` | Mobile app: GitHub token from the device flow. The server asks GitHub whose token it is; with `GITHUB_CLIENT_SECRET` set it also checks the token belongs to our OAuth App. |
 | `POST /api/auth/github/device`, `POST /api/auth/github/poll` | | Device flow proxied for browsers without a redirect address. Not used by the website any more. |
 | `GET /api/auth/me` | | `{"user"}` |
+| `PUT /api/auth/profile` | `{"mode": "sign"\|"voice", "age": 5-120, "purpose": "talk"\|"family"\|"learn"\|"work"\|"study"\|"other"}` | `{"user"}`; `user.profile` = `{mode, age, purpose, done}` |
 | `POST /api/auth/logout` | | 204, deletes the session. |
 
 Login response: `{"token", "expires_at", "user": {"id", "name", "email", "avatar_url", "plan", "providers": ["github","google"]}, "adopted_history"}`. Send the device's `X-Client-Id` with the login call and what that browser/phone translated before signing in moves into the account (`adopted_history` = rows moved). A Google and a GitHub account with the same verified email are one user.
 
 `plan` is `"free"` (default) or `"pro"`. Only the server sets it (later: payments; for now `python scripts/set_plan.py <email> pro|free` in `backend/`). In `/ws/chat` the partner object carries `"pro": true` only for a signed-in account whose plan is `pro`; a `pro` query param from the site is ignored.
+
+`profile` = `{"mode", "age", "purpose", "done"}` (all `null` and `done: false` until the person answers the questions after their first sign-in). In `/ws/chat` the partner object carries `"mode": "sign"|"voice"` from the signed-in account's profile; age and purpose are never sent to the partner.
 
 Errors: `503 auth_unavailable` (provider not configured), `401 invalid_code` / `invalid_token` (proof rejected), `400 redirect_not_allowed`, `502 provider_unavailable` (could not reach Google/GitHub).
 
