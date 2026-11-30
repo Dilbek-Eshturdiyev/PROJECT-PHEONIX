@@ -8,6 +8,7 @@ import { initLearn } from './learn.js';
 import { initHistory } from './history.js';
 import { RM } from './motion.js';
 import { initEffects } from './effects.js';
+import { initMascot } from './mascot.js';
 import { initFly, initProgress, replayFly } from './fly.js';
 import { initResources } from './resources.js';
 import { initPricing } from './pricing.js';
@@ -324,6 +325,7 @@ async function init() {
   intro();
   initStory();
   initEffects();
+  initMascot();
   initReveal();
   // inside the Android app or the computer app: hide the download buttons (they are for the website)
   if (window.Capacitor?.isNativePlatform?.() || window.phoenixDesktop) document.documentElement.classList.add('is-app');
