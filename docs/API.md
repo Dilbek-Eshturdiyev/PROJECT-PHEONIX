@@ -226,7 +226,7 @@ The first sign can arrive after about `window_frames / target_fps` seconds (~2 s
 - `index`: where the word would go in the phrase. The same best guess is not sent twice in a row.
 - Offer the microphone too: if the signer says the word, send it as `pick` with `source: "speech"`; if the spoken text matches no candidate, send it to the partner as subtitles.
 
-How the server decides (no new training data needed): windows overlap (a new one every `SIGN_STRIDE` frames), so each sign is seen several times. The last `SIGN_SMOOTH_WINDOWS` (default 3) probability vectors are averaged, newest counting most, before comparing with the thresholds. Windows where the picture hardly changes (`SIGN_MIN_MOTION`, default 0.01: frozen or covered camera, nobody signing) are not sent to the model at all and count as a pause. Tune with `SIGN_SUGGEST_CONFIDENCE` (default 0.15, 0 = off).
+How the server decides (no new training data needed): windows overlap (a new one every `SIGN_STRIDE` frames), so each sign is seen several times. The last `SIGN_SMOOTH_WINDOWS` (default 3) probability vectors are averaged, newest counting most, before comparing with the thresholds. Windows where the picture hardly changes (`SIGN_MIN_MOTION`, default 0.002: frozen or covered camera, nobody signing) are not sent to the model at all and count as a pause. Tune with `SIGN_SUGGEST_CONFIDENCE` (default 0.15, 0 = off).
 
 **`final`** — reply to `stop`:
 ```json
