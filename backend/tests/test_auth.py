@@ -388,3 +388,45 @@ async def test_redeem_bad_code_is_400(client, fakes):
 async def test_redeem_requires_sign_in(client):
     r = await client.post("/api/auth/plan/redeem", json={"code": "TBA ACADEMY"})
     assert r.status_code == 401
+
+
+# ---------- profile: mode, age, purpose (asked once after sign-in) ----------
+
+async def _signin(client, sub):
+    r = await client.post("/api/auth/google", json={"id_token": f"g-sub-{sub}:{sub}@example.com"})
+    return r.json(), {"Authorization": f"Bearer {r.json()['token']}"}
+
+
+async def test_new_account_has_empty_profile(client, fakes):
+    body, _ = await _signin(client, "prof1")
+    assert body["user"]["profile"] == {"mode": None, "age": None, "purpose": None, "done": False}
+
+
+async def test_save_profile_and_read_back(client, fakes):
+    _, h = await _signin(client, "prof2")
+    r = await client.put("/api/auth/profile", json={"mode": "sign", "age": 19, "purpose": "family"}, headers=h)
+    assert r.status_code == 200, r.text
+    assert r.json()["user"]["profile"] == {"mode": "sign", "age": 19, "purpose": "family", "done": True}
+    me = await client.get("/api/auth/me", headers=h)
+    assert me.json()["user"]["profile"]["mode"] == "sign"
+    # changing it later works too
+    r = await client.put("/api/auth/profile", json={"mode": "voice", "age": 20, "purpose": "work"}, headers=h)
+    assert r.json()["user"]["profile"] == {"mode": "voice", "age": 20, "purpose": "work", "done": True}
+
+
+@pytest.mark.parametrize("body", [
+    {"mode": "deaf", "age": 20, "purpose": "talk"},
+    {"mode": "sign", "age": 2, "purpose": "talk"},
+    {"mode": "sign", "age": 200, "purpose": "talk"},
+    {"mode": "sign", "age": 20, "purpose": "anything"},
+    {"mode": "sign", "purpose": "talk"},
+])
+async def test_profile_rejects_bad_values(client, fakes, body):
+    _, h = await _signin(client, "prof3")
+    r = await client.put("/api/auth/profile", json=body, headers=h)
+    assert r.status_code in (400, 422)
+
+
+async def test_profile_requires_sign_in(client):
+    r = await client.put("/api/auth/profile", json={"mode": "sign", "age": 20, "purpose": "talk"})
+    assert r.status_code == 401

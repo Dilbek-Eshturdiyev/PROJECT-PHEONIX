@@ -61,6 +61,11 @@ class User(Base):
     avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     # "free" or "pro". Only the server sets it (payments, or scripts/set_plan.py); the site cannot.
     plan: Mapped[str] = mapped_column(String(16), default="free", server_default="free")
+    # Asked once after the first sign-in (the person can change them on the Account page):
+    # mode "sign" = uses sign language, "voice" = hearing person; age in years; purpose = one of PURPOSES.
+    mode: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    age: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    purpose: Mapped[str | None] = mapped_column(String(32), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     last_login_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 

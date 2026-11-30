@@ -7,6 +7,7 @@ import { AuthError, isPro, left, limit, login, logoutLocal, onPlanChange, regist
 import { VERSION } from './privacy-text.js';
 import { VERSION as TERMS_VERSION } from './terms-text.js';
 import { RM } from './motion.js';
+import { openOnboarding } from './onboard.js';
 
 const $ = s => document.querySelector(s);
 
@@ -44,9 +45,26 @@ function paintUser() {
   $('#acct-av').toggleAttribute('data-pro', pro);
   $('#acct-pro').hidden = !pro;
   $('#acct-providers').textContent = (u.providers || []).map(p => (p === 'github' ? 'GitHub' : p === 'google' ? 'Google' : p === 'email' ? t('ac.viaEmail') : p)).join(', ');
+  paintProfile(u);
   const synced = $('#acct-synced');
   synced.dataset.i18n = u.local ? 'ac.localNote' : 'ac.synced';
   synced.textContent = t(synced.dataset.i18n);
+}
+
+// "About you": mode, age, purpose from the server profile (Google/GitHub accounts only)
+function paintProfile(u) {
+  const box = $('#acct-prof');
+  box.hidden = !u || u.local;
+  if (box.hidden) return;
+  const p = u.profile || {};
+  const mode = $('#acct-mode');
+  mode.dataset.mode = p.mode || '';
+  mode.textContent = p.mode ? t('mode.' + p.mode) : t('ac.profEmpty');
+  $('#acct-age').textContent = p.age ?? '—';
+  $('#acct-purpose').textContent = p.purpose ? t('ob.pur.' + p.purpose) : '—';
+  const edit = $('#acct-prof-edit');
+  edit.dataset.i18n = p.done ? 'ac.profEdit' : 'ac.profFill';
+  edit.textContent = t(edit.dataset.i18n);
 }
 
 function paintPlan() {
@@ -299,6 +317,7 @@ export function initAccount() {
   document.querySelectorAll('.auth-legal-link').forEach(a => a.addEventListener('click', () => { try { sessionStorage.setItem('phoenix_pp_from', 'signup'); } catch (e) {} }));
   $('#auth-agree').addEventListener('change', e => { e.target.closest('.check').toggleAttribute('data-on', e.target.checked); });
   document.querySelectorAll('[data-oauth]').forEach(b => b.addEventListener('click', startOAuth));
+  $('#acct-prof-edit').addEventListener('click', () => openOnboarding(true));
   $('#acct-logout').addEventListener('click', async () => {
     if (getAuth()) {
       try { await api.logout(); } catch (e) { /* the token is dropped either way */ }
