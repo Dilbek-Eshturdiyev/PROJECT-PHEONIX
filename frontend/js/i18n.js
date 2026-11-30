@@ -202,8 +202,8 @@ const D = {
   'story.sentence': ['Salom, men shifokorman.', 'Привет, я врач.', 'Hello, I am a doctor.'],
   'story.reply': ['Xush kelibsiz! Qanday yordam bera olaman?', 'Добро пожаловать! Чем могу помочь?', 'Welcome! How can I help?'],
 
-  'demo.title': ['Namoyish videosi', 'Демо-видео', 'Demo video'],
-  'demo.sub': ['Phoenix haqiqiy suhbatda qanday ishlashi.', 'Как Phoenix работает в настоящем разговоре.', 'How Phoenix works in a real conversation.'],
+  'demo.title': ["Phoenix qanday ishlaydi", 'Как работает Phoenix', 'How Phoenix works'],
+  'demo.sub': ["Saytning hamma imkoniyati bitta qisqa videoda.", 'Все возможности сайта в одном коротком видео.', 'Everything the site can do in one short video.'],
   'demo.aria': ['Phoenix namoyish videosi', 'Демо-видео Phoenix', 'Phoenix demo video'],
   'news.title': ['Phoenix nimalar qiladi', 'Что умеет Phoenix', 'What Phoenix does'],
   "news.1t": ["Bir-birini ko'rib gaplashish", "Разговор лицом к лицу", "Talk face to face"],
@@ -332,6 +332,8 @@ const D = {
 
   // ---- settings ----
   'set.title': ['Sozlamalar', 'Настройки', 'Settings'],
+  'set.videoT': ["Phoenix qanday ishlaydi", 'Как работает Phoenix', 'How Phoenix works'],
+  'set.videoHint': ["Saytning hamma imkoniyati bitta qisqa videoda, 1 daqiqa 47 soniya.", 'Все возможности сайта в одном коротком видео, 1 минута 47 секунд.', 'Everything the site can do in one short video, 1 minute 47 seconds.'],
   'set.intro': ['Bu sozlamalar shu brauzerda saqlanadi.', 'Эти настройки хранятся в этом браузере.', 'These settings are saved in this browser.'],
   'set.uiLang': ['Sayt tili', 'Язык сайта', 'Site language'],
   'set.uiLangHint': ["Barcha bo'limlar shu tilda ko'rsatiladi.", 'Все разделы показываются на этом языке.', 'Every section is shown in this language.'],
