@@ -64,6 +64,8 @@
           <path pathLength="1" d="M20 96A76 76 0 0 1 96 20"/>
         </g>
       </svg>
+      <!-- Feniks the mascot sits here; js/mascot.js draws it in a fixed layer and tracks this box -->
+      <span class="hero-perch" id="hero-perch" aria-hidden="true"></span>
       <div class="hm-word">
         <p class="hm-name" aria-hidden="true">Phoenix</p>
         <p class="hm-sub" data-i18n="intro.sub"></p>
@@ -555,6 +557,7 @@
       <div data-fly="right" class="set-row"><p><span data-i18n="set.speech"></span><small data-i18n="set.speechHint"></small></p><select class="sel" data-set="speechLang" data-i18n-aria="set.speech"><option value="auto" data-i18n="set.auto"></option><option value="uz">O'zbekcha</option><option value="ru">Русский</option><option value="en">English</option></select></div>
       <div data-fly="left" class="set-row"><p><span data-i18n="set.hist"></span><small data-i18n="set.histHint"></small></p><input class="switch" type="checkbox" data-set="saveHistory" data-i18n-aria="set.hist"></div>
       <div data-fly="right" class="set-row"><p data-i18n="set.theme"></p><select class="sel" data-set="theme" data-i18n-aria="set.theme"><option value="auto" data-i18n="set.themeAuto"></option><option value="light" data-i18n="set.themeLight"></option><option value="dark" data-i18n="set.themeDark"></option></select></div>
+      <div data-fly="left" class="set-row"><p><span data-i18n="set.mascot"></span><small data-i18n="set.mascotHint"></small></p><input class="switch" type="checkbox" data-set="mascot" data-i18n-aria="set.mascot"></div>
       <div data-fly="left" class="set-row web-only"><p><span data-i18n="apps.setT"></span><small data-i18n="apps.setHint"></small></p><a class="ph-btn ph-btn--quiet" href="#ilovalar"><span data-i18n="apps.setBtn"></span></a></div>
       <div data-fly="right" class="set-row web-only"><p><span data-i18n="apk.t"></span><small data-i18n="apk.hint"></small></p><a class="ph-btn ph-btn--quiet" href="https://github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/android/Phoenix.apk" rel="noopener"><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5 9l5 5 5-5M4 17h12" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="apk.btn"></span></a></div>
       <div data-fly="left" class="set-row"><p><span data-i18n="set.clear"></span><small data-i18n="set.clearHint"></small></p><button class="ph-btn ph-btn--quiet" type="button" id="clear-history" data-i18n="set.clearBtn"></button></div>
