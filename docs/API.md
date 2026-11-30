@@ -463,6 +463,14 @@ Setup messages have their own limit (120 per 10 s) so a burst of candidates neve
 `GET /api/chat/ice` → `{"ice_servers": [{"urls": ["stun:stun.l.google.com:19302", ...]}]}`. Set
 `CHAT_ICE_SERVERS` (JSON list of RTCIceServer) to add a TURN relay for networks that block direct links.
 
+**Video through the server (fallback).** Mobile data and many Wi-Fi networks block the direct link, and
+without TURN the call would stay dark. If the direct link is not `connected` about 6 s after a camera turns
+on (or it fails), the site sends small JPEG pictures (320×240, about 6 a second) as **binary** WebSocket
+messages on this socket. The server passes each one, unchanged, to the partner as a binary message and keeps
+nothing; the partner shows them in place of the video. Only JPEGs (starting `FF D8`) up to 120 000 bytes
+pass, at most 120 per 10 s; a picture is dropped while the previous one to that person is still being sent.
+Sending stops by itself once the direct link connects.
+
 **Errors:** `invalid_client_id`, `bad_role`, `room_not_found`, `room_full`, `busy` (close 4400);
 `no_partner`, `bad_message`, `too_fast` (more than 40 messages in 10 s; the socket stays open);
 `idle_timeout` (close 4408 after 15 min waiting or 30 min of silence in a conversation).

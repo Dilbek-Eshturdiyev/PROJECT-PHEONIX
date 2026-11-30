@@ -148,6 +148,25 @@ def test_video_call_signals_reach_the_other_person_only(tc):
             assert _recv(a)["code"] == "bad_message"
 
 
+def test_camera_pictures_are_relayed_when_direct_video_fails(tc):
+    jpeg = b"\xff\xd8" + b"x" * 500 + b"\xff\xd9"
+    with tc.websocket_connect(_url("sign")) as a:
+        _recv(a)
+        a.send_bytes(jpeg)  # nobody to send it to yet: dropped quietly, the socket stays usable
+        a.send_text(json.dumps({"type": "ping"}))
+        assert _recv(a) == {"type": "pong"}
+        with tc.websocket_connect(_url("voice")) as b:
+            _recv(b), _recv(a)
+            a.send_bytes(jpeg)
+            assert b.receive_bytes() == jpeg
+            b.send_bytes(jpeg)
+            assert a.receive_bytes() == jpeg
+            a.send_bytes(b"not a picture")       # only JPEGs pass
+            a.send_bytes(b"\xff\xd8" + b"x" * 200_000)  # too big
+            a.send_text(json.dumps({"type": "say", "text": "salom"}))
+            assert _recv(b)["text"] == "salom"   # the next thing b gets is the message, not junk
+
+
 def test_video_call_needs_a_partner_and_ice_servers_are_listed(tc):
     with tc.websocket_connect(_url("sign", room="new")) as a:
         _recv(a)

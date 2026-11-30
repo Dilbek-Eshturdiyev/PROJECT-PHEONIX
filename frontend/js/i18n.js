@@ -702,7 +702,11 @@ const D = {
   "ch.langSoon": ["{name}: video qo'ng'iroq va yozishma ishlaydi. Imo-ishorani matnga o'girish bu til uchun tez orada.", "{name}: видеозвонок и переписка работают. Перевод жестов в текст для этого языка скоро.", "{name}: the video call and chat work. Turning signs into text for this language is coming soon."],
   "ch.camErr": ["Kamerani ochib bo'lmadi. Gapingizni yozib yuborishingiz mumkin.", "Не удалось открыть камеру. Можно написать сообщение.", "Could not open the camera. You can type your message instead."],
   "ch.micErr": ["Mikrofonni ochib bo'lmadi. Gapingizni yozib yuborishingiz mumkin.", "Не удалось открыть микрофон. Можно написать сообщение.", "Could not open the microphone. You can type your message instead."],
-  "ch.limit": ["Kamera urinishlari tugadi. Yozib yuborish ishlayveradi.", "Попытки с камерой закончились. Писать сообщения можно и дальше.", "Camera attempts are used up. Typing still works."],
+  "ch.limit": ["Imo-ishorani tanish urinishlari tugadi. Video suhbat va yozish ishlayveradi.", "Попытки распознавания жестов закончились. Видео и сообщения работают и дальше.", "Sign recognition attempts are used up. The video call and typing still work."],
+  "ch.camDenied": ["Kameraga ruxsat berilmagan. Manzil satridagi qulf belgisini bosib, Kamera: Ruxsat berish ni tanlang va qayta urinib ko'ring.", "Доступ к камере запрещён. Нажмите на замок в адресной строке, разрешите камеру и попробуйте снова.", "Camera access is blocked. Tap the lock in the address bar, allow the camera and try again."],
+  "ch.camBusy": ["Kamerani boshqa dastur yoki boshqa oyna ishlatyapti. Uni yopib, qayta urinib ko'ring.", "Камеру занимает другая программа или вкладка. Закройте её и попробуйте снова.", "Another app or tab is using the camera. Close it and try again."],
+  "ch.camNone": ["Bu qurilmada kamera topilmadi.", "На этом устройстве не найдена камера.", "No camera was found on this device."],
+  "ch.vidRelay": ["Video server orqali ketyapti: biroz sekinroq, lekin ishlaydi.", "Видео идёт через сервер: чуть медленнее, но работает.", "Video goes through the server: a little slower, but it works."],
   "ch.offL": ["Suhbat uchun server kerak", "Для разговора нужен сервер", "Conversations need the server"],
   "ch.offT": ["Phoenix serveri hozir javob bermayapti. U yoqilgach, qayta tekshiring.", "Сервер Phoenix сейчас не отвечает. Когда он заработает, проверьте снова.", "The Phoenix server is not answering. Check again once it is running."],
 };

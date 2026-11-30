@@ -1554,7 +1554,7 @@ html.cel-open{overflow:hidden}
 .ch-peer,.ch-self{position:absolute;overflow:hidden;transition:inset .7s var(--ease-out),border-radius .7s var(--ease-out),box-shadow .5s}
 .ch-peer{inset:0;z-index:0}
 .ch-self{z-index:1;inset:auto 14px 14px auto;width:32%;aspect-ratio:4/3;border-radius:var(--radius-md);background:#2a1c1d;display:grid;place-items:center;box-shadow:0 14px 28px -12px rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.85)}
-.ch-peer video,.ch-self video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ch-peer video,.ch-peer img,.ch-self video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ch-self video{transform:scaleX(-1)}
 .ch-peer video{opacity:0;transition:opacity .6s var(--ease-out)}
 [data-peer=on] .ch-peer video{opacity:1}
