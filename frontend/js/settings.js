@@ -38,6 +38,10 @@ export function applyTheme() {
   else delete document.documentElement.dataset.theme;
 }
 
+// The Settings theme select hands its change to the animated switcher in main.js when there is one.
+let themeSwitcher = null;
+export function setThemeSwitcher(fn) { themeSwitcher = fn; }
+
 /** Wire the Settings page controls (data-set="key") to the store. */
 export function initSettingsView() {
   document.querySelectorAll('[data-set]').forEach(el => {
@@ -45,6 +49,7 @@ export function initSettingsView() {
     if (el.type === 'checkbox') el.checked = !!state[k];
     else el.value = state[k] ?? '';
     el.addEventListener('change', () => {
+      if (k === 'theme' && themeSwitcher) { themeSwitcher(el.value, el); return; }
       settings.set(k, el.type === 'checkbox' ? el.checked : el.value.trim());
       if (k === 'theme') applyTheme();
     });

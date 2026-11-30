@@ -957,7 +957,7 @@ html.phx-go [data-intro]{animation:phx-fade 900ms var(--ease-out) calc(600ms + v
 .jl{display:inline-block;animation:jl .62s var(--ease-out) both;animation-delay:calc(var(--i) * 18ms)}
 @keyframes jl{0%{opacity:0;transform:translateY(-.55em) rotate(-8deg)}55%{opacity:1;transform:translateY(.08em) rotate(2deg)}100%{opacity:1;transform:none}}
 
-/* ---------- theme toggle + Phoenix wipe ---------- */
+/* ---------- theme toggle ---------- */
 .top-theme{appearance:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface-sunken);color:var(--ink);cursor:pointer;flex-shrink:0;transition:border-color .2s,color .2s}
 .top-theme:hover{border-color:var(--red);color:var(--red)}
 .top-theme svg{width:19px;height:19px;grid-area:1/1;transition:opacity .35s var(--ease-out),transform .5s var(--ease-out)}
@@ -966,14 +966,12 @@ html.phx-go [data-intro]{animation:phx-fade 900ms var(--ease-out) calc(600ms + v
 .top-theme[data-now=dark] .i-sun{opacity:1;transform:none}
 .top-acct{width:36px;height:36px}
 .top-acct svg{width:20px;height:20px}
-.theme-wipe{position:fixed;inset:0;z-index:200;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;background:#ffffff}
-.theme-wipe[data-to=dark]{background:#140c0c}
-.theme-wipe span{font:800 clamp(51.2px,13.26vw,210px)/1 var(--font-display);letter-spacing:-.05em;color:#d9241c;transform:scale(.55);opacity:0;filter:blur(12px)}
-.theme-wipe[data-to=dark] span{color:#ff5a4f}
-.theme-wipe.on{visibility:visible;opacity:1;transition:opacity .55s var(--ease-out)}
-.theme-wipe.on span{transform:scale(1);opacity:1;filter:none;transition:transform .9s var(--ease-out),opacity .55s var(--ease-out),filter .6s var(--ease-out)}
-.theme-wipe.out{opacity:0;transition:opacity .7s var(--ease-io)}
-.theme-wipe.out span{transform:scale(1.12);opacity:0;filter:blur(8px);transition:transform .75s var(--ease-io),opacity .6s var(--ease-io),filter .6s}
+/* Theme switch fire (js/theme-fx.js): the new theme is clipped by a flame front, the canvas draws the fire above it. */
+html.theme-vt::view-transition-old(root),html.theme-vt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.theme-vt::view-transition-group(theme-fx),html.theme-vt::view-transition-old(theme-fx),html.theme-vt::view-transition-new(theme-fx){animation:none}
+.theme-fx{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;view-transition-name:theme-fx}
+.top-theme.lit{animation:theme-lit .7s var(--ease-out)}
+@keyframes theme-lit{0%{box-shadow:0 0 0 0 rgba(255,110,40,.55);transform:scale(.88)}45%{transform:scale(1.08)}100%{box-shadow:0 0 0 18px rgba(255,110,40,0);transform:none}}
 @media (max-width:560px){.top-theme,.top-acct{width:34px;height:34px}.langs button{min-width:30px;padding:0 6px}}
 
 /* ==========================================================================
