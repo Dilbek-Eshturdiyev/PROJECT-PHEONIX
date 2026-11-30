@@ -1,0 +1,145 @@
+/* After the first sign-in: how you talk, age, purpose (js/onboard.js), plus the mode tag that shows the
+   answer on the Account page and in conversations. Kept in its own file so page-wide type and layout
+   changes in app.css don't collide with it. Uses the tokens from app.css. */
+
+/* ---------- the mode tag: "Sign language user" / "Hearing" ---------- */
+.mode-tag{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 12px/1.6 var(--font-sans);white-space:nowrap;vertical-align:middle}
+.mode-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ink-muted)}
+.mode-tag[data-mode=sign]{border-color:color-mix(in srgb,var(--red) 40%,transparent);background:var(--red-tint)}
+.mode-tag[data-mode=sign]::before{background:var(--red)}
+.mode-tag[data-mode=voice]::before{background:var(--ink)}
+.mode-tag[data-mode=""]{color:var(--ink-muted)}
+.ch-with .mode-tag{margin-left:2px}
+.ch-peer-off .mode-tag{margin:4px 0}
+
+/* ---------- Account page: "About you" ---------- */
+.acct-prof{display:grid;gap:var(--space-2);padding:var(--space-3) 0 0;border-top:1px solid var(--line)}
+.acct-prof-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.acct-prof-head h3{margin:0;font:700 16px/1.3 var(--font-display);letter-spacing:-.01em}
+.acct-prof-edit{min-height:44px;padding:0 4px;border:0;background:none;color:var(--red);font:600 14px/1 var(--font-sans);cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.acct-prof-edit:hover{color:var(--red-ink)}
+.acct-prof-list{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,auto));justify-content:start;gap:var(--space-2) var(--space-5)}
+.acct-prof-list div{display:grid;gap:2px;min-width:0}
+.acct-prof-list dt{color:var(--ink-muted);font-size:13px}
+.acct-prof-list dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.acct-prof-note{color:var(--ink-muted)}
+@media (max-width:560px){
+  .acct-prof-list{grid-template-columns:1fr 1fr}
+  .acct-prof-mode{grid-column:1/-1}
+}
+
+/* ---------- the questions ---------- */
+html.ob-open{overflow:hidden}
+.ob{--ob-k:1;padding:0;border:0;margin:auto;width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border-radius:var(--radius-xl);background:var(--surface);color:var(--ink);box-shadow:0 40px 80px -30px rgba(20,8,8,.45);overflow:hidden}
+.ob::backdrop{background:color-mix(in srgb,#1b1112 55%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ob[open]{display:flex;animation:ob-pop .6s var(--ease-out)}
+.ob[open]::backdrop{animation:ob-fade .4s ease}
+@keyframes ob-pop{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes ob-fade{from{opacity:0}to{opacity:1}}
+.ob-in{display:flex;flex-direction:column;width:100%;min-height:0;overflow:auto;overscroll-behavior:contain}
+
+/* top band: one red region with the step counter */
+.ob-top{position:relative;display:grid;grid-template-columns:1fr auto;align-items:end;gap:var(--space-2);padding:var(--space-4) clamp(20px,4vw,40px) var(--space-3);background:var(--red);color:var(--on-red);overflow:hidden}
+.ob-top::after{content:"";position:absolute;right:-60px;top:-90px;width:260px;height:260px;border-radius:50%;border:28px solid color-mix(in srgb,var(--on-red) 14%,transparent);pointer-events:none}
+.ob-kicker{margin:0;font:600 13px/1.4 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+.ob-count{position:relative;z-index:1;margin:0;display:flex;align-items:baseline;gap:6px;font-family:var(--font-display)}
+.ob-count b{font-size:44px;line-height:.9;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ob-count span{font-size:15px;opacity:.8}
+.ob-bar{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:var(--space-2)}
+.ob-bar i{height:4px;border-radius:2px;background:color-mix(in srgb,var(--on-red) 30%,transparent);position:relative;overflow:hidden}
+.ob-bar i::after{content:"";position:absolute;inset:0;background:var(--on-red);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease-out)}
+.ob[data-step="1"] .ob-bar i:nth-child(1)::after,
+.ob[data-step="2"] .ob-bar i:nth-child(-n+2)::after,
+.ob[data-step="3"] .ob-bar i::after{transform:scaleX(1)}
+
+.ob-step{display:grid;gap:var(--space-2);padding:var(--space-5) clamp(20px,4vw,40px) var(--space-3)}
+.ob-step.ob-enter{animation:ob-step .55s var(--ease-out)}
+@keyframes ob-step{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.ob-h:focus{outline:none}
+.ob-h{margin:0;font:800 clamp(24px,3.4vw,34px)/1.1 var(--font-display);letter-spacing:-.03em}
+.ob-p{margin:0 0 var(--space-3);color:var(--ink-muted);max-width:52ch}
+
+/* step 1: two big tiles */
+.ob-modes{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.ob-mode{position:relative;display:grid;align-content:start;gap:6px;padding:var(--space-3) var(--space-3) var(--space-4);border:1.5px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);cursor:pointer;transition:border-color .2s,background-color .2s,transform .5s var(--ease-out)}
+.ob-mode:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.ob-mode:active{transform:scale(.985)}
+.ob-mode input{position:absolute;opacity:0;pointer-events:none}
+.ob-mode b{font:700 19px/1.2 var(--font-display);letter-spacing:-.01em}
+.ob-mode small{font-size:14px;line-height:1.45;color:var(--ink-muted)}
+.ob-mode:has(input:checked){border-color:var(--red);background:var(--red-tint)}
+.ob-mode:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:3px}
+.ob-art{display:block;height:76px;margin:0 0 var(--space-2);border-radius:var(--radius-md);background:var(--surface-sunken);overflow:hidden}
+.ob-art svg{display:block;width:100%;height:100%}
+.ob-arc{fill:none;stroke:var(--red);stroke-width:7;stroke-linecap:round;stroke-dasharray:90;stroke-dashoffset:0}
+.ob-arc.a3,.ob-arc.a4{stroke:var(--ink);opacity:.18;stroke-dasharray:120}
+.ob-dot{fill:var(--ink)}
+.ob-wave{fill:var(--ink);transform-box:fill-box;transform-origin:center}
+.ob-mode:has(input:checked) .ob-wave{fill:var(--red)}
+.ob-mode:hover .ob-arc,.ob-mode:has(input:checked) .ob-arc{animation:ob-draw 1.6s var(--ease-out) infinite alternate}
+.ob-mode:hover .ob-arc.a2,.ob-mode:has(input:checked) .ob-arc.a2{animation-delay:.15s}
+.ob-mode:hover .ob-arc.a3,.ob-mode:has(input:checked) .ob-arc.a3{animation-delay:.3s}
+.ob-mode:hover .ob-arc.a4,.ob-mode:has(input:checked) .ob-arc.a4{animation-delay:.45s}
+@keyframes ob-draw{from{stroke-dashoffset:90}to{stroke-dashoffset:0}}
+.ob-mode:hover .ob-wave,.ob-mode:has(input:checked) .ob-wave{animation:ob-wave .9s ease-in-out infinite alternate}
+.ob-wave:nth-child(2){animation-delay:.12s!important}.ob-wave:nth-child(3){animation-delay:.24s!important}
+.ob-wave:nth-child(4){animation-delay:.36s!important}.ob-wave:nth-child(5){animation-delay:.48s!important}
+@keyframes ob-wave{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.ob-tick{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:var(--on-red);transform:scale(0);transition:transform .45s var(--ease-out)}
+.ob-tick svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ob-mode:has(input:checked) .ob-tick{transform:scale(1)}
+
+/* step 2: one big number */
+.ob-age{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,28px);padding:var(--space-3) 0}
+.ob-step-btn{width:56px;height:56px;flex-shrink:0;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .4s var(--ease-out),border-color .2s,background-color .2s}
+.ob-step-btn:hover{border-color:var(--red);background:var(--red-tint)}
+.ob-step-btn:active{transform:scale(.92)}
+.ob-step-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.ob-age-in{width:3.2ch;padding:0;border:0;border-bottom:3px solid var(--line);background:none;color:var(--ink);text-align:center;font:800 clamp(64px,13vw,104px)/1 var(--font-display);letter-spacing:-.05em;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield;transition:border-color .2s}
+.ob-age-in::-webkit-outer-spin-button,.ob-age-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ob-age-in::placeholder{color:color-mix(in srgb,var(--ink) 18%,transparent)}
+.ob-age-in:focus{outline:none;border-bottom-color:var(--red)}
+.ob-age-in[aria-invalid]{border-bottom-color:var(--status-danger)}
+.ob-age-in.ob-tick-anim{animation:ob-num .35s var(--ease-out)}
+@keyframes ob-num{from{transform:translateY(-6px);opacity:.5}to{transform:none;opacity:1}}
+.ob-note{margin:0;min-height:1.5em;text-align:center;color:var(--ink-muted);font-size:14px}
+.ob-note[data-tone=bad]{color:var(--status-danger)}
+
+/* step 3: answers as a numbered list of chips */
+.ob-purs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);counter-reset:pur}
+.ob-pur{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border:1.5px solid var(--line);border-radius:var(--radius-md);cursor:pointer;font-weight:600;counter-increment:pur;transition:border-color .2s,background-color .2s,transform .4s var(--ease-out)}
+.ob-pur::before{content:"0" counter(pur);font:700 13px/1 var(--font-display);color:var(--ink-muted);font-variant-numeric:tabular-nums;transition:color .2s}
+.ob-pur:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.ob-pur:active{transform:scale(.985)}
+.ob-pur input{position:absolute;opacity:0;pointer-events:none}
+.ob-pur:has(input:checked){border-color:var(--red);background:var(--red-tint)}
+.ob-pur:has(input:checked)::before{color:var(--red)}
+.ob-pur:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:3px}
+
+.ob-err{margin:0 clamp(20px,4vw,40px);color:var(--status-danger);font-size:14px}
+.ob-err:empty{display:none}
+.ob-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);padding:var(--space-3) clamp(20px,4vw,40px) var(--space-4);margin-top:auto}
+.ob-next{margin-left:auto;min-width:160px}
+.ob-later{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink-muted);font:600 14px/1 var(--font-sans);cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.ob-later:hover{color:var(--ink)}
+.ob-small{flex-basis:100%;margin:0;color:var(--ink-muted);font-size:13px}
+
+/* phones: a full-screen sheet, buttons pinned to the bottom within thumb reach */
+@media (max-width:640px){
+  .ob{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+  .ob-top{padding-top:calc(var(--space-4) + env(safe-area-inset-top,0px))}
+  .ob-step{padding-top:var(--space-4)}
+  .ob-modes,.ob-purs{grid-template-columns:1fr}
+  .ob-mode{grid-template-columns:96px 1fr;column-gap:var(--space-3);align-items:center;padding:var(--space-3)}
+  .ob-art{grid-row:1/3;height:72px;margin:0}
+  .ob-mode b{padding-right:28px}
+  .ob-foot{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:calc(var(--space-3) + env(safe-area-inset-bottom,0px))}
+  .ob-next{flex:1 1 auto}
+  .ob-small{order:-1;text-align:center}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .ob[open],.ob[open]::backdrop,.ob-step.ob-enter,.ob-age-in.ob-tick-anim{animation:none}
+  .ob-arc,.ob-wave{animation:none!important}
+  .ob-bar i::after,.ob-tick{transition:none}
+}

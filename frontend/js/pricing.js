@@ -15,6 +15,12 @@ export function initPricing() {
     buy.dataset.i18n = pro ? 'pr.active' : 'pr.buy'; buy.textContent = t(buy.dataset.i18n);
   };
   root.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { period = b.dataset.period; paint(); }));
+  // phone: the plans swipe sideways; the two dots under them show which one is in view
+  const row = root.querySelector('.pr-plans'), dots = root.querySelectorAll('#pr-swipe i');
+  row?.addEventListener('scroll', () => {
+    const i = row.scrollLeft > row.scrollWidth / 4 ? 1 : 0;
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+  }, { passive: true });
   onLangChange(paint);
   onPlanChange(paint);
   paint();

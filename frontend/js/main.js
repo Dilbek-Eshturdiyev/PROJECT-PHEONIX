@@ -15,6 +15,7 @@ import { finishOAuth, initAccount } from './account.js';
 import { initPrivacy, initTerms } from './privacy.js';
 import { initCheckout } from './checkout.js';
 import { initCelebrate } from './celebrate.js';
+import { initOnboarding } from './onboard.js';
 import { chooseRole, initChat } from './chat.js';
 import { isPro, left, onPlanChange } from './plan.js';
 import { BY_READY, SIGN_LANGS, langName, langRegion } from './signlangs.js';
@@ -312,6 +313,7 @@ async function init() {
   // home page: the two mode buttons open the conversation page with that side already picked
   $$('.meet-btn').forEach(a => a.addEventListener('click', () => chooseRole(a.dataset.role)));
   initCelebrate();
+  initOnboarding();
   paintLaunch(); onPlanChange(paintLaunch); onLangChange(paintLaunch);
   $('#to-how')?.addEventListener('click', () => $('#how').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }));
   initLangs10();

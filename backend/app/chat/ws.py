@@ -78,7 +78,8 @@ async def chat_ws(ws: WebSocket, client_id: str | None = None, role: str = "", r
     shown = clean_name(user.name or (user.email or "").split("@")[0]) if user is not None else clean_name(name)
 
     # Pro comes only from the signed-in account's plan on this server, never from the site.
-    peer = Peer(ws=ws, role=role, name=shown, pro=user is not None and user.plan == "pro")
+    peer = Peer(ws=ws, role=role, name=shown, pro=user is not None and user.plan == "pro",
+                mode=user.mode if user is not None else None)
     try:
         try:
             if room == "new":

@@ -90,7 +90,7 @@ function localUser() {
 /** The signed-in person: a Google/GitHub server account first, else an email account, else null. */
 export function who() {
   const s = getAuth()?.user;
-  if (s) return { id: 'srv:' + (s.id ?? s.email), name: s.name, email: s.email, avatar_url: s.avatar_url, providers: s.providers || [], local: false };
+  if (s) return { id: 'srv:' + (s.id ?? s.email), name: s.name, email: s.email, avatar_url: s.avatar_url, providers: s.providers || [], profile: s.profile || null, local: false };
   return localUser();
 }
 

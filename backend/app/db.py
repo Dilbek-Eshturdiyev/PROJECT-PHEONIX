@@ -30,6 +30,9 @@ def _add_missing_columns(conn) -> None:
     have = {c["name"] for c in inspect(conn).get_columns("users")}
     if "plan" not in have:
         conn.execute(text("ALTER TABLE users ADD COLUMN plan VARCHAR(16) NOT NULL DEFAULT 'free'"))
+    for name, kind in (("mode", "VARCHAR(16)"), ("age", "INTEGER"), ("purpose", "VARCHAR(32)")):
+        if name not in have:
+            conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {kind}"))
 
 
 async def seed_dictionary(

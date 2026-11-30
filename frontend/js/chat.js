@@ -8,6 +8,7 @@
 import { api, clientId, getAuth, isOffline, onAuthChange, onModeChange, openSignSocket, resolveMode, setAuth, wsUrl } from './api.js';
 import { settings } from './settings.js';
 import { getLang, onLangChange, t } from './i18n.js';
+import { whenOnboarded } from './onboard.js';
 import { RM } from './motion.js';
 import { left, onPlanChange, serverPro, takeAttempt, who } from './plan.js';
 import { replayFly } from './fly.js';
@@ -129,6 +130,8 @@ export function initChat() {
     const pro = !!u && serverPro();
     el('ch-acct-av').toggleAttribute('data-pro', pro);
     el('ch-acct-pro').hidden = !pro;
+    const mode = u?.profile?.mode, mt = el('ch-acct-mode');
+    mt.hidden = !mode; if (mode) { mt.dataset.mode = mode; mt.textContent = t('mode.' + mode); }
   }
   onPlanChange(paintMe); onAuthChange(paintMe); paintMe();
 
@@ -306,11 +309,15 @@ export function initChat() {
   const proTag = () => `<span class="pro-tag" title="${esc(t('pro.title'))}">${el('ch-peer-pro').querySelector('svg').outerHTML}Pro</span>`;
   function paintBar() {
     const p = st.partner; if (!p) return;
-    el('ch-with').innerHTML = `<b>${esc(p.name || t('ch.anon'))}</b>${p.pro ? ' ' + proTag() : ''} · ${esc(t('role.' + p.role))}`;
+    // the partner's account mode (sign language user / hearing) comes from their profile on the server
+    const modeTag = p.mode === 'sign' || p.mode === 'voice' ? ` <span class="mode-tag" data-mode="${p.mode}">${esc(t('mode.' + p.mode))}</span>` : '';
+    el('ch-with').innerHTML = `<b>${esc(p.name || t('ch.anon'))}</b>${p.pro ? ' ' + proTag() : ''}${modeTag} · ${esc(t('role.' + p.role))}`;
     el('ch-peer-ic').innerHTML = ICON[p.role] || '';
     el('ch-peer-ic').toggleAttribute('data-pro', !!p.pro);
     el('ch-peer-name').textContent = p.name || t('ch.anon');
     el('ch-peer-pro').hidden = !p.pro;
+    const pm = el('ch-peer-mode'), okMode = p.mode === 'sign' || p.mode === 'voice';
+    pm.hidden = !okMode; if (okMode) { pm.dataset.mode = p.mode; pm.textContent = t('mode.' + p.mode); }
     el('ch-room-tag').textContent = st.kind === 'code' && st.room ? t('ch.roomTag', { code: st.room }) : '';
   }
   function onPartnerLeft(m) {
@@ -709,7 +716,7 @@ export function initChat() {
   // ---------- language switch: re-render what JS wrote ----------
   onLangChange(() => {
     for (const [id, [s, l, x, a]] of [...banners]) banner(id, s, l, x, a);
-    paintWait(); paintBar(); renderLog(); paintLangPick(); paintStage();
+    paintWait(); paintBar(); renderLog(); paintLangPick(); paintStage(); paintMe();
     const er = el('ch-join-err'); if (!er.hidden && er.dataset.key) er.textContent = t(er.dataset.key);
     if (st.endedSpec) el('ch-ended-t').textContent = t(st.endedSpec);
   });
@@ -724,9 +731,11 @@ export function initChat() {
       if (resume && who()) {
         // back from sign-in: carry on with what they were doing
         try { sessionStorage.removeItem(RESUME); } catch (e) {}
-        if (resume.role) { pickRole(resume.role); preRole = null; start(resume.room || ''); return; }
+        if (resume.role) { pickRole(resume.role); preRole = null; whenOnboarded().then(() => start(resume.room || '')); return; }
       }
       if (preRole) { pickRole(preRole); preRole = null; }
+      // a sign language user talks in sign mode, a hearing person in voice mode, unless they pick otherwise
+      else if (!st.role && !linkCode && (who()?.profile?.mode === 'sign' || who()?.profile?.mode === 'voice')) pickRole(who().profile.mode);
       else if (linkCode && !st.role) el('ch-code').focus({ preventScroll: true });
       if (st.phase === 'pick') replayFly(view);
       serverUp();
