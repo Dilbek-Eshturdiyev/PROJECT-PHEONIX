@@ -138,7 +138,7 @@ cur = gh("GET", "contents/frontend/server.json?ref=main")
 if base64.b64decode(cur["content"]).decode() != want:
     gh("PUT", "contents/frontend/server.json", {"message": "Point the site at the current server",
        "content": base64.b64encode(want.encode()).decode(), "sha": cur["sha"], "branch": "main",
-       "committer": {"name": "Phoenix", "email": "phoenix@localhost"}})
+       "committer": {"name": "Phoenix", "email": "253161904+eshturdiyedilbek-max@users.noreply.github.com"}})
 print("frontend/server.json ->", url)
 PYEOF
 fi
