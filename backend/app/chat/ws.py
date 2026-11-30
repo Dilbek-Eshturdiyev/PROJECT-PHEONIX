@@ -17,6 +17,7 @@ WAIT_TIMEOUT_S = 15 * 60      # nobody came: stop waiting after 15 minutes
 TALK_IDLE_S = 30 * 60         # a paired conversation with no message at all for 30 minutes ends
 MAX_MSGS_PER_10S = 40         # drafts included; plenty for live captions, too few for a flood
 MAX_RTC_PER_10S = 120         # video call setup sends a burst of network candidates; counted apart
+MAX_FRAMES_PER_10S = 120      # relayed camera pictures (video fallback): up to 12 a second
 
 
 def hub_of(app) -> ChatHub:
@@ -96,7 +97,7 @@ async def chat_ws(ws: WebSocket, client_id: str | None = None, role: str = "", r
         except ChatError as e:
             return await reject(e.code, e.message)
 
-        window, count, rtc_count = time.monotonic(), 0, 0
+        window, count, rtc_count, frames = time.monotonic(), 0, 0, 0
         while True:
             timeout = TALK_IDLE_S if peer.room and len(peer.room.peers) == 2 else WAIT_TIMEOUT_S
             try:
@@ -107,6 +108,14 @@ async def chat_ws(ws: WebSocket, client_id: str | None = None, role: str = "", r
                 break
             if msg["type"] == "websocket.disconnect":
                 break
+            now = time.monotonic()
+            if now - window > 10:
+                window, count, rtc_count, frames = now, 0, 0, 0
+            if msg.get("bytes") is not None:
+                frames += 1
+                if frames <= MAX_FRAMES_PER_10S:
+                    await hub.frame(peer, msg["bytes"])
+                continue
             raw = msg.get("text")
             if raw is None:
                 await peer.send({"type": "error", "code": "bad_message", "message": "Send JSON text"})
@@ -116,9 +125,6 @@ async def chat_ws(ws: WebSocket, client_id: str | None = None, role: str = "", r
             except json.JSONDecodeError:
                 data = None
             kind = data.get("type") if isinstance(data, dict) else None
-            now = time.monotonic()
-            if now - window > 10:
-                window, count, rtc_count = now, 0, 0
             if kind == "rtc":
                 rtc_count += 1
                 over, limit = rtc_count > MAX_RTC_PER_10S, rtc_count == MAX_RTC_PER_10S + 1

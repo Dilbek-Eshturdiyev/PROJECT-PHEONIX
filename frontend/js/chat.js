@@ -198,10 +198,12 @@ export function initChat() {
     closeWs();
     st.userLeft = false;
     const ws = new WebSocket(wsUrl('ws/chat', { client_id: clientId(), role: st.role, room, name: myName(), ...(getAuth()?.token && { token: getAuth().token }) }));
+    ws.binaryType = 'blob';
     st.ws = ws;
     let fatal = false;
     ws.onopen = () => { st.retry = 0; banner('lost'); };
     ws.onmessage = ev => {
+      if (typeof ev.data !== 'string') { onRelayFrame(ev.data); return; }  // partner's camera via the server
       let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.type === 'waiting') {
         st.room = m.room || null; st.kind = m.mode === 'room' ? 'code' : 'random';
@@ -433,26 +435,34 @@ export function initChat() {
       if (cam.ready && !smic.on) banner('stuck', 'warn', 'ch.stuckL', 'ch.stuckT', { label: 'ch.stuckBtn', run: () => { banner('stuck'); micOn(smic); } });
     }, STUCK_MS);
   }
+  // The camera itself: a good size first, any camera if that fails. Permission refusals are not retried.
+  async function openCam() {
+    if (!navigator.mediaDevices?.getUserMedia) { const e = new Error('no camera API'); e.name = window.isSecureContext === false ? 'SecurityError' : 'NotFoundError'; throw e; }
+    try { return await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false }); }
+    catch (e) {
+      if (e?.name === 'NotAllowedError' || e?.name === 'SecurityError') throw e;
+      return await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    }
+  }
+  function camErrKey(e, fallback = 'ch.camErr') {
+    const n = e?.name || '';
+    if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError') return 'ch.camDenied';
+    if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') return 'ch.camBusy';
+    if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') return 'ch.camNone';
+    return fallback;
+  }
   async function camOn() {
     banner('cam'); banner('model');
-    // no model for this language yet: the camera is only for the video call (no attempt used, no socket)
-    if (!isReady(settings.get('sign'))) {
-      try { cam.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
-      catch (e) { banner('cam', 'danger', 'ch.camErr', null); return; }
-      showSelf(cam.stream); setCamBtn(true); setLocalTrack(cam.stream.getVideoTracks()[0]);
-      banner('model', 'warn', 'ch.soonModel', null);
-      return;
-    }
-    if (left() <= 0) { banner('cam', 'warn', 'ch.limit', null); return; }
-    try {
-      cam.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false });
-    } catch (e) {
-      try { cam.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); } catch (e2) { banner('cam', 'danger', 'ch.camErr', null); return; }
-    }
-    takeAttempt();
+    // The camera always opens for the video call. Recognition comes on top when this language has a
+    // model and attempts are left; without them the partner still sees the person and typing works.
+    try { cam.stream = await openCam(); }
+    catch (e) { console.warn('[phoenix] camera:', e); banner('cam', 'danger', camErrKey(e), null); return; }
     showSelf(cam.stream);
     setCamBtn(true);
     setLocalTrack(cam.stream.getVideoTracks()[0]);
+    if (!isReady(settings.get('sign'))) { banner('model', 'warn', 'ch.soonModel', null); return; }
+    if (left() <= 0) { banner('cam', 'warn', 'ch.limit', null); return; }
+    takeAttempt();
     const ws = openSignSocket(settings.get('sign'));
     cam.ws = ws;
     ws.onopen = () => ws.send(JSON.stringify({ type: 'start', fps: 15, save_history: !!settings.get('saveHistory'), smooth: settings.get('smooth'), target_lang: settings.get('target') }));
@@ -602,8 +612,8 @@ export function initChat() {
   const vcam = { stream: null };
   async function vcamOn() {
     banner('vcam');
-    try { vcam.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false }); }
-    catch (e) { banner('vcam', 'danger', 'ch.vcamErr', null); return; }
+    try { vcam.stream = await openCam(); }
+    catch (e) { console.warn('[phoenix] camera:', e); banner('vcam', 'danger', camErrKey(e, 'ch.vcamErr'), null); return; }
     showSelf(vcam.stream);
     setCamBtn(true, 'ch-vcam-btn');
     setLocalTrack(vcam.stream.getVideoTracks()[0]);
@@ -631,6 +641,7 @@ export function initChat() {
   function rtcStart(offerer) {
     rtcStop();
     const gen = ++rtc.gen;
+    relay.timer = setInterval(relayTick, 1000 / RELAY_FPS);
     if (!window.RTCPeerConnection) { paintStage('ch.vidNo'); return; }
     rtc.ready = (async () => {
       const servers = await iceServers();
@@ -686,20 +697,70 @@ export function initChat() {
   }
   function rtcStop() {
     rtc.gen++;
+    clearInterval(relay.timer); relay.timer = 0; relay.since = 0; relay.lastIn = 0; relay.sending = false;
+    peerImg.hidden = true; peerImg.removeAttribute('src');
+    if (relay.url) { URL.revokeObjectURL(relay.url); relay.url = ''; }
     try { rtc.pc?.close(); } catch (e) {}
     Object.assign(rtc, { pc: null, ready: null, sender: null, peerCam: false, pending: [], failed: false });
     peerVideo.srcObject = null;
     paintStage();
   }
+  // ---------- video through the server, when the direct link does not come up ----------
+  // Phones on mobile data and many Wi-Fi networks block browser-to-browser video, and there is no TURN
+  // relay. Then each side sends a few small camera pictures a second over /ws/chat, and the other side
+  // shows them in place of the video. It stops by itself as soon as the direct link connects.
+  const peerImg = el('ch-peer-img');
+  const RELAY_W = 320, RELAY_H = 240, RELAY_FPS = 6, RELAY_GRACE_MS = 6000, RELAY_Q = 0.55, RELAY_FRESH_MS = 2500;
+  const rcanvas = document.createElement('canvas'); rcanvas.width = RELAY_W; rcanvas.height = RELAY_H;
+  const rctx = rcanvas.getContext('2d');
+  const relay = { timer: 0, since: 0, busy: false, lastIn: 0, url: '', sending: false, shown: false };
+  const directLive = () => rtc.pc?.connectionState === 'connected';
+  function relayWanted() {
+    if (!rtc.local || st.ws?.readyState !== 1 || directLive()) { relay.since = 0; return false; }
+    const now = performance.now();
+    if (!relay.since) relay.since = now;
+    // give the direct link a few seconds first, unless it already failed or cannot start at all
+    return rtc.failed || !(rtc.pc || rtc.ready) || now - relay.since >= RELAY_GRACE_MS;
+  }
+  const relayLive = () => !!relay.lastIn && performance.now() - relay.lastIn < RELAY_FRESH_MS;
+  function relayTick() {
+    const was = relay.sending;
+    relay.sending = relayWanted();
+    if (relay.shown !== relayLive() || was !== relay.sending) paintStage();
+    if (!relay.sending) return;
+    const ws = st.ws;
+    if (relay.busy || ws.bufferedAmount > 256 * 1024 || video.readyState < 2 || !video.videoWidth) return;
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const scale = Math.max(RELAY_W / vw, RELAY_H / vh), sw = RELAY_W / scale, sh = RELAY_H / scale;
+    rctx.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, RELAY_W, RELAY_H);
+    relay.busy = true;
+    rcanvas.toBlob(b => { relay.busy = false; if (b && st.ws === ws && ws.readyState === 1) ws.send(b); }, 'image/jpeg', RELAY_Q);
+  }
+  function onRelayFrame(blob) {
+    if (st.phase !== 'talk' || !(blob instanceof Blob) || !blob.size) return;
+    const fresh = !relayLive();
+    relay.lastIn = performance.now();
+    const url = URL.createObjectURL(blob), old = relay.url;
+    relay.url = url;
+    peerImg.onload = () => { if (old) URL.revokeObjectURL(old); };
+    peerImg.src = url;
+    if (fresh) paintStage();
+  }
+
   let stageKey = '';
   function paintStage(key) {
     if (key !== undefined) stageKey = key;
     else if (!rtc.pc && !rtc.ready) stageKey = stageKey === 'ch.vidNo' ? stageKey : '';
-    const live = rtc.pc?.connectionState === 'connected';
-    const peerOn = rtc.peerCam && !!peerVideo.srcObject && live;
-    el('ch-stage').dataset.peer = peerOn ? 'on' : 'off';
+    const live = directLive();
+    const direct = rtc.peerCam && !!peerVideo.srcObject && live;
+    const viaServer = !direct && relayLive();
+    relay.shown = relayLive();
+    peerImg.hidden = !viaServer;
+    peerVideo.hidden = viaServer;
+    el('ch-stage').dataset.peer = direct || viaServer ? 'on' : 'off';
     let note = stageKey;
-    if (!note && rtc.peerCam && !live) note = rtc.failed ? 'ch.vidFail' : 'ch.vidWait';
+    if (viaServer || relay.sending) note = 'ch.vidRelay';
+    else if (!note && rtc.peerCam && !live) note = rtc.failed ? 'ch.vidFail' : 'ch.vidWait';
     const out = el('ch-vid-st');
     out.dataset.key = note; out.textContent = note ? t(note) : '';
     el('ch-peer-state').textContent = rtc.peerCam && !live ? (rtc.failed ? '' : t('ch.vidWait')) : t('ch.peerCamOff');

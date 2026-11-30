@@ -28,6 +28,7 @@ MAX_DRAFT = 200
 MAX_NAME = 24
 MAX_SIGNAL = 16_000  # one WebRTC offer/answer/candidate, serialized; real SDPs are a few KB
 SIGNAL_KINDS = ("offer", "answer", "ice", "cam")
+MAX_FRAME = 120_000  # one relayed camera picture (small JPEG); real ones are 8-20 KB
 
 
 def other_role(role: str) -> str:
@@ -60,6 +61,19 @@ class Peer:
                 await self.ws.send_text(json.dumps(payload, ensure_ascii=False))
             except Exception:  # the socket went away mid-send; the reader loop cleans up
                 self.closed = True
+
+    async def send_bytes(self, data: bytes) -> bool:
+        """A relayed camera picture. Skipped (False) while the previous one is still going out, so a
+        slow line drops pictures instead of piling them up."""
+        if self.closed or self.ws is None or self.send_lock.locked():
+            return False
+        async with self.send_lock:
+            try:
+                await self.ws.send_bytes(data)
+                return True
+            except Exception:
+                self.closed = True
+                return False
 
     def public(self) -> dict:
         out = {"role": self.role, "name": self.name}
@@ -210,6 +224,16 @@ class ChatHub:
         else:
             out["on"] = bool(data.get("on"))
         await partner.send(out)
+
+    async def frame(self, peer: Peer, data: bytes) -> None:
+        """Video through this server, for when the two browsers cannot reach each other directly
+        (mobile networks and strict Wi-Fi often block it and there is no TURN relay). The browser
+        sends a few small JPEG pictures a second; they go to the partner unchanged and are not kept."""
+        room = peer.room
+        partner = room.partner(peer) if room else None
+        if partner is None or not data or len(data) > MAX_FRAME or data[:2] != b"\xff\xd8":
+            return
+        await partner.send_bytes(data)
 
     # ---- leaving ----------------------------------------------------------
     async def leave(self, peer: Peer) -> None:
