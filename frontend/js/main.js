@@ -1,6 +1,7 @@
 // Phoenix website entry: page router (#landing, #suhbat, #learn, #history, #resurslar, #sozlamalar, #narxlar, #akkaunt, #tolov, #maxfiylik, #shartlar, #ilovalar), site language,
 // entrance animation, landing storyboard, bottom dock.
-import { applyTheme, initSettingsView, settings } from './settings.js';
+import { applyTheme, initSettingsView, setThemeSwitcher, settings } from './settings.js';
+import { burnTheme } from './theme-fx.js';
 import { api, apiBase, getMode, resolveMode } from './api.js';
 import { applyI18n, getLang, onLangChange, setLang, t } from './i18n.js';
 import { initLearn } from './learn.js';
@@ -71,35 +72,33 @@ function intro() {
 }
 
 // Site language: UZ / RU / EN buttons in the top bar and the select in Settings.
-// Theme button: light <-> dark. A big "Phoenix" fades in at the centre, the theme flips behind it, then it fades out.
+// Theme button: light <-> dark. The page burns into the dark theme from the button, or rises back into the light (js/theme-fx.js).
 function effectiveTheme() {
   const d = document.documentElement.dataset.theme;
   return d || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 }
 function initThemeToggle() {
-  const btn = $('#theme-toggle'), wipe = $('#theme-wipe');
+  const btn = $('#theme-toggle');
   if (!btn) return;
   const paint = () => {
     const dark = effectiveTheme() === 'dark';
     btn.setAttribute('aria-label', t(dark ? 'theme.toLight' : 'theme.toDark'));
     btn.dataset.now = dark ? 'dark' : 'light';
   };
-  let busy = false;
+  // value: 'light' | 'dark' | 'auto'. origin: the control that was used, the fire starts there.
+  const switchTo = (value, origin) => {
+    const sel = $('[data-set=theme]');
+    const commit = () => { settings.set('theme', value); applyTheme(); paint(); if (sel) sel.value = value; };
+    const before = effectiveTheme();
+    const after = value === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : value;
+    if (before === after) { commit(); return; }
+    if (!burnTheme({ toDark: after === 'dark', origin, commit })) { if (sel) sel.value = settings.get('theme'); }
+  };
   btn.addEventListener('click', () => {
-    if (busy) return;
-    const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
-    const flip = () => {
-      settings.set('theme', next); applyTheme(); paint();
-      const sel = $('[data-set=theme]'); if (sel) sel.value = next;
-    };
-    if (RM || !wipe) { flip(); return; }
-    busy = true;
-    wipe.dataset.to = next;
-    wipe.classList.remove('out'); wipe.classList.add('on');
-    setTimeout(flip, 620);
-    setTimeout(() => { wipe.classList.add('out'); }, 1050);
-    setTimeout(() => { wipe.classList.remove('on', 'out'); busy = false; }, 1800);
+    btn.classList.remove('lit'); void btn.offsetWidth; btn.classList.add('lit');
+    switchTo(effectiveTheme() === 'dark' ? 'light' : 'dark', btn);
   });
+  setThemeSwitcher(switchTo);
   settings.onChange(k => { if (k === 'theme') paint(); });
   onLangChange(paint);
   paint();
