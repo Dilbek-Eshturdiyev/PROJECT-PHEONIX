@@ -373,6 +373,19 @@ def test_motion_gate_skips_still_windows():
     assert not s.is_still()
 
 
+def test_default_motion_gate_lets_a_small_moving_hand_through():
+    """Hands are a small part of the picture: a real RSL clip measured 0.0067-0.0095, so the default
+    threshold must stay well below that (0.01 used to skip real signing as "nobody there")."""
+    from app.config import Settings
+    s = SignStream(StubRecognizer(window=16), client_fps=15, stride=16, min_motion=Settings().sign_min_motion)
+    for i in range(16):
+        f = np.zeros((3, 224, 224), np.float32)
+        f[:, 100:150, 60 + i * 3:100 + i * 3] = 1.0  # a 40x50 patch moving 3 px per frame
+        s.add_frame(f)
+    s.next_window()
+    assert s.last_motion < 0.01 and not s.is_still()
+
+
 def test_motion_gate_off_by_zero():
     s = SignStream(StubRecognizer(window=2), client_fps=15, min_motion=0.0)
     f = np.zeros((3, 8, 8), np.float32)

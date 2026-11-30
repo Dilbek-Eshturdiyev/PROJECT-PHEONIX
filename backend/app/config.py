@@ -27,7 +27,9 @@ class Settings(BaseSettings):
     sign_suggest_confidence: float = 0.15
     # Mean change between frames (16x16 grey thumbnails, normalized units; 0.017 ~ 1 brightness
     # level of 255) below which a window is treated as "nobody is signing" and skipped. 0 = off.
-    sign_min_motion: float = 0.01
+    # Measured on a real RSL clip through this pipeline: signing gives 0.0067-0.0095 (hands are a small part
+    # of the picture), so 0.01 threw real signs away. A frozen or covered camera stays well under 0.002.
+    sign_min_motion: float = 0.002
     max_concurrent_inferences: int = 4
     max_ws_connections: int = 100
     ws_idle_timeout_s: float = 30.0

@@ -79,7 +79,7 @@ TEST_DATABASE_URL=postgresql+asyncpg://user@host/db .venv/bin/pytest   # same su
 | `SIGN_MIN_CONFIDENCE` | `0.5` | below this a prediction is ignored |
 | `SIGN_SMOOTH_WINDOWS` | `3` | average this many overlapping windows before deciding (1 = off; capped at how many windows overlap) |
 | `SIGN_SUGGEST_CONFIDENCE` | `0.15` | between this and the min confidence, the best guesses go to the person as tap-to-pick suggestions (0 = off) |
-| `SIGN_MIN_MOTION` | `0.01` | windows with less picture change than this are skipped as "nobody signing" (0 = off) |
+| `SIGN_MIN_MOTION` | `0.002` | windows with less picture change than this are skipped as "nobody signing" (0 = off) |
 | `MAX_CONCURRENT_INFERENCES` | `4` | global cap on parallel sign inferences |
 | `STT_MODEL` / `STT_DEVICE` / `STT_COMPUTE_TYPE` | `small` / `cpu` / `int8` | e.g. `large-v3` / `cuda` / `float16` on GPU |
 
