@@ -2,6 +2,20 @@
 
 Har bir versiyada nima qo'shilgani va o'zgargani. Sanalar 2026 yil.
 
+## 2026-11-30: Yana 6 ta effekt, ixchamroq shrift, telefonda narxlar
+
+### Qo'shildi
+- Bosh sahifa ortida sekin suzib yuruvchi qizil-pushti rang dog'lari (gradient fon); sichqonchaga biroz ergashadi.
+- Giperfazo tunneli: pastga aylantirganda modellar taniydigan so'zlar (3 000 ta: 1 000 RSL + 2 000 ASL) ichidan uchib o'tasiz, tez aylantirsangiz so'zlar nur chiziqlariga cho'ziladi.
+- "Ikki kishi, ikki ekran" kartalari 3D'da yon tomondan burilib kiradi.
+- "Phoenix nimalar qiladi" ro'yxati: ekran o'rtasidagi qator Mac dock'idagidek kattalashadi va qizaradi.
+- Oxirgi qizil blokda salomlashuv so'zlari og'irlik bilan tushadi, sakraydi, ushlab otsa bo'ladi.
+- Katta tugmalar sichqonchaga magnitdek tortiladi.
+
+### O'zgardi
+- Sarlavha va katta matnlar ~20-25% kichraydi.
+- Narxlar telefonda: Pro va Bepul rejalari yonma-yon suriladigan qatorda, ixcham kartalar, nuqtali ko'rsatkich.
+
 ## 2026-11-30: Bosh sahifada jonli effektlar
 
 ### Qo'shildi

@@ -4,6 +4,12 @@
 //   2. Ink reveal:  a panel of sign glosses; moving over it uncovers the red layer with the translation underneath.
 //   3. Ring:        the ten sign languages on a tilted turning cylinder; drag to spin it.
 //   4. Close wipe:  the red closing block opens from a small window to the full width as it scrolls in.
+//   5. Aura:        soft red pools drift behind the home page.
+//   6. Tunnel:      scrolling flies you down a tunnel of words; fast scrolling stretches them into streaks.
+//   7. Flip:        the two mode cards turn in from the side in 3D as they scroll in.
+//   8. Pinch:       the row nearest the middle of the screen swells like an icon in a dock.
+//   9. Drop:        greetings fall into the closing block with weight; grab and throw them.
+//  10. Magnet:      the big buttons lean toward the pointer.
 import { RM } from './motion.js';
 import { getLang, onLangChange, t } from './i18n.js';
 import { BY_READY, langName } from './signlangs.js';
@@ -285,9 +291,202 @@ function initCloseWipe() {
   set();
 }
 
+// ---------------------------------------------------------------- 5. moving colour field behind the home page
+// Three soft red/rose pools drift slowly (CSS); the nearest one leans toward the pointer.
+function initAura() {
+  const aura = $('#aura'); if (!aura || RM || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  let raf = 0, x = .5, y = .3;
+  addEventListener('pointermove', e => {
+    x = e.clientX / innerWidth; y = e.clientY / innerHeight;
+    raf ||= requestAnimationFrame(() => { raf = 0; aura.style.setProperty('--mx', x.toFixed(3)); aura.style.setProperty('--my', y.toFixed(3)); });
+  }, { passive: true });
+}
+
+// ---------------------------------------------------------------- 6. hyperspace tunnel of words
+// A tall sticky section: scrolling flies you down a tunnel lined with words the models know.
+// The faster you scroll, the more the words stretch into light streaks.
+const TUNNEL_WORDS = ['привет', 'спасибо', 'вода', 'дом', 'школа', 'друг', 'мама', 'папа', 'хлеб', 'врач', 'помощь', 'семья', 'любовь', 'утро', 'город', 'улица', 'собака', 'книга', 'работа', 'да', 'нет',
+  'hello', 'thank you', 'water', 'home', 'school', 'friend', 'mother', 'father', 'book', 'help', 'family', 'computer', 'rabbit', 'doctor', 'yes', 'no', 'love', 'morning', 'drink', 'eat', 'good', 'please', 'sorry'];
+function initTunnel() {
+  const sec = $('#tunnel'), cv = $('#tunnel-cv'); if (!sec || !cv) return;
+  const ctx = cv.getContext('2d');
+  const N = 170, DEPTH = 26;
+  const W_ = TUNNEL_WORDS;
+  const items = Array.from({ length: N }, (_, i) => ({ w: W_[i % W_.length], a: (i * 2.399) % (Math.PI * 2), z: (i / N) * DEPTH, r: .82 + ((i * 7) % 10) / 40, red: i % 9 === 0 }));
+  let W = 0, H = 0, cam = 0, vel = 0, lastP = 0, ink = '#1b1112', red = '#d9241c', frame = 0, fam = 'Geologica, sans-serif';
+  const resize = () => {
+    const r = cv.getBoundingClientRect(); W = r.width; H = r.height; const d = DPR();
+    cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    fam = css(document.documentElement, '--font-display') || fam;
+  };
+  const progress = () => {
+    const r = sec.getBoundingClientRect();
+    return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+  };
+  const tick = () => {
+    if (frame++ % 30 === 0) { ink = css(document.documentElement, '--ink') || ink; red = css(document.documentElement, '--red') || red; }
+    const p = progress();
+    const dp = p - lastP; lastP = p;
+    vel += (dp * 60 - vel) * .15;                    // scroll speed, smoothed
+    cam += .012 + Math.max(0, vel) * 1.2 + (RM ? 0 : 0);
+    sec.style.setProperty('--tp', p.toFixed(3));
+    ctx.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2, R = Math.max(W, H) * .55, f = 1.1;
+    const warp = Math.min(1, Math.abs(vel) * 2.5);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = ink; ctx.lineWidth = 1;                     // the tunnel walls: rings rushing past
+    for (let i = 0; i < 14; i++) {
+      const z = ((i * 2 - cam * 1) % 28 + 28) % 28 + .4, k = f / z;
+      ctx.globalAlpha = Math.min(.14, (28 - z) / 120) * Math.min(1, z / 2);
+      ctx.beginPath(); ctx.ellipse(cx, cy, R * k, R * k * .82, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    const sorted = items.map(it => ({ it, z: ((it.z - cam) % DEPTH + DEPTH) % DEPTH + .35 })).sort((a, b) => b.z - a.z);
+    for (const { it, z } of sorted) {
+      const k = f / z, x = cx + Math.cos(it.a) * R * it.r * k, y = cy + Math.sin(it.a) * R * it.r * k * .82;
+      const size = Math.min(150, 30 * k * (W < 600 ? .7 : 1));
+      if (size < 3) continue;
+      const alpha = Math.min(1, (DEPTH - z) / 8) * Math.min(1, z / 1.2);
+      if (warp > .05) {                                // light streak toward the centre
+        const k2 = f / (z + warp * 1.6);
+        ctx.strokeStyle = it.red ? red : ink; ctx.globalAlpha = alpha * .35 * warp; ctx.lineWidth = Math.max(1, size * .08);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(cx + Math.cos(it.a) * R * it.r * k2, cy + Math.sin(it.a) * R * it.r * k2 * .82); ctx.stroke();
+      }
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = it.red ? red : ink;
+      ctx.font = `800 ${size}px ${fam}`;
+      ctx.fillText(it.w, x, y);
+    }
+    ctx.globalAlpha = 1;
+  };
+  new ResizeObserver(resize).observe(cv);
+  if (RM) { resize(); requestAnimationFrame(tick); return; }
+  whileVisible(cv, tick);
+}
+
+// ---------------------------------------------------------------- 7. the two mode cards turn in, in 3D
+function initFlip() {
+  const pair = $('.meet-pair'); if (!pair || RM) return;
+  pair.classList.add('flip');
+  let raf = 0;
+  const set = () => {
+    raf = 0;
+    const r = pair.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * .8)));
+    pair.style.setProperty('--fp', p.toFixed(3));
+  };
+  addEventListener('scroll', () => { raf ||= requestAnimationFrame(set); }, { passive: true });
+  set();
+}
+
+// ---------------------------------------------------------------- 8. dock-style rows: the row nearest the middle of the screen swells
+function initPinch() {
+  const rows = [...document.querySelectorAll('.news > div')]; if (!rows.length || RM) return;
+  const list = rows[0].parentElement; list.classList.add('pinch');
+  let raf = 0;
+  const set = () => {
+    raf = 0;
+    const mid = innerHeight * .5;
+    rows.forEach(r => {
+      const b = r.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - mid) / innerHeight;
+      const k = Math.max(0, 1 - d * 2.2);              // 1 at the centre, 0 far away
+      r.style.setProperty('--pk', k.toFixed(3));
+    });
+  };
+  addEventListener('scroll', () => { raf ||= requestAnimationFrame(set); }, { passive: true });
+  addEventListener('resize', set); set();
+}
+
+// ---------------------------------------------------------------- 9. words with weight in the closing block
+// Greetings in the three output languages fall in, bounce, pile up; grab and throw them, or click to knock them about.
+const DROP_WORDS = ['Salom', 'Привет', 'Hello', 'Rahmat', 'Спасибо', 'Thank you', 'Yordam', 'Помощь', 'Help', 'Do\'st', 'Друг', 'Friend'];
+function initDrop() {
+  const box = $('#drop'); if (!box) return;
+  const host = box.parentElement;
+  const B = DROP_WORDS.map((w, i) => {
+    const el = document.createElement('span'); el.className = 'drop-w' + (i % 4 === 0 ? ' is-solid' : ''); el.textContent = w; box.append(el);
+    return { el, x: 0, y: 0, vx: 0, vy: 0, w: 0, h: 0, rot: 0, vr: 0 };
+  });
+  let W = 0, H = 0, started = false, grab = null;
+  const measure = () => {
+    W = box.clientWidth; H = box.clientHeight;
+    B.forEach(b => { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; });
+  };
+  const drop = () => {
+    measure();
+    B.forEach((b, i) => { b.x = 20 + Math.random() * Math.max(1, W - b.w - 40); b.y = -80 - i * 70; b.vx = (Math.random() - .5) * 3; b.vy = 0; b.rot = (Math.random() - .5) * 30; b.vr = 0; });
+  };
+  const rest = () => {                                // still layout when motion is off: a neat loose pile on the floor
+    measure(); let x = 16, y = H - 16;
+    B.forEach(b => { if (x + b.w > W - 16) { x = 16; y -= b.h + 6; } b.x = x; b.y = y - b.h; b.rot = 0; x += b.w + 8; paint(b); });
+  };
+  const paint = b => { b.el.style.transform = `translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px) rotate(${b.rot.toFixed(1)}deg)`; };
+  const tick = () => {
+    if (!started) return false;
+    for (const b of B) {
+      if (b === grab?.b) continue;
+      b.vy += .55; b.vx *= .995; b.vr *= .98;
+      b.x += b.vx; b.y += b.vy; b.rot += b.vr;
+      if (b.y + b.h > H) { b.y = H - b.h; b.vy *= -.35; b.vx *= .85; b.vr = b.vx * .6; if (Math.abs(b.vy) < 1) b.vy = 0; b.rot *= .9; }
+      if (b.x < 0) { b.x = 0; b.vx *= -.6; }
+      if (b.x + b.w > W) { b.x = W - b.w; b.vx *= -.6; }
+    }
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {   // push overlapping words apart
+      const a = B[i], c = B[j];
+      const ox = Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x), oy = Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y);
+      if (ox <= 0 || oy <= 0) continue;
+      const fa = a === grab?.b ? 0 : (c === grab?.b ? 1 : .5), fc = 1 - fa;
+      if (ox < oy) { const s = a.x < c.x ? -1 : 1; a.x += s * ox * fa; c.x -= s * ox * fc; const v = (a.vx + c.vx) / 2; a.vx = v; c.vx = v; }
+      else { const s = a.y < c.y ? -1 : 1; a.y += s * oy * fa; c.y -= s * oy * fc; if (s < 0) a.vy = Math.min(a.vy, 0); else c.vy = Math.min(c.vy, 0); a.vx *= .9; c.vx *= .9; }
+    }
+    B.forEach(paint);
+  };
+  const wake = whileVisible(box, tick);
+  if (RM) { requestAnimationFrame(rest); addEventListener('resize', rest); return; }
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); drop(); started = true; wake(); } }, { threshold: .35 }).observe(box);
+  const local = e => { const r = box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  B.forEach(b => b.el.addEventListener('pointerdown', e => {
+    const p = local(e); grab = { b, dx: p.x - b.x, dy: p.y - b.y, lx: p.x, ly: p.y };
+    b.el.setPointerCapture(e.pointerId); b.el.classList.add('held'); wake();
+  }));
+  box.addEventListener('pointermove', e => {
+    if (!grab) return; const p = local(e), b = grab.b;
+    b.vx = p.x - grab.lx; b.vy = p.y - grab.ly; grab.lx = p.x; grab.ly = p.y;
+    b.x = Math.max(0, Math.min(W - b.w, p.x - grab.dx)); b.y = Math.min(H - b.h, p.y - grab.dy); b.rot += b.vx * .3; paint(b);
+  });
+  const up = () => { if (!grab) return; grab.b.el.classList.remove('held'); grab = null; wake(); };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('pointerdown', e => {          // a click on empty space knocks nearby words upward
+    if (e.target !== box) return; const p = local(e);
+    B.forEach(b => { const dx = b.x + b.w / 2 - p.x, dy = b.y + b.h / 2 - p.y, d = Math.hypot(dx, dy) || 1; if (d < 240) { const f = (1 - d / 240) * 16; b.vx += dx / d * f; b.vy += dy / d * f - 6; b.vr += (Math.random() - .5) * 12; } });
+    wake();
+  });
+  addEventListener('resize', () => { if (started) measure(); });
+  host.classList.add('has-drop');
+}
+
+// ---------------------------------------------------------------- 10. magnetic buttons
+function initMagnet() {
+  if (RM || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  document.querySelectorAll('#landing .tx-launch, #landing .ph-btn--big').forEach(el => {
+    el.classList.add('magnet');
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--gx', ((e.clientX - r.left - r.width / 2) * .22).toFixed(1) + 'px');
+      el.style.setProperty('--gy', ((e.clientY - r.top - r.height / 2) * .3).toFixed(1) + 'px');
+    });
+    el.addEventListener('pointerleave', () => { el.style.setProperty('--gx', '0px'); el.style.setProperty('--gy', '0px'); });
+  });
+}
+
 export function initEffects() {
+  initAura();
   initAsh();
   initInk();
+  initTunnel();
+  initFlip();
   initRing();
+  initPinch();
+  initDrop();
   initCloseWipe();
+  initMagnet();
 }
