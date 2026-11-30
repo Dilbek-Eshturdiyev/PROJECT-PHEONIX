@@ -1817,7 +1817,7 @@ html:not(.phx-ready) .tunnel-mid{opacity:1}
 
 /* ============ Feniks, the mascot (js/mascot.js) ============ */
 /* the hero keeps an empty box for it; the bird itself is drawn in one fixed layer that flies between places */
-.hero-perch{position:absolute;right:clamp(0px,3vw,56px);bottom:clamp(-8px,-1vh,0px);width:clamp(230px,28vw,400px);aspect-ratio:1;pointer-events:none}
+.hero-perch{position:absolute;right:clamp(0px,3vw,56px);bottom:clamp(-34px,-3vh,-14px);width:clamp(230px,26vw,380px);aspect-ratio:1;pointer-events:none}
 @media (max-width:560px){.hero-perch{right:-10px;bottom:auto;top:clamp(4px,1vh,16px);width:min(46vw,200px)}}
 .mascot{--k:1;position:fixed;left:0;top:0;z-index:31;width:280px;height:280px;transform-origin:0 0;pointer-events:none;contain:layout size}
 .mascot[hidden]{display:none}
