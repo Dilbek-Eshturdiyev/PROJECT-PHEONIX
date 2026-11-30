@@ -1,0 +1,104 @@
+# Builds the Phoenix computer app (desktop/) for Windows, macOS and Linux.
+# - Every pull request: the installers are attached to the run as artifacts (for testing).
+# - Every push to main: they are uploaded to the release "desktop" of the PUBLIC repo phoenix-releases
+#   (this code repo stays private), under fixed names, so the site's download links (frontend/js/apps.js)
+#   always give the newest build:
+#   github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/desktop/Phoenix-Windows.exe,
+#   Phoenix-macOS.dmg, Phoenix-Linux.deb, Phoenix-Linux.AppImage
+#   Needs the secret RELEASES_TOKEN: a token that may write "Contents" of phoenix-releases (deploy/ILOVALAR-RELIZ.md).
+name: Desktop apps
+
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/desktop-apps.yml']
+  pull_request:
+    paths: ['desktop/**', '.github/workflows/desktop-apps.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+            name: windows
+          - os: macos-latest
+            target: --mac
+            name: macos
+          - os: ubuntu-latest
+            target: --linux
+            name: linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # no paid certificate yet: macOS gets an ad-hoc signature
+        run: npx electron-builder ${{ matrix.target }} --publish never
+
+      - name: Give the files fixed names
+        run: |
+          mkdir -p out
+          shopt -s nullglob
+          for f in dist/*.exe;      do cp "$f" out/Phoenix-Windows.exe; done
+          for f in dist/*.dmg;      do cp "$f" out/Phoenix-macOS.dmg; done
+          for f in dist/*.deb;      do cp "$f" out/Phoenix-Linux.deb; done
+          for f in dist/*.AppImage; do cp "$f" out/Phoenix-Linux.AppImage; done
+          ls -la out
+          test -n "$(ls out)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Phoenix-${{ matrix.name }}
+          path: desktop/out/*
+          retention-days: 14
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+
+      - name: Upload to the "desktop" release of phoenix-releases
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_REPO: ${{ github.repository_owner }}/phoenix-releases
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::RELEASES_TOKEN secret is not set; installers were not published (see deploy/ILOVALAR-RELIZ.md)"; exit 0; fi
+          ls -la files
+          if ! gh release view desktop >/dev/null 2>&1; then
+            gh release create desktop --latest=false \
+              --title "Phoenix kompyuter ilovasi (Windows, macOS, Linux)" \
+              --notes "Windows: Phoenix-Windows.exe · macOS: Phoenix-macOS.dmg · Linux: Phoenix-Linux.deb yoki Phoenix-Linux.AppImage. Fayllar har safar main yangilanganda almashtiriladi."
+          fi
+          gh release upload desktop files/* --clobber
+          gh release edit desktop --notes "Windows: Phoenix-Windows.exe · macOS: Phoenix-macOS.dmg · Linux: Phoenix-Linux.deb yoki Phoenix-Linux.AppImage. Oxirgi yig'ilish: $(date -u +%Y-%m-%d)."

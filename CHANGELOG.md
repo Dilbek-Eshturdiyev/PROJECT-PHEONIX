@@ -2,6 +2,14 @@
 
 Har bir versiyada nima qo'shilgani va o'zgargani. Sanalar 2026 yil.
 
+## 2026-11-30: Windows, macOS va Linux uchun kompyuter ilovasi
+
+### Qo'shildi
+- `desktop/`: Phoenix kompyuter ilovasi (Electron). Saytni o'z oynasida ochadi, shuning uchun sayt yangilansa ilova ham yangilanadi. Kamera, mikrofon, video qo'ng'iroq va animatsiyalar hamma kompyuterda bir xil Chromium'da ishlaydi, videokarta ishlatiladi.
+- Internet yo'q bo'lsa ilova "Internet yo'q" sahifasini ko'rsatadi va ulanish qaytganda o'zi ochiladi. Oyna o'lchami va joyi eslab qolinadi.
+- `.github/workflows/desktop-apps.yml`: har safar main yangilanganda Windows (.exe), macOS (.dmg, Apple Silicon + Intel) va Linux (.deb, .AppImage) o'rnatuvchilari yig'iladi va "desktop" relizga doimiy nomlar bilan qo'yiladi.
+- Saytda "Ilovalar" sahifasi (`#ilovalar`): kompyuter turi o'zi aniqlanadi, Windows / macOS / Linux tugmalari, har biri uchun 3 qadamli o'rnatish yo'riqnomasi. Yuqori menyuda va Sozlamalarda havola. Ilova ichida yuklab olish tugmalari ko'rinmaydi.
+
 ## 2026-11-30: Kirishdan keyin "Tanishaylik" savollari
 
 ### Qo'shildi
