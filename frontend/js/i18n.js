@@ -61,7 +61,7 @@ const D = {
   "pr.ultra": ["Ultra", "Ultra", "Ultra"],
   "pro.title": ["Pro tarif egasi", "Владелец тарифа Pro", "Pro plan member"],
   "pr.proD": ["Kar yoki eshituvchi, Phoenix bilan har kuni gaplashadigan odam uchun.", "Для тех, кто разговаривает через Phoenix каждый день, глухой или слышащий.", "For anyone who talks through Phoenix every day, Deaf or hearing."],
-  "pr.note": ["Narxlar so'mda. Karta orqali to'lov hali ulanmagan; hozircha Pro voucher kodi bilan ochiladi, Ultra esa karta to'lovi ulanganda ochiladi.", "Цены в сумах. Оплата картой ещё не подключена; пока Pro открывается кодом ваучера, а Ultra откроется, когда подключим оплату картой.", "Prices in UZS. Card payments are not connected yet; for now Pro opens with a voucher code, and Ultra opens once card payments are live."],
+  "pr.note": ["Narxlar so'mda. Karta orqali to'lov hali ulanmagan; hozircha Pro ham, Ultra ham voucher kodi bilan ochiladi.", "Цены в сумах. Оплата картой ещё не подключена; пока и Pro, и Ultra открываются кодом ваучера.", "Prices in UZS. Card payments are not connected yet; for now both Pro and Ultra open with a voucher code."],
   "pr.cmpT": ["Rejalarni solishtirish", "Сравнение тарифов", "Compare plans"],
   "pr.r1": ["Imo-ishorani matn va ovozga aylantirish", "Жесты в текст и голос", "Signs to text and voice"],
   "pr.r2": ["Nutqdan subtitr", "Субтитры из речи", "Subtitles from speech"],

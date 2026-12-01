@@ -443,3 +443,10 @@ async def test_pro_voucher_never_downgrades_ultra(client, fakes, app):
         await db.commit()
     r2 = await client.post("/api/auth/plan/redeem", json={"code": "TBA ACADEMY"}, headers=headers)
     assert r2.status_code == 200 and r2.json()["user"]["plan"] == "ultra"
+
+
+async def test_dilbek_voucher_sets_ultra(client, fakes):
+    r = await client.post("/api/auth/google", json={"id_token": "g-sub-dil1:dil@example.com"})
+    headers = {"Authorization": f"Bearer {r.json()['token']}"}
+    r2 = await client.post("/api/auth/plan/redeem", json={"code": " Dilbek "}, headers=headers)
+    assert r2.status_code == 200 and r2.json()["user"]["plan"] == "ultra"

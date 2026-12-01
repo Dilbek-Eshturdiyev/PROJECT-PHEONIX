@@ -251,6 +251,7 @@ async def logout(token: str | None = Depends(bearer_token), db: AsyncSession = D
 # Server-side voucher table: normalized_code -> plan granted
 _SERVER_VOUCHERS: dict[str, str] = {
     "TBAACADEMY": "pro",
+    "DILBEK": "ultra",
 }
 
 # Plans from lowest to highest. A voucher never moves an account down (a Pro voucher on Ultra keeps Ultra).
