@@ -430,3 +430,16 @@ async def test_profile_rejects_bad_values(client, fakes, body):
 async def test_profile_requires_sign_in(client):
     r = await client.put("/api/auth/profile", json={"mode": "sign", "age": 20, "purpose": "talk"})
     assert r.status_code == 401
+
+
+async def test_pro_voucher_never_downgrades_ultra(client, fakes, app):
+    from sqlalchemy import update
+
+    from app.models import User
+    r = await client.post("/api/auth/google", json={"id_token": "g-sub-ultra1:ultra@example.com"})
+    headers = {"Authorization": f"Bearer {r.json()['token']}"}
+    async with app.state.sessionmaker() as db:
+        await db.execute(update(User).where(User.email == "ultra@example.com").values(plan="ultra"))
+        await db.commit()
+    r2 = await client.post("/api/auth/plan/redeem", json={"code": "TBA ACADEMY"}, headers=headers)
+    assert r2.status_code == 200 and r2.json()["user"]["plan"] == "ultra"

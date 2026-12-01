@@ -1,13 +1,17 @@
-// Payment page (#tolov): Phoenix Pro by card form or by voucher only.
+// Payment page (#tolov): Phoenix Pro or Ultra by card form, or Pro by voucher only.
 // Card payments are not connected to any processor: the form checks the details (brand, Luhn, expiry, CVV)
 // and then says plainly that nothing was charged. A valid voucher covers the whole price and unlocks Pro.
 import { onLangChange, t } from './i18n.js';
-import { AuthError, PRO_PRICE, activatePro, findVoucher, fmtSum, isPro, onPlanChange, who } from './plan.js';
+import { AuthError, PLANS, activatePro, findVoucher, fmtSum, onPlanChange, planId, who } from './plan.js';
+import { BUY_KEY } from './pricing.js';
 import { celebrate } from './celebrate.js';
 import { RM } from './motion.js';
 import { api, getAuth, setAuth } from './api.js';
 
 const $ = (s, r = document) => r.querySelector(s);
+const RANK = { free: 0, pro: 1, ultra: 2 };
+// what the summary lists under each plan
+const GETS = { pro: ['pr.w2t', 'pr.w3t'], ultra: ['pr.u2t', 'pr.u4t'] };
 
 // ---------- card brands ----------
 // Ordered: the first prefix that matches wins (Mir 2200-2204 before Mastercard 2221-2720, UzCard/Humo before UnionPay).
@@ -58,21 +62,26 @@ export function initCheckout() {
     cardErr: $('#co-card-err'), vErr: $('#co-v-err'), cardGo: $('#co-card-go'),
     cc: $('#cc'), ccNum: $('#cc-num'), ccExp: $('#cc-exp'), ccCvv: $('#cc-cvv'), ccBrand: $('#cc-brand'), numBrand: $('#co-num-brand')
   };
-  let period = 'm', tab = 'card', voucher = null, brand = null;
+  let period = 'm', tab = 'card', voucher = null, brand = null, buy = 'pro';
   // error spec [key, vars] so a language switch re-renders it
   let cardErr = null, vErr = null, v1msg = null;
 
-  const price = () => PRO_PRICE[period];
+  const price = () => PLANS[buy].price[period];
   const sum = n => `${fmtSum(n)} ${t('pr.cur')}`;
   function paintBill() {
     root.querySelectorAll('[data-co-period]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.coPeriod === period)));
+    root.querySelectorAll('[data-co-plan]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.coPlan === buy)));
+    root.dataset.buy = buy;
+    $('#co-plan-name').textContent = buy === 'ultra' ? 'Ultra' : 'Pro';
+    $('#co-n').textContent = fmtSum(PLANS[buy].limit);
+    ['#co-g2', '#co-g3'].forEach((id, i) => { const li = $(id); li.dataset.i18n = GETS[buy][i]; li.textContent = t(li.dataset.i18n); });
     el.sub.textContent = sum(price()) + t(period === 'm' ? 'pr.perM' : 'pr.perY');
     el.disc.hidden = !voucher;
     if (voucher) { el.discName.textContent = voucher.name; el.discSum.textContent = '−' + sum(Math.round(price() * voucher.pct / 100)); }
     const total = voucher ? Math.round(price() * (100 - voucher.pct) / 100) : price();
     el.total.textContent = total ? sum(total) : t('co.free');
     el.total.classList.toggle('zero', !total);
-    el.cardGo.textContent = total ? t('co.pay', { sum: fmtSum(total) }) : t('co.unlock');
+    el.cardGo.textContent = total ? t('co.pay', { sum: fmtSum(total) }) : t(buy === 'ultra' ? 'co.unlockU' : 'co.unlock');
   }
   const msg = (node, spec) => { node.textContent = spec ? t(spec[0], spec[1]) : ''; };
   function paintMsgs() {
@@ -89,9 +98,10 @@ export function initCheckout() {
 
   // ---------- who is paying ----------
   function paintWho() {
-    const u = who(), pro = isPro();
-    el.done.hidden = !pro;
-    el.forms.hidden = pro;
+    const u = who(), have = RANK[planId()] >= RANK[buy];
+    el.done.hidden = !have;
+    el.forms.hidden = have;
+    const dt = $('#co-done-t'); dt.dataset.i18n = planId() === 'ultra' ? 'co.alreadyU' : 'co.already'; dt.textContent = t(dt.dataset.i18n);
     if (!u) {
       el.who.innerHTML = '';
       const p = document.createElement('p'); p.textContent = t('co.signin');
@@ -174,6 +184,7 @@ export function initCheckout() {
     const code = input.value.trim();
     if (!code) { voucher = null; return ['co.vEmpty']; }
     const v = findVoucher(code);
+    if (v && v.plan !== buy) { voucher = null; return ['co.vPlan']; }
     voucher = v;
     return v ? ['co.vOk', { name: v.name }] : ['co.vBad'];
   }
@@ -212,7 +223,7 @@ export function initCheckout() {
         throw e;
       }
     }
-    celebrate({ name: u?.name || (u?.email || '').split('@')[0], gift: findVoucher(code)?.name || '' });
+    celebrate({ name: u?.name || (u?.email || '').split('@')[0], gift: findVoucher(code)?.name || '', plan: planId() });
     return true;
   }
 
@@ -238,7 +249,9 @@ export function initCheckout() {
     const code = el.v2.value.trim();
     if (!code) { vErr = ['co.vEmpty']; el.v2.setAttribute('aria-invalid', 'true'); paintMsgs(); return; }
     if (getAuth()?.token) {
-      // Server sign-in: skip local voucher list; server validates (server-only vouchers like TBA ACADEMY live here)
+      // Server sign-in: the server validates (server-only vouchers live there); a known Pro voucher on Ultra is refused here
+      const known = findVoucher(code);
+      if (known && known.plan !== buy) { vErr = ['co.vPlan']; el.v2.setAttribute('aria-invalid', 'true'); paintMsgs(); shake(el.vonly); return; }
       vErr = null; voucher = null; paintMsgs(); paintBill();
       await unlock(code);
       return;
@@ -254,6 +267,14 @@ export function initCheckout() {
   function shake(node) { if (RM) return; node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake'); }
 
   root.querySelectorAll('[data-co-period]').forEach(b => b.addEventListener('click', () => { period = b.dataset.coPeriod; paintBill(); }));
+  function setBuy(next) {
+    if (next !== 'pro' && next !== 'ultra') return;
+    buy = next;
+    // a voucher for the other plan no longer applies
+    if (voucher && voucher.plan !== buy) { voucher = null; v1msg = ['co.vPlan']; }
+    paintBill(); paintMsgs(); paintWho();
+  }
+  root.querySelectorAll('[data-co-plan]').forEach(b => b.addEventListener('click', () => setBuy(b.dataset.coPlan)));
   root.querySelectorAll('[data-co-tab]').forEach(b => {
     b.addEventListener('click', () => setTab(b.dataset.coTab));
     b.addEventListener('keydown', e => {
@@ -272,7 +293,9 @@ export function initCheckout() {
       // the period chosen on the pricing page carries over
       const p = document.querySelector('[data-view=narxlar] [data-period][aria-pressed=true]')?.dataset.period;
       if (p) period = p;
-      paintBill(); paintWho();
+      // the plan picked on the pricing page (or the Account page); with nothing picked, the next plan up
+      let want = null; try { want = sessionStorage.getItem(BUY_KEY); sessionStorage.removeItem(BUY_KEY); } catch (e) {}
+      setBuy(want || (planId() === 'pro' ? 'ultra' : buy));
     }
   };
 }

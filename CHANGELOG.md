@@ -2,6 +2,18 @@
 
 Har bir versiyada nima qo'shilgani va o'zgargani. Sanalar 2026 yil.
 
+## 2026-12-01: Ultra tarifi, Pro 70 urinish, burgut maskot
+
+### Qo'shildi
+- Ultra tarifi Pro'dan yuqorida: oyiga 300 ta urinish, 89 000 so'm / oy (yiliga 890 000). Narxlar sahifasida qora-oltin karta, solishtirish jadvalida alohida ustun, to'lov sahifasida Pro / Ultra tanlovi.
+- Ultra nishoni: rasm atrofida aylanadigan oltin halqa va yaltiraydigan oltin "Ultra" belgisi (yuqori panel, akkaunt, suhbat).
+- Server: `users.plan` endi `free`, `pro` yoki `ultra`. Suhbatda sherik uchun `ultra: true` ham yuboriladi. Pro voucheri Ultra akkauntni pastga tushirmaydi. `python scripts/set_plan.py email ultra`.
+- Maskot endi Burgutbek, haqiqiy burgut (berkut): oltin boshi va ensa patlari, qalin qoshlar, ilmoqli tumshuq, qanot uchidagi "barmoq" patlar, patli shim, qora tirnoqlar. Bosilganda boshini orqaga tashlab, qanotlarini yozib burgutcha qichqiradi (WebAudio'da yasalgan ovoz, yozib olingan namuna yo'q) va gap pufakchasida burgutcha gapiradi.
+- Sozlamalarda "Burgutbek ovozi" tugmasi.
+
+### O'zgardi
+- Pro tarifi: oyiga 1 000 emas, 70 ta urinish.
+
 ## 2026-11-30: Windows, macOS va Linux uchun kompyuter ilovasi
 
 ### Qo'shildi

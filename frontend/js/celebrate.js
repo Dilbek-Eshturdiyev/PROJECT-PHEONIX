@@ -2,6 +2,7 @@
 // letter and paper confetti in the site's colours bursts from the logo and drifts down.
 import { t } from './i18n.js';
 import { RM } from './motion.js';
+import { PLANS } from './plan.js';
 
 const $ = s => document.querySelector(s);
 let lastFocus = null, stopFx = null;
@@ -78,10 +79,14 @@ function close() {
   }, RM ? 0 : 450);
 }
 
-export function celebrate({ name, gift }) {
+export function celebrate({ name, gift, plan = 'pro' }) {
   const box = $('#cel'); if (!box) return;
   lastFocus = document.activeElement;
-  $('#cel-name').textContent = t('cel.name', { name: name || 'Phoenix' });
+  const ultra = plan === 'ultra';
+  box.toggleAttribute('data-ultra', ultra);
+  $('#cel-n').textContent = String(PLANS[ultra ? 'ultra' : 'pro'].limit);
+  const badge = $('.cel-badge span'); badge.dataset.i18n = ultra ? 'cel.badgeU' : 'cel.badge'; badge.textContent = t(badge.dataset.i18n);
+  $('#cel-name').textContent = t(ultra ? 'cel.nameU' : 'cel.name', { name: name || 'Phoenix' });
   $('#cel-gift').textContent = gift || 'Phoenix';
   const title = $('#cel-title'); title.textContent = t('cel.title');
   box.hidden = false;

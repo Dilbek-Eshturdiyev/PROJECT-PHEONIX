@@ -11,7 +11,8 @@ const DEFAULTS = {
   api: '',              // custom server URL, e.g. the Colab tunnel; empty = same server
   uiLang: 'uz',         // site language: uz | ru | en (i18n.js)
   chatName: '',         // name shown to the other person in a conversation (#suhbat), optional
-  mascot: true          // Feniks, the 3D bird in the hero and on the dock (js/mascot.js)
+  mascot: true,         // Burgutbek, the 3D eagle in the hero and on the dock (js/mascot.js)
+  mascotVoice: true     // its cry when tapped (js/eagle-voice.js)
 };
 
 let state = { ...DEFAULTS };

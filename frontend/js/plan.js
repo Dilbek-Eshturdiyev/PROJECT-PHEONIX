@@ -1,16 +1,26 @@
-// Email + password accounts, the plan (Free / Pro) and the attempt counter.
+// Email + password accounts, the plan (Free / Pro / Ultra) and the attempt counter.
 // Everything lives in this browser's localStorage. Passwords are never stored,
 // only a salted PBKDF2-SHA-256 hash. Google/GitHub accounts (api.js, server sessions) count as
 // signed in too, so Pro and the counter follow whichever account is active.
 import { getAuth, onAuthChange } from './api.js';
+import { t } from './i18n.js';
 
 const K = { acc: 'phoenix_accounts', ses: 'phoenix_session', pro: 'phoenix_pro', use: 'phoenix_usage' };
 export const FREE_LIMIT = 15;
-export const PRO_LIMIT = 1000;            // per calendar month
+export const PRO_LIMIT = 70;              // per calendar month
+export const ULTRA_LIMIT = 300;           // per calendar month
 export const PRO_PRICE = { m: 39000, y: 390000 };
+export const ULTRA_PRICE = { m: 89000, y: 890000 };
+export const PLANS = {
+  free: { limit: FREE_LIMIT },
+  pro: { limit: PRO_LIMIT, price: PRO_PRICE },
+  ultra: { limit: ULTRA_LIMIT, price: ULTRA_PRICE }
+};
+const RANK = { free: 0, pro: 1, ultra: 2 };
 
 // Voucher codes, compared without spaces or case: "TBA ACADEMY", "tba-academy" and "TbaAcademy" all match.
-const VOUCHERS = { TBAACADEMY: { name: 'TBA Academy', pct: 100 } };
+// Each voucher opens one plan.
+const VOUCHERS = { TBAACADEMY: { name: 'TBA Academy', pct: 100, plan: 'pro' } };
 export const normVoucher = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 export const findVoucher = s => VOUCHERS[normVoucher(s)] || null;
 
@@ -96,16 +106,40 @@ export function who() {
 
 // ---------- plan ----------
 export function proInfo() { const u = who(); return u ? read(K.pro, {})[u.id] || null : null; }
-/** The Pro badge (frame + tag) shows only for a plan the server confirms for a signed-in Google/GitHub
- *  account. Nothing saved in this browser can turn it on. */
-export const serverPro = () => getAuth()?.user?.plan === 'pro';
-export const isPro = () => serverPro() || !!proInfo();
+/** The plan the server confirms for a signed-in Google/GitHub account: 'free', 'pro' or 'ultra'.
+ *  The badge (frame + tag) comes only from this. Nothing saved in this browser can turn it on. */
+export const serverPlan = () => { const p = getAuth()?.user?.plan; return RANK[p] ? p : 'free'; };
+export const serverPro = () => serverPlan() !== 'free';
+export const serverUltra = () => serverPlan() === 'ultra';
+/** The plan that counts attempts: the server plan, or a voucher opened on this device, whichever is higher. */
+export function planId() {
+  const s = serverPlan(), loc = proInfo() ? (proInfo().plan === 'ultra' ? 'ultra' : 'pro') : 'free';
+  return RANK[loc] > RANK[s] ? loc : s;
+}
+export const isPro = () => planId() !== 'free';
+export const isUltra = () => planId() === 'ultra';
+
+/** Paint a plan tag (the "★ Pro" pill) for a plan: hidden on Free, gold "Ultra" on Ultra. */
+export function paintTag(tag, plan) {
+  if (!tag) return;
+  tag.hidden = !RANK[plan];
+  tag.toggleAttribute('data-ultra', plan === 'ultra');
+  tag.dataset.i18nTitle = plan === 'ultra' ? 'ultra.title' : 'pro.title'; tag.title = t(tag.dataset.i18nTitle);
+  const txt = [...tag.childNodes].reverse().find(n => n.nodeType === 3);
+  if (txt) txt.textContent = plan === 'ultra' ? 'Ultra' : 'Pro';
+}
+/** Paint an avatar frame (.pro-av or the top bar circle) for a plan. */
+export function paintFrame(node, plan) {
+  if (!node) return;
+  node.toggleAttribute('data-pro', !!RANK[plan]);
+  node.toggleAttribute('data-ultra', plan === 'ultra');
+}
 
 export function activatePro({ voucher, period = 'm' }) {
   const u = who(); if (!u) throw new AuthError('signin');
   const v = findVoucher(voucher); if (!v) throw new AuthError('voucher');
   const all = read(K.pro, {});
-  all[u.id] = { since: new Date().toISOString(), via: 'voucher', voucher: v.name, period };
+  all[u.id] = { since: new Date().toISOString(), via: 'voucher', voucher: v.name, plan: v.plan || 'pro', period };
   write(K.pro, all);
   emit();
   return all[u.id];
@@ -116,7 +150,7 @@ export function activatePro({ voucher, period = 'm' }) {
 // Free attempts belong to this device, so a new account does not reset them; Pro counts per account per month.
 const month = () => new Date().toISOString().slice(0, 7);
 function useKey() { const p = isPro(); return p ? `${who().id}@${month()}` : 'device'; }
-export const limit = () => (isPro() ? PRO_LIMIT : FREE_LIMIT);
+export const limit = () => PLANS[planId()].limit;
 export const used = () => read(K.use, {})[useKey()] || 0;
 export const left = () => Math.max(0, limit() - used());
 export function takeAttempt() {

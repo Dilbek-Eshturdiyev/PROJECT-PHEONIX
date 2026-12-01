@@ -3,7 +3,7 @@
 // works without an account; Pro is tied to one.
 import { api, apiBase, getAuth, getMode, onAuthChange, setAuth } from './api.js';
 import { onLangChange, t } from './i18n.js';
-import { AuthError, isPro, left, limit, login, logoutLocal, onPlanChange, register, serverPro, who } from './plan.js';
+import { AuthError, isPro, left, limit, login, logoutLocal, onPlanChange, paintFrame, paintTag, planId, register, serverPlan, who } from './plan.js';
 import { VERSION } from './privacy-text.js';
 import { VERSION as TERMS_VERSION } from './terms-text.js';
 import { RM } from './motion.js';
@@ -31,7 +31,7 @@ function paintUser() {
   if (topImg) { topImg.hidden = !u?.avatar_url; if (u?.avatar_url) topImg.src = u.avatar_url; }
   if (topSvg) topSvg.style.display = u?.avatar_url ? 'none' : '';
   $('#top-acct')?.toggleAttribute('data-in', !!u);
-  $('#top-acct')?.toggleAttribute('data-pro', serverPro());
+  paintFrame($('#top-acct'), serverPlan());
   paintPlan();
   if (!u) return;
   const name = u.name || u.email || t('ac.noname');
@@ -40,10 +40,9 @@ function paintUser() {
   const img = $('#acct-avatar'), ini = $('#acct-initial');
   img.hidden = !u.avatar_url; if (u.avatar_url) img.src = u.avatar_url;
   ini.hidden = !!u.avatar_url; ini.textContent = name.trim().charAt(0).toUpperCase();
-  // Pro: a red frame around the picture and a "Pro" tag beside the name
-  const pro = serverPro();
-  $('#acct-av').toggleAttribute('data-pro', pro);
-  $('#acct-pro').hidden = !pro;
+  // Pro: a red frame around the picture and a "Pro" tag beside the name; Ultra: the gold ones
+  paintFrame($('#acct-av'), serverPlan());
+  paintTag($('#acct-pro'), serverPlan());
   $('#acct-providers').textContent = (u.providers || []).map(p => (p === 'github' ? 'GitHub' : p === 'google' ? 'Google' : p === 'email' ? t('ac.viaEmail') : p)).join(', ');
   paintProfile(u);
   const synced = $('#acct-synced');
@@ -68,13 +67,17 @@ function paintProfile(u) {
 }
 
 function paintPlan() {
-  const pro = isPro(), l = left(), lim = limit();
+  const plan = planId(), pro = plan !== 'free', l = left(), lim = limit();
   const nameEl = $('#acct-plan-name');
-  nameEl.dataset.i18n = pro ? 'pr.pro' : 'pr.free'; nameEl.textContent = t(nameEl.dataset.i18n);
+  nameEl.dataset.i18n = 'pr.' + plan; nameEl.textContent = t(nameEl.dataset.i18n);
   $('#acct-meter-fill').style.setProperty('--k', String(l / lim));
   $('#acct-meter').dataset.low = String(l <= Math.ceil(lim / 5));
-  $('#acct-meter-t').textContent = t(pro ? 'q.leftPro' : 'q.left', { left: l.toLocaleString('ru-RU').replace(/\s/g, '\u00a0'), limit: lim.toLocaleString('ru-RU').replace(/\s/g, '\u00a0') });
-  $('#acct-upgrade').hidden = pro;
+  $('#acct-meter-t').textContent = t(plan === 'ultra' ? 'q.leftUltra' : pro ? 'q.leftPro' : 'q.left', { left: l.toLocaleString('ru-RU').replace(/\s/g, '\u00a0'), limit: lim.toLocaleString('ru-RU').replace(/\s/g, '\u00a0') });
+  // Free: "Get Pro"; Pro: "Get Ultra"; Ultra: nothing left to buy
+  const up = $('#acct-upgrade');
+  up.hidden = plan === 'ultra';
+  up.dataset.i18n = pro ? 'pr.buyU' : 'pr.buy'; up.textContent = t(up.dataset.i18n);
+  up.dataset.buy = pro ? 'ultra' : 'pro';
 }
 
 // ---------- Google / GitHub: OAuth 2.0 authorization code + PKCE ----------

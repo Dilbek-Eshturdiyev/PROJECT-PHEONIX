@@ -253,6 +253,9 @@ _SERVER_VOUCHERS: dict[str, str] = {
     "TBAACADEMY": "pro",
 }
 
+# Plans from lowest to highest. A voucher never moves an account down (a Pro voucher on Ultra keeps Ultra).
+PLAN_RANK = {"free": 0, "pro": 1, "ultra": 2}
+
 
 def _norm_voucher(s: str) -> str:
     return re.sub(r"[\s\-_]", "", s).upper()
@@ -274,7 +277,7 @@ async def redeem_voucher(
     plan = _SERVER_VOUCHERS.get(_norm_voucher(body.code))
     if plan is None:
         raise ApiError(400, "invalid_voucher", "Voucher code not found")
-    if user.plan != plan:
+    if PLAN_RANK.get(plan, 0) > PLAN_RANK.get(user.plan or "free", 0):
         user.plan = plan
         await db.commit()
         await db.refresh(user)
