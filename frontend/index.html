@@ -64,7 +64,7 @@
           <path pathLength="1" d="M20 96A76 76 0 0 1 96 20"/>
         </g>
       </svg>
-      <!-- Feniks the mascot sits here; js/mascot.js draws it in a fixed layer and tracks this box -->
+      <!-- Burgutbek the mascot sits here; js/mascot.js draws it in a fixed layer and tracks this box -->
       <span class="hero-perch" id="hero-perch" aria-hidden="true"></span>
       <div class="hm-word">
         <p class="hm-name" aria-hidden="true">Phoenix</p>
@@ -558,6 +558,7 @@
       <div data-fly="left" class="set-row"><p><span data-i18n="set.hist"></span><small data-i18n="set.histHint"></small></p><input class="switch" type="checkbox" data-set="saveHistory" data-i18n-aria="set.hist"></div>
       <div data-fly="right" class="set-row"><p data-i18n="set.theme"></p><select class="sel" data-set="theme" data-i18n-aria="set.theme"><option value="auto" data-i18n="set.themeAuto"></option><option value="light" data-i18n="set.themeLight"></option><option value="dark" data-i18n="set.themeDark"></option></select></div>
       <div data-fly="left" class="set-row"><p><span data-i18n="set.mascot"></span><small data-i18n="set.mascotHint"></small></p><input class="switch" type="checkbox" data-set="mascot" data-i18n-aria="set.mascot"></div>
+      <div data-fly="left" class="set-row"><p><span data-i18n="set.mascotVoice"></span><small data-i18n="set.mascotVoiceHint"></small></p><input class="switch" type="checkbox" data-set="mascotVoice" data-i18n-aria="set.mascotVoice"></div>
       <div data-fly="left" class="set-row web-only"><p><span data-i18n="apps.setT"></span><small data-i18n="apps.setHint"></small></p><a class="ph-btn ph-btn--quiet" href="#ilovalar"><span data-i18n="apps.setBtn"></span></a></div>
       <div data-fly="right" class="set-row web-only"><p><span data-i18n="apk.t"></span><small data-i18n="apk.hint"></small></p><a class="ph-btn ph-btn--quiet" href="https://github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/android/Phoenix.apk" rel="noopener"><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5 9l5 5 5-5M4 17h12" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="apk.btn"></span></a></div>
       <div data-fly="left" class="set-row"><p><span data-i18n="set.clear"></span><small data-i18n="set.clearHint"></small></p><button class="ph-btn ph-btn--quiet" type="button" id="clear-history" data-i18n="set.clearBtn"></button></div>
@@ -590,7 +591,7 @@
         <svg class="pr-pro-arcs" viewBox="0 14 96 82" aria-hidden="true"><path d="M46 96A46 46 0 0 0 0 50M50 96A46 46 0 0 1 96 50M76 96A76 76 0 0 0 0 20M20 96A76 76 0 0 1 96 20" fill="none" stroke="currentColor" stroke-width="12"/></svg>
         <div class="pr-plan-top"><h2 data-i18n="pr.pro"></h2><span class="ph-tag pr-now" data-plan-now="pro" data-i18n="pr.yours" hidden></span></div>
         <p class="pr-price"><b data-price-m="39 000" data-price-y="390 000">39 000</b> <span data-i18n="pr.cur"></span><small data-per></small></p>
-        <p class="pr-quota"><b>1 000</b> <span data-i18n="pr.proQ"></span></p>
+        <p class="pr-quota"><b>70</b> <span data-i18n="pr.proQ"></span></p>
         <p class="pr-desc" data-i18n="pr.proD"></p>
         <ol class="pr-wins">
           <li><b data-i18n="pr.w1t"></b><span data-i18n="pr.w1"></span></li>
@@ -598,25 +599,42 @@
           <li><b data-i18n="pr.w3t"></b><span data-i18n="pr.w3"></span></li>
           <li><b data-i18n="pr.w4t"></b><span data-i18n="pr.w4"></span></li>
         </ol>
-        <a class="ph-btn ph-btn--big ph-btn--invert pr-buy" href="#tolov" id="pr-buy"><span data-i18n="pr.buy"></span><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+        <a class="ph-btn ph-btn--big ph-btn--invert pr-buy" href="#tolov" id="pr-buy" data-buy="pro"><span data-i18n="pr.buy"></span><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+      </article>
+      <article class="pr-pro pr-ultra" data-fly="up">
+        <svg class="pr-ultra-arcs" viewBox="0 14 96 82" aria-hidden="true"><defs><linearGradient id="pr-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#f2b84b"/><stop offset="1" stop-color="#b8741a"/></linearGradient></defs><path d="M46 96A46 46 0 0 0 0 50M50 96A46 46 0 0 1 96 50M76 96A76 76 0 0 0 0 20M20 96A76 76 0 0 1 96 20" fill="none" stroke="url(#pr-gold)" stroke-width="12"/></svg>
+        <span class="pr-ultra-glint" aria-hidden="true"></span>
+        <div class="pr-plan-top"><h2 class="pr-ultra-h" data-i18n="pr.ultra"></h2><span class="ph-tag pr-now pr-now--gold" data-plan-now="ultra" data-i18n="pr.yours" hidden></span></div>
+        <p class="pr-price"><b data-price-m="89 000" data-price-y="890 000">89 000</b> <span data-i18n="pr.cur"></span><small data-per></small></p>
+        <p class="pr-quota"><b>300</b> <span data-i18n="pr.proQ"></span></p>
+        <p class="pr-desc" data-i18n="pr.ultraD"></p>
+        <ol class="pr-wins">
+          <li><b data-i18n="pr.u1t"></b><span data-i18n="pr.u1"></span></li>
+          <li><b data-i18n="pr.u2t"></b><span data-i18n="pr.u2"></span></li>
+          <li><b data-i18n="pr.u3t"></b><span data-i18n="pr.u3"></span></li>
+          <li><b data-i18n="pr.u4t"></b><span data-i18n="pr.u4"></span></li>
+        </ol>
+        <a class="ph-btn ph-btn--big pr-buy pr-buy--gold" href="#tolov" id="pr-buy-u" data-buy="ultra"><span data-i18n="pr.buyU"></span><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
       </article>
     </div>
-    <p class="pr-swipe caption" id="pr-swipe" aria-hidden="true"><i class="on"></i><i></i><span data-i18n="pr.swipe"></span></p>
+    <p class="pr-swipe caption" id="pr-swipe" aria-hidden="true"><i class="on"></i><i></i><i></i><span data-i18n="pr.swipe"></span></p>
     <p class="pr-note" data-fly="up" data-i18n="pr.note"></p>
 
     <div class="pr-compare" data-fly="up">
       <h2 data-i18n="pr.cmpT"></h2>
       <div class="pr-table-wrap"><table class="pr-table">
-        <thead><tr><td></td><th scope="col" data-i18n="pr.free"></th><th scope="col" class="pr-col-pro" data-i18n="pr.pro"></th></tr></thead>
+        <thead><tr><td></td><th scope="col" data-i18n="pr.free"></th><th scope="col" class="pr-col-pro" data-i18n="pr.pro"></th><th scope="col" class="pr-col-ultra" data-i18n="pr.ultra"></th></tr></thead>
         <tbody>
-          <tr><th scope="row" data-i18n="pr.rq"></th><td class="pr-num">15</td><td class="pr-num pr-col-pro" data-i18n="pr.rqPro"></td></tr>
-          <tr><th scope="row" data-i18n="pr.r1"></th><td><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
-          <tr><th scope="row" data-i18n="pr.r2"></th><td><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
-          <tr><th scope="row" data-i18n="pr.r3"></th><td><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
-          <tr><th scope="row" data-i18n="pr.r4"></th><td><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
-          <tr><th scope="row" data-i18n="pr.r6"></th><td><span class="pr-no" aria-hidden="true">—</span><span class="sr" data-i18n="pr.no"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
-          <tr><th scope="row" data-i18n="pr.r5"></th><td><span class="pr-no" aria-hidden="true">—</span><span class="sr" data-i18n="pr.no"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
-          <tr><th scope="row" data-i18n="pr.r9"></th><td><span class="pr-no" aria-hidden="true">—</span><span class="sr" data-i18n="pr.no"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
+          <tr><th scope="row" data-i18n="pr.rq"></th><td class="pr-num">15</td><td class="pr-num pr-col-pro" data-i18n="pr.rqPro"></td><td class="pr-num pr-col-ultra" data-i18n="pr.rqUltra"></td></tr>
+          <tr><th scope="row" data-i18n="pr.r1"></th><td><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-ultra"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
+          <tr><th scope="row" data-i18n="pr.r2"></th><td><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-ultra"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
+          <tr><th scope="row" data-i18n="pr.r3"></th><td><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-ultra"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
+          <tr><th scope="row" data-i18n="pr.r4"></th><td><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-ultra"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
+          <tr><th scope="row" data-i18n="pr.r6"></th><td><span class="pr-no" aria-hidden="true">—</span><span class="sr" data-i18n="pr.no"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-ultra"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
+          <tr><th scope="row" data-i18n="pr.r5"></th><td><span class="pr-no" aria-hidden="true">—</span><span class="sr" data-i18n="pr.no"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-ultra"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
+          <tr><th scope="row" data-i18n="pr.r9"></th><td><span class="pr-no" aria-hidden="true">—</span><span class="sr" data-i18n="pr.no"></span></td><td class="pr-col-pro"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td><td class="pr-col-ultra"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
+          <tr><th scope="row" data-i18n="pr.r10"></th><td><span class="pr-no" aria-hidden="true">—</span><span class="sr" data-i18n="pr.no"></span></td><td class="pr-col-pro"><span class="pr-no" aria-hidden="true">—</span><span class="sr" data-i18n="pr.no"></span></td><td class="pr-col-ultra"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
+          <tr><th scope="row" data-i18n="pr.r11"></th><td><span class="pr-no" aria-hidden="true">—</span><span class="sr" data-i18n="pr.no"></span></td><td class="pr-col-pro"><span class="pr-no" aria-hidden="true">—</span><span class="sr" data-i18n="pr.no"></span></td><td class="pr-col-ultra"><svg class="pr-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr" data-i18n="pr.yes"></span></td></tr>
         </tbody>
       </table></div>
     </div>
@@ -792,14 +810,17 @@
     <a class="co-back" href="#narxlar"><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="co.back"></span></a>
     <div class="co-grid">
       <aside class="co-sum" data-fly="left">
-        <p class="co-plan">Phoenix <b>Pro</b></p>
+        <p class="co-plan">Phoenix <b id="co-plan-name">Pro</b></p>
+        <div class="co-tier" role="group" data-i18n-aria="co.tier">
+          <button type="button" data-co-plan="pro" aria-pressed="true">Pro <small>70</small></button><button type="button" data-co-plan="ultra" aria-pressed="false">Ultra <small>300</small></button>
+        </div>
         <div class="pr-toggle co-period" role="group" data-i18n-aria="pr.period">
           <button type="button" data-co-period="m" aria-pressed="true" data-i18n="pr.monthly"></button><button type="button" data-co-period="y" aria-pressed="false"><span data-i18n="pr.yearly"></span> <em data-i18n="pr.save"></em></button>
         </div>
         <ul class="co-gets">
-          <li><b>1 000</b> <span data-i18n="co.g1"></span></li>
-          <li data-i18n="pr.w2t"></li>
-          <li data-i18n="pr.w3t"></li>
+          <li><b id="co-n">70</b> <span data-i18n="co.g1"></span></li>
+          <li id="co-g2" data-i18n="pr.w2t"></li>
+          <li id="co-g3" data-i18n="pr.w3t"></li>
         </ul>
         <dl class="co-bill">
           <div><dt data-i18n="co.price"></dt><dd id="co-sub"></dd></div>
@@ -812,7 +833,7 @@
         <h1 class="co-title" data-i18n="co.title"></h1>
         <div class="co-who" id="co-who"></div>
         <div class="co-done" id="co-done" hidden>
-          <p class="co-done-t" data-i18n="co.already"></p>
+          <p class="co-done-t" id="co-done-t" data-i18n="co.already"></p>
           <a class="ph-btn ph-btn--big" href="#suhbat"><span data-i18n="cel.go"></span></a>
         </div>
 
@@ -947,7 +968,7 @@
     <p class="cel-name" id="cel-name"></p>
     <p class="cel-words" data-i18n="cel.words"></p>
     <ul class="cel-gets">
-      <li><b>1 000</b><span data-i18n="cel.g1"></span></li>
+      <li><b id="cel-n">70</b><span data-i18n="cel.g1"></span></li>
       <li><b data-i18n="cel.g2b"></b><span data-i18n="cel.g2"></span></li>
       <li><b id="cel-gift"></b><span data-i18n="cel.g3"></span></li>
     </ul>

@@ -1,13 +1,14 @@
-// Feniks, the site's mascot: a small 3D fire-bird that lives on the page.
+// Burgutbek, the site's mascot: a small 3D golden eagle (burgut) in the Phoenix kit that lives on the page.
 // On the home page it sits in the hero next to the big Phoenix mark and waves hello. Scroll away (or open
 // another page) and it flies down to perch on the right end of the dock. It follows the pointer with its head,
-// blinks, ruffles now and then, hops and talks when tapped, catches fire when the theme goes dark and is
-// reborn from ash when it goes light again (the same story as the theme switch in js/theme-fx.js).
+// blinks, ruffles now and then, and when tapped it throws its head back and screeches like an eagle
+// (js/eagle-voice.js, unless its voice is off in Settings) and says something in a speech bubble.
 // It leaves the conversation and payment pages alone, and Settings can turn it off.
 // three.js and the bird (js/mascot-3d.js) load only after the page is idle, and never when WebGL is missing.
 import { RM } from './motion.js';
 import { settings } from './settings.js';
 import { onLangChange, t } from './i18n.js';
+import { screech } from './eagle-voice.js';
 
 const HIDE_IN = new Set(['suhbat', 'tolov']);
 const SEEN = 'phoenix_mascot_hi';
@@ -80,15 +81,21 @@ function speak(key) {
   sayTimer = setTimeout(() => say.classList.remove('on'), Math.max(2600, say.textContent.length * 70));
 }
 
-const POKES = ['mascot.hi', 'mascot.sign', 'mascot.theme', 'mascot.cam'];
+// every tap is an eagle's cry, then a line in the bubble
+const POKES = ['mascot.hi', 'mascot.eye', 'mascot.sign', 'mascot.theme', 'mascot.cam', 'mascot.sky', 'mascot.kind'];
+let lastCry = 0;
 function poke() {
   if (!api) return;
+  const now = performance.now();
+  if (now - lastCry < 900) return;            // one cry at a time
+  lastCry = now;
   let key = POKES[pokes % POKES.length]; pokes++;
   if (key === 'mascot.theme' && theme() === 'dark') key = 'mascot.themeDark';
-  speak(key);
-  if (RM) return;
-  api.hop();
-  if (key === 'mascot.sign' || key === 'mascot.hi') setTimeout(() => api.wave(), 420);
+  if (settings.get('mascotVoice') !== false) { try { screech(0.45); } catch (e) { /* no audio here */ } }
+  // the bubble lands as the cry ends
+  setTimeout(() => speak(key), RM ? 0 : 520);
+  if (RM) { still(); return; }
+  api.screech();
   wake();
 }
 

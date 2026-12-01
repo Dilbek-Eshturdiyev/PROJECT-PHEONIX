@@ -1,5 +1,6 @@
-"""Give or take away Pro for a signed-in account, until payments are connected.
+"""Give or take away Pro or Ultra for a signed-in account, until payments are connected.
 
+    python scripts/set_plan.py someone@gmail.com ultra
     python scripts/set_plan.py someone@gmail.com pro
     python scripts/set_plan.py someone@gmail.com free
 
@@ -35,7 +36,7 @@ async def main(email: str, plan: str) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[2] not in ("free", "pro"):
+    if len(sys.argv) != 3 or sys.argv[2] not in ("free", "pro", "ultra"):
         print(__doc__)
         sys.exit(2)
     sys.exit(asyncio.run(main(sys.argv[1], sys.argv[2])))

@@ -59,7 +59,7 @@ class User(Base):
     email: Mapped[str | None] = mapped_column(String(320), nullable=True, index=True)
     name: Mapped[str | None] = mapped_column(String(200), nullable=True)
     avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
-    # "free" or "pro". Only the server sets it (payments, or scripts/set_plan.py); the site cannot.
+    # "free", "pro" or "ultra". Only the server sets it (payments, or scripts/set_plan.py); the site cannot.
     plan: Mapped[str] = mapped_column(String(16), default="free", server_default="free")
     # Asked once after the first sign-in (the person can change them on the Account page):
     # mode "sign" = uses sign language, "voice" = hearing person; age in years; purpose = one of PURPOSES.

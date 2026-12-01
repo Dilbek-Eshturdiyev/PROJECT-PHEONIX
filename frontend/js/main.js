@@ -19,7 +19,7 @@ import { initCheckout } from './checkout.js';
 import { initCelebrate } from './celebrate.js';
 import { initOnboarding } from './onboard.js';
 import { chooseRole, initChat } from './chat.js';
-import { isPro, left, onPlanChange } from './plan.js';
+import { isPro, isUltra, left, onPlanChange } from './plan.js';
 import { BY_READY, SIGN_LANGS, langName, langRegion } from './signlangs.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -50,7 +50,7 @@ function route() {
 function paintLaunch() {
   const out = $('#launch-left'); if (!out) return;
   const n = left(), pro = isPro();
-  out.textContent = n <= 0 && !pro ? t('launch.none') : t(pro ? 'launch.leftPro' : 'launch.left', { n: n.toLocaleString('ru-RU') });
+  out.textContent = n <= 0 && !pro ? t('launch.none') : t(isUltra() ? 'launch.leftUltra' : pro ? 'launch.leftPro' : 'launch.left', { n: n.toLocaleString('ru-RU') });
 }
 
 // Entrance: the logo draws itself, the overlay wipes up, then the hero assembles.

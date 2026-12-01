@@ -10,7 +10,7 @@ import { settings } from './settings.js';
 import { getLang, onLangChange, t } from './i18n.js';
 import { whenOnboarded } from './onboard.js';
 import { RM } from './motion.js';
-import { left, onPlanChange, serverPro, takeAttempt, who } from './plan.js';
+import { left, onPlanChange, paintFrame, paintTag, serverPlan, takeAttempt, who } from './plan.js';
 import { replayFly } from './fly.js';
 import { BY_READY, findLang, isKnown, isReady, langName } from './signlangs.js';
 
@@ -127,9 +127,9 @@ export function initChat() {
     const img = el('ch-acct-img'), ini = el('ch-acct-ini');
     img.hidden = !u?.avatar_url; if (u?.avatar_url) img.src = u.avatar_url;
     ini.hidden = !u || !!u.avatar_url; ini.textContent = myName().trim().charAt(0).toUpperCase();
-    const pro = !!u && serverPro();
-    el('ch-acct-av').toggleAttribute('data-pro', pro);
-    el('ch-acct-pro').hidden = !pro;
+    const plan = u ? serverPlan() : 'free';
+    paintFrame(el('ch-acct-av'), plan);
+    paintTag(el('ch-acct-pro'), plan);
     const mode = u?.profile?.mode, mt = el('ch-acct-mode');
     mt.hidden = !mode; if (mode) { mt.dataset.mode = mode; mt.textContent = t('mode.' + mode); }
   }
@@ -308,16 +308,17 @@ export function initChat() {
     sysLine('ch.joined');
     rtcStart(!!m.offer);
   }
-  const proTag = () => `<span class="pro-tag" title="${esc(t('pro.title'))}">${el('ch-peer-pro').querySelector('svg').outerHTML}Pro</span>`;
+  const proTag = ultra => `<span class="pro-tag"${ultra ? ' data-ultra' : ''} title="${esc(t(ultra ? 'ultra.title' : 'pro.title'))}">${el('ch-peer-pro').querySelector('svg').outerHTML}${ultra ? 'Ultra' : 'Pro'}</span>`;
   function paintBar() {
     const p = st.partner; if (!p) return;
     // the partner's account mode (sign language user / hearing) comes from their profile on the server
     const modeTag = p.mode === 'sign' || p.mode === 'voice' ? ` <span class="mode-tag" data-mode="${p.mode}">${esc(t('mode.' + p.mode))}</span>` : '';
-    el('ch-with').innerHTML = `<b>${esc(p.name || t('ch.anon'))}</b>${p.pro ? ' ' + proTag() : ''}${modeTag} · ${esc(t('role.' + p.role))}`;
+    el('ch-with').innerHTML = `<b>${esc(p.name || t('ch.anon'))}</b>${p.pro ? ' ' + proTag(!!p.ultra) : ''}${modeTag} · ${esc(t('role.' + p.role))}`;
     el('ch-peer-ic').innerHTML = ICON[p.role] || '';
-    el('ch-peer-ic').toggleAttribute('data-pro', !!p.pro);
+    const pPlan = p.ultra ? 'ultra' : p.pro ? 'pro' : 'free';
+    paintFrame(el('ch-peer-ic'), pPlan);
     el('ch-peer-name').textContent = p.name || t('ch.anon');
-    el('ch-peer-pro').hidden = !p.pro;
+    paintTag(el('ch-peer-pro'), pPlan);
     const pm = el('ch-peer-mode'), okMode = p.mode === 'sign' || p.mode === 'voice';
     pm.hidden = !okMode; if (okMode) { pm.dataset.mode = p.mode; pm.textContent = t('mode.' + p.mode); }
     el('ch-room-tag').textContent = st.kind === 'code' && st.room ? t('ch.roomTag', { code: st.room }) : '';

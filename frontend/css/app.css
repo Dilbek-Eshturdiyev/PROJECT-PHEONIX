@@ -1834,3 +1834,61 @@ html:not(.phx-ready) .tunnel-mid{opacity:1}
 @media (prefers-reduced-motion:reduce){.mascot-say,.mascot-say.on{transition:opacity .2s;scale:1}}
 .mascot-say.side{transform-origin:100% var(--tip,50%)}
 .mascot-say.side::after{top:var(--tip,50%);left:100%;width:7px;height:12px;margin:-6px 0 0;clip-path:polygon(0 0,100% 50%,0 100%)}
+
+/* ============ Ultra: the plan above Pro (gold on near-black) ============ */
+:root{--gold-1:#fff1c4;--gold-2:#f2b84b;--gold-3:#b8741a;--gold:linear-gradient(135deg,var(--gold-1),var(--gold-2) 45%,var(--gold-3));--ultra-bg:#160c0b;--ultra-ink:#f7ecdb}
+@media (min-width:961px){
+  .pr-plans{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1.25fr)}
+  .pr-plans .pr-wins{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:961px) and (max-width:1240px){
+  .pr-plans{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  .pr-ultra{grid-column:1/-1}
+  .pr-ultra .pr-wins{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
+}
+@media (max-width:960px){.pr-ultra{order:0}.pr-free{order:1}}
+.pr-ultra{--red:var(--ultra-bg);--on-red:var(--ultra-ink);
+  background:radial-gradient(120% 80% at 100% 0%,rgba(217,36,28,.42),transparent 55%),radial-gradient(90% 70% at 0% 100%,rgba(242,184,75,.16),transparent 60%),var(--ultra-bg);
+  box-shadow:inset 0 0 0 1px rgba(242,184,75,.38),0 30px 60px -34px rgba(120,60,10,.55)}
+.pr-ultra-arcs{position:absolute;z-index:-1;right:-8%;bottom:-16%;width:min(66%,440px);opacity:.2;pointer-events:none}
+.pr-ultra-h,.pr-ultra .pr-price b,.pr-ultra .pr-quota b,.pr-ultra .pr-wins b{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pr-ultra-h{font-size:clamp(28px,2.6vw,38px);letter-spacing:-.03em}
+.pr-ultra .pr-wins li{border-top-color:rgba(242,184,75,.22)}
+.pr-ultra-glint{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,241,196,.13) 50%,transparent 60%);background-size:260% 100%;background-position:120% 0;animation:ultra-glint 7s var(--ease-io) 1.2s infinite}
+@keyframes ultra-glint{0%,62%{background-position:120% 0}100%{background-position:-60% 0}}
+.pr-now--gold{background:var(--gold);border:0;color:#2a1606;font-weight:700}
+.pr-buy--gold{background:var(--gold);color:#2a1606;box-shadow:0 10px 26px -12px rgba(242,184,75,.8)}
+.pr-buy--gold:hover{filter:brightness(1.06)}
+.pr-buy[data-owned]{pointer-events:none;opacity:.8}
+.pr-col-ultra{background:color-mix(in srgb,var(--gold-2) 13%,transparent)}
+.pr-table thead th.pr-col-ultra{color:var(--gold-3)}
+:root[data-theme=dark] .pr-table thead th.pr-col-ultra{color:var(--gold-2)}
+.pr-col-ultra .pr-ic{color:var(--gold-3)}
+:root[data-theme=dark] .pr-col-ultra .pr-ic{color:var(--gold-2)}
+
+/* the plan switch on the payment page; Ultra turns the summary card gold-on-black */
+.co-tier{justify-self:start;display:inline-flex;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--on-red) 14%,transparent);border:1px solid color-mix(in srgb,var(--on-red) 30%,transparent)}
+.co-tier button{appearance:none;border:0;background:transparent;min-height:40px;padding:0 16px;border-radius:999px;font:700 14px/1 var(--font-display);color:color-mix(in srgb,var(--on-red) 85%,transparent);cursor:pointer;transition:background-color .3s var(--ease-out),color .2s}
+.co-tier small{font:600 12px/1 var(--font-sans);opacity:.75;margin-left:2px}
+.co-tier button[aria-pressed=true]{background:var(--on-red);color:var(--red)}
+.co-tier button[data-co-plan=ultra][aria-pressed=true]{background:var(--gold);color:#2a1606}
+[data-buy=ultra] .co-sum{--red:var(--ultra-bg);--on-red:var(--ultra-ink);background:radial-gradient(120% 70% at 100% 0%,rgba(217,36,28,.4),transparent 55%),var(--ultra-bg);box-shadow:inset 0 0 0 1px rgba(242,184,75,.38);transition:background-color .4s}
+[data-buy=ultra] .co-plan b{background:var(--gold);color:#2a1606}
+[data-buy=ultra] .co-period button em{color:var(--gold-2)}
+[data-buy=ultra] .co-period button[aria-pressed=true] em{color:var(--gold-3)}
+
+/* Ultra badge: a gold ring that turns, a gold tag that shines */
+.top-acct[data-ultra],.pro-av[data-ultra]>*{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--gold-2)}
+.top-acct[data-ultra]{border-color:var(--gold-2);color:var(--gold-3)}
+.top-acct[data-ultra]::after{content:"ULTRA";background:var(--gold);color:#2a1606}
+.pro-av[data-ultra]::after{inset:-8px;border:0;background:conic-gradient(from 0deg,var(--gold-1),var(--gold-2) 20%,transparent 30% 45%,var(--gold-3) 60%,var(--gold-1) 75%,transparent 85%,var(--gold-1));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));animation:pro-spin 5s linear infinite}
+.ch-acct .pro-av[data-ultra]::after{inset:-7px}
+.pro-tag[data-ultra]{background:var(--gold);background-size:220% 100%;color:#2a1606;box-shadow:0 0 0 1px rgba(184,116,26,.45),0 4px 14px -6px rgba(242,184,75,.9);animation:pro-pop .5s var(--ease-out) both,ultra-shine 3.2s ease-in-out .6s infinite}
+@keyframes ultra-shine{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+.ch-peer-ic[data-ultra]{outline-color:var(--gold-2)}
+.cel[data-ultra] .cel-badge{background:var(--gold);color:#2a1606}
+@media (prefers-reduced-motion:reduce){.pr-ultra-glint,.pro-av[data-ultra]::after,.pro-tag[data-ultra]{animation:none}}
+/* phone: the plan cards sit in a sideways scroller and are taller than the screen, so they skip the fly-in */
+@media (max-width:560px){.fly-on .pr-plans>[data-fly]:not(.in){opacity:1;transform:none}}
+.acct-plan-name[data-i18n="pr.ultra"]{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
