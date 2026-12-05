@@ -16,7 +16,18 @@
 <script>
   // Before first paint: theme from settings, and hide entrance items until the intro runs.
   try { const t = JSON.parse(localStorage.getItem('phoenix_settings') || '{}').theme || 'light'; if (t !== 'auto') document.documentElement.dataset.theme = t; } catch (e) {}
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion=off\b/.test(location.search)) document.documentElement.classList.add('phx-pre');
+  // Animations: Settings choice wins, 'auto' follows the system switch (same rule as js/motion.js).
+  var mo = 'auto'; try { mo = JSON.parse(localStorage.getItem('phoenix_settings') || '{}').motion || 'auto'; } catch (e) {}
+  var still = /[?&]motion=off\b/.test(location.search) || mo === 'off' || (mo !== 'on' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  document.documentElement.classList.add(still ? 'still' : 'phx-pre');
+  // Safety net: if the app script fails or is slow to start (old browser, blocked file, slow disk),
+  // never leave the visitor on the intro screen with an invisible page.
+  setTimeout(function () {
+    var h = document.documentElement;
+    if (h.classList.contains('phx-ready')) return;
+    h.classList.remove('phx-pre'); h.classList.add('phx-ready');
+    var ov = document.getElementById('intro'); if (ov) ov.remove();
+  }, 4500);
 </script>
 </head>
 <body>
@@ -556,6 +567,7 @@
       <div data-fly="right" class="set-row"><p><span data-i18n="set.target"></span><small data-i18n="set.targetHint"></small></p><select class="sel" data-set="target" data-i18n-aria="set.target"><option value="uz">O'zbekcha</option><option value="ru">Русский</option><option value="en">English</option></select></div>
       <div data-fly="right" class="set-row"><p><span data-i18n="set.speech"></span><small data-i18n="set.speechHint"></small></p><select class="sel" data-set="speechLang" data-i18n-aria="set.speech"><option value="auto" data-i18n="set.auto"></option><option value="uz">O'zbekcha</option><option value="ru">Русский</option><option value="en">English</option></select></div>
       <div data-fly="left" class="set-row"><p><span data-i18n="set.hist"></span><small data-i18n="set.histHint"></small></p><input class="switch" type="checkbox" data-set="saveHistory" data-i18n-aria="set.hist"></div>
+      <div data-fly="left" class="set-row"><p><span data-i18n="set.motion"></span><small data-i18n="set.motionHint"></small></p><select class="sel" data-set="motion" data-i18n-aria="set.motion"><option value="auto" data-i18n="set.motionAuto"></option><option value="on" data-i18n="set.motionOn"></option><option value="off" data-i18n="set.motionOff"></option></select></div>
       <div data-fly="right" class="set-row"><p data-i18n="set.theme"></p><select class="sel" data-set="theme" data-i18n-aria="set.theme"><option value="auto" data-i18n="set.themeAuto"></option><option value="light" data-i18n="set.themeLight"></option><option value="dark" data-i18n="set.themeDark"></option></select></div>
       <div data-fly="left" class="set-row"><p><span data-i18n="set.mascot"></span><small data-i18n="set.mascotHint"></small></p><input class="switch" type="checkbox" data-set="mascot" data-i18n-aria="set.mascot"></div>
       <div data-fly="left" class="set-row"><p><span data-i18n="set.mascotVoice"></span><small data-i18n="set.mascotVoiceHint"></small></p><input class="switch" type="checkbox" data-set="mascotVoice" data-i18n-aria="set.mascotVoice"></div>

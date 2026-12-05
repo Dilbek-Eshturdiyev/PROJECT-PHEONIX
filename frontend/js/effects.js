@@ -11,11 +11,13 @@
 //   9. Drop:        greetings fall into the closing block with weight; grab and throw them.
 //  10. Magnet:      the big buttons lean toward the pointer.
 import { RM } from './motion.js';
+import { LITE, onLite } from './perf.js';
 import { getLang, onLangChange, t } from './i18n.js';
 import { BY_READY, langName } from './signlangs.js';
 
 const $ = (s, r = document) => r.querySelector(s);
-const DPR = () => Math.min(devicePixelRatio || 1, 2);
+// canvases draw at screen sharpness, capped at 2x; in light mode (slow computer) at 1x
+const DPR = () => Math.min(devicePixelRatio || 1, LITE ? 1 : 2);
 const css = (el, v) => getComputedStyle(el).getPropertyValue(v).trim();
 
 // Runs `tick` every frame while `el` is on screen (and the home page is showing).
@@ -190,7 +192,7 @@ function initInk() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.globalCompositeOperation = 'source-over';
-    ctx.filter = 'url(#ink-goo)';            // sharpens the soft blobs into a liquid edge
+    if (!LITE) ctx.filter = 'url(#ink-goo)'; // sharpens the soft blobs into a liquid edge (too costly without a GPU)
     ctx.drawImage(mask, 0, 0, W * d, H * d);
     ctx.filter = 'none';
     ctx.globalCompositeOperation = 'source-in';
@@ -228,6 +230,7 @@ function initInk() {
     stage.addEventListener('pointerleave', () => { last = null; });
   }
   new ResizeObserver(resize).observe(stage);
+  onLite(() => { if (W) resize(); });
   onLangChange(() => { paintLayer(); if (RM) compose(); });
   new MutationObserver(() => { paintLayer(); if (RM) compose(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   document.fonts?.ready.then(() => { paintLayer(); if (RM) compose(); });
@@ -314,17 +317,45 @@ function initTunnel() {
   const W_ = TUNNEL_WORDS;
   const items = Array.from({ length: N }, (_, i) => ({ w: W_[i % W_.length], a: (i * 2.399) % (Math.PI * 2), z: (i / N) * DEPTH, r: .82 + ((i * 7) % 10) / 40, red: i % 9 === 0 }));
   let W = 0, H = 0, cam = 0, vel = 0, lastP = 0, ink = '#1b1112', red = '#d9241c', frame = 0, fam = 'Geologica, sans-serif';
+  // Each word is drawn once into its own small canvas and then only scaled and placed every frame.
+  // Setting ctx.font and calling fillText for 170 words of different sizes 60 times a second was
+  // the heaviest thing on the page (it froze slow Windows laptops); drawImage is far cheaper.
+  let sprites = new Map();
+  const BASE = 96;                                  // font size the sprites are drawn at
+  const sprite = (w, color) => {
+    const key = color + '|' + w;
+    let sp = sprites.get(key);
+    if (sp) return sp;
+    const k = LITE ? .7 : Math.min(1.5, DPR());     // sprite sharpness
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    const font = `800 ${BASE * k}px ${fam}`;
+    g.font = font;
+    const tw = Math.ceil(g.measureText(w).width) + 8 * k, th = Math.ceil(BASE * 1.35 * k);
+    c.width = tw; c.height = th;
+    g.font = font; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(w, tw / 2, th / 2);
+    sp = { c, w: tw / (BASE * k), h: th / (BASE * k) };   // size in units of the font size
+    sprites.set(key, sp);
+    return sp;
+  };
+  const resetSprites = () => { sprites = new Map(); };
   const resize = () => {
     const r = cv.getBoundingClientRect(); W = r.width; H = r.height; const d = DPR();
     cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-    fam = css(document.documentElement, '--font-display') || fam;
+    const f = css(document.documentElement, '--font-display') || fam;
+    if (f !== fam) { fam = f; resetSprites(); }
   };
+  document.fonts?.ready.then(resetSprites);
+  onLite(() => { resetSprites(); if (W) resize(); });
   const progress = () => {
     const r = sec.getBoundingClientRect();
     return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
   };
   const tick = () => {
-    if (frame++ % 30 === 0) { ink = css(document.documentElement, '--ink') || ink; red = css(document.documentElement, '--red') || red; }
+    if (frame++ % 30 === 0) {
+      const i2 = css(document.documentElement, '--ink') || ink, r2 = css(document.documentElement, '--red') || red;
+      if (i2 !== ink || r2 !== red) { ink = i2; red = r2; resetSprites(); }   // theme changed: old colours go
+    }
     const p = progress();
     const dp = p - lastP; lastP = p;
     vel += (dp * 60 - vel) * .15;                    // scroll speed, smoothed
@@ -333,28 +364,27 @@ function initTunnel() {
     ctx.clearRect(0, 0, W, H);
     const cx = W / 2, cy = H / 2, R = Math.max(W, H) * .55, f = 1.1;
     const warp = Math.min(1, Math.abs(vel) * 2.5);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.strokeStyle = ink; ctx.lineWidth = 1;                     // the tunnel walls: rings rushing past
     for (let i = 0; i < 14; i++) {
       const z = ((i * 2 - cam * 1) % 28 + 28) % 28 + .4, k = f / z;
       ctx.globalAlpha = Math.min(.14, (28 - z) / 120) * Math.min(1, z / 2);
       ctx.beginPath(); ctx.ellipse(cx, cy, R * k, R * k * .82, 0, 0, Math.PI * 2); ctx.stroke();
     }
-    const sorted = items.map(it => ({ it, z: ((it.z - cam) % DEPTH + DEPTH) % DEPTH + .35 })).sort((a, b) => b.z - a.z);
+    const live = LITE ? items.filter((_, i) => i % 2 === 0) : items;   // light mode: half the words
+    const sorted = live.map(it => ({ it, z: ((it.z - cam) % DEPTH + DEPTH) % DEPTH + .35 })).sort((a, b) => b.z - a.z);
     for (const { it, z } of sorted) {
       const k = f / z, x = cx + Math.cos(it.a) * R * it.r * k, y = cy + Math.sin(it.a) * R * it.r * k * .82;
       const size = Math.min(150, 30 * k * (W < 600 ? .7 : 1));
       if (size < 3) continue;
       const alpha = Math.min(1, (DEPTH - z) / 8) * Math.min(1, z / 1.2);
-      if (warp > .05) {                                // light streak toward the centre
+      if (warp > .05 && !LITE) {                       // light streak toward the centre
         const k2 = f / (z + warp * 1.6);
         ctx.strokeStyle = it.red ? red : ink; ctx.globalAlpha = alpha * .35 * warp; ctx.lineWidth = Math.max(1, size * .08);
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(cx + Math.cos(it.a) * R * it.r * k2, cy + Math.sin(it.a) * R * it.r * k2 * .82); ctx.stroke();
       }
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = it.red ? red : ink;
-      ctx.font = `800 ${size}px ${fam}`;
-      ctx.fillText(it.w, x, y);
+      const sp = sprite(it.w, it.red ? red : ink), sw = sp.w * size, sh = sp.h * size;
+      ctx.drawImage(sp.c, x - sw / 2, y - sh / 2, sw, sh);
     }
     ctx.globalAlpha = 1;
   };
@@ -478,15 +508,18 @@ function initMagnet() {
   });
 }
 
+// Endless CSS loops (ripples, equaliser bars, sheens) keep the browser restyling every frame even
+// when their block is far off screen. Pause each home-page block while it is out of view.
+function initPauseOffscreen() {
+  if (!('IntersectionObserver' in window)) return;
+  const blocks = [...document.querySelectorAll('#landing > :not(.aura)')];
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('anim-off', !e.isIntersecting)), { rootMargin: '120px 0px' });
+  blocks.forEach(el => io.observe(el));
+}
+
 export function initEffects() {
-  initAura();
-  initAsh();
-  initInk();
-  initTunnel();
-  initFlip();
-  initRing();
-  initPinch();
-  initDrop();
-  initCloseWipe();
-  initMagnet();
+  // each effect starts on its own: one failing (old browser) leaves the others and the page working
+  [initPauseOffscreen, initAura, initAsh, initInk, initTunnel, initFlip, initRing, initPinch, initDrop, initCloseWipe, initMagnet].forEach(fn => {
+    try { fn(); } catch (e) { console.error('[phoenix] effect failed:', fn.name, e); }
+  });
 }
