@@ -9,12 +9,12 @@
 import * as THREE from '../vendor/three/three.module.min.js';
 
 export const BOX = 280;            // css size of the canvas; mascot.js scales it with a transform
-const CAM_Y = 0.32, VIEW_H = 4.3;  // the camera frames 4.3 world units around y = 0.32
+const CAM_Y = 0.22, VIEW_H = 4.1;  // the camera frames 4.1 world units around y = 0.22
 const FEET_Y = -1.62;
 /** Where the feet touch the ground, as a fraction of the canvas height from the top. */
 export const FEET = 0.5 - (FEET_Y - CAM_Y) / VIEW_H;
 /** Where the head is, as a fraction of the canvas (for looking at the pointer and placing the bubble). */
-export const HEAD = { x: 0.5, y: 0.5 - (0.66 - CAM_Y) / VIEW_H, top: 0.5 - (1.6 - CAM_Y) / VIEW_H };
+export const HEAD = { x: 0.5, y: 0.5 - (0.8 - CAM_Y) / VIEW_H, top: 0.5 - (1.25 - CAM_Y) / VIEW_H };
 /** How long a screech lasts, in seconds (mascot.js times the sound to it). */
 export const SCREECH = 1.35;
 
@@ -177,179 +177,205 @@ export function createMascot(canvas, o) {
   const body = new THREE.Group();          // turns toward the pointer a little
   root.add(body); scene.add(root);
 
-  // torso: brown feathered body under a white shirt
-  const TC = new THREE.Vector3(0, -0.56, 0), TR = 0.64;
-  const torso = sphere(TR, mBrown, 48, 32); torso.position.copy(TC); torso.scale.set(1.02, 1.1, 0.9); body.add(torso);
-  const shirtGeo = new THREE.SphereGeometry(TR * 1.035, 48, 24, 0, Math.PI * 2, Math.PI * 0.2, Math.PI * 0.42);
-  const shirt = new THREE.Mesh(shirtGeo, mShirt); shirt.position.copy(TC); shirt.scale.set(1.02, 1.1, 0.9); body.add(shirt);
-  // red bands: collar and hem of the shirt
-  const ringAt = (theta, tube) => {
-    const r = TR * 1.035 * Math.sin(theta), y = TR * 1.035 * Math.cos(theta) * 1.1;
-    const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 12, 64), mRed);
-    m.rotation.x = Math.PI / 2; m.scale.set(1.02, 0.9, 1); m.position.set(TC.x, TC.y + y, TC.z); body.add(m);
+  // torso: a lean, deep-chested eagle body (a lathe profile: broad at the chest, tapering to the hips and
+  // up into the neck), under a fitted white shirt
+  const TZ = 0.86;                                             // front-to-back depth of the body
+  const PROF = [[-1.12, 0.0], [-1.06, 0.12], [-0.95, 0.2], [-0.78, 0.255], [-0.55, 0.31], [-0.3, 0.375], [-0.1, 0.415],
+    [0.04, 0.4], [0.14, 0.33], [0.22, 0.25], [0.3, 0.2]];
+  const rOf = y => {                                           // body radius at height y
+    for (let i = 1; i < PROF.length; i++) if (y <= PROF[i][0]) {
+      const [y0, r0] = PROF[i - 1], [y1, r1] = PROF[i]; return r0 + (r1 - r0) * (y - y0) / (y1 - y0);
+    }
+    return PROF[PROF.length - 1][1];
   };
-  ringAt(Math.PI * 0.2, 0.035); ringAt(Math.PI * 0.62, 0.04);
-  // the Phoenix mark on the chest: four red arcs, exactly the logo
+  const lathe = (y0, y1, grow) => {
+    const curve = new THREE.SplineCurve(PROF.map(([y, r]) => new THREE.Vector2(r, y)));
+    const pts = curve.getPoints(80).filter(p => p.y >= y0 && p.y <= y1).map(p => new THREE.Vector2(Math.max(p.x * grow, 1e-4), p.y));
+    return new THREE.LatheGeometry(pts, 48);
+  };
+  const torso = new THREE.Mesh(lathe(-2, 2, 1), mBrown); torso.scale.z = TZ; body.add(torso);
+  const shirt = new THREE.Mesh(lathe(-0.84, 0.17, 1.035), mShirt); shirt.scale.z = TZ; body.add(shirt);
+  // red bands: collar and hem of the shirt
+  const ringAt = (y, tube) => {
+    const m = new THREE.Mesh(new THREE.TorusGeometry(rOf(y) * 1.035, tube, 12, 64), mRed);
+    m.rotation.x = Math.PI / 2; m.scale.set(1, TZ, 1); m.position.set(0, y, 0); body.add(m);
+  };
+  ringAt(0.165, 0.026); ringAt(-0.83, 0.03);
+  // a red V at the neck, like the slide drawing's kit
   {
-    const S = 0.0042, mark = new THREE.Group();
+    const v = new THREE.Shape();
+    v.moveTo(-0.17, 0); v.lineTo(0, -0.2); v.lineTo(0.17, 0); v.lineTo(0.11, 0); v.lineTo(0, -0.12); v.lineTo(-0.11, 0); v.closePath();
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(v, { depth: 0.02, bevelEnabled: false }), mRed);
+    m.position.set(0, 0.18, rOf(0.12) * TZ * 1.035 - 0.004); m.rotation.x = -0.55; body.add(m);
+  }
+  // the Phoenix mark on the chest, on the wearer's left like a crest: four red arcs, exactly the logo
+  {
+    const S = 0.0028, mark = new THREE.Group();
     const band = (R, cx, a0, a1) => {
       const w = 12 * S, sh = new THREE.Shape();
       sh.absarc(0, 0, R * S + w / 2, a0, a1, false);
       sh.absarc(0, 0, R * S - w / 2, a1, a0, true);
-      const g = new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: false, curveSegments: 32 });
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 0.016, bevelEnabled: false, curveSegments: 32 });
       const m = new THREE.Mesh(g, mRed); m.position.x = cx; mark.add(m);
     };
     band(46, -48 * S, 0, Math.PI / 2); band(76, -48 * S, 0, Math.PI / 2);
     band(46, 48 * S, Math.PI / 2, Math.PI); band(76, 48 * S, Math.PI / 2, Math.PI);
-    mark.position.set(0, TC.y + 0.0, TR * 0.9 * 1.035 + 0.005); mark.rotation.x = -0.1;
+    const my = -0.42;
+    mark.position.set(0, my - 0.12, rOf(my) * TZ * 1.035 + 0.012); mark.rotation.x = 0.08;
     body.add(mark);
   }
-  // a brown feather ruff spilling over the collar, so head and body read as one bird
+
+  // neck: a real neck, slim and feathered, rising out of the collar
+  const neckCol = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.23, 0.42, 32, 1, true), mBrown);
+  neckCol.position.set(0, 0.34, 0.0); neckCol.rotation.x = 0.1; body.add(neckCol);
+  // a short ruff of brown feathers over the collar, so neck and body read as one bird
   const ruff = [];
-  for (let i = 0; i < 11; i++) {
-    const a = -Math.PI * 0.95 + (i / 10) * Math.PI * 1.9;   // around the neck, open at the back
+  for (let i = 0; i < 9; i++) {
+    const a = -Math.PI * 0.85 + (i / 8) * Math.PI * 1.7;
     const pv = new THREE.Group();
-    pv.position.set(Math.sin(a) * 0.3, 0.12, Math.cos(a) * 0.26);
-    orient(pv, new THREE.Vector3(Math.sin(a) * 0.7, -1, Math.cos(a) * 0.7));
-    addFeather(pv, 0.36, 0.17, 0, 0.45, 'ruff', 0.62);
+    pv.position.set(Math.sin(a) * 0.21, 0.22, Math.cos(a) * 0.19);
+    orient(pv, new THREE.Vector3(Math.sin(a) * 0.5, -1, Math.cos(a) * 0.5));
+    addFeather(pv, 0.22, 0.09, 0, 0.45, 'ruff', 0.55);
     body.add(pv); ruff.push(pv);
   }
 
-  // head: golden crown and nape over a brown face, slightly long front to back like a real eagle's
-  const neck = new THREE.Group(); neck.position.set(0, 0.06, 0.04); body.add(neck);
-  const HC = new THREE.Vector3(0, 0.6, 0), HR = 0.7;
+  // head: smaller than the body, long front to back with a flat crown, golden crown and nape over a brown face
+  const neck = new THREE.Group(); neck.position.set(0, 0.46, 0.04); body.add(neck);
+  const upperNeck = sphere(0.19, mBrown, 28, 20); upperNeck.scale.set(1, 1.4, 1.05); upperNeck.position.set(0, 0.06, -0.03); neck.add(upperNeck);
+  const HC = new THREE.Vector3(0, 0.3, 0.06), HR = 0.37, HS = new THREE.Vector3(0.86, 0.84, 1.2);
   const headGeo = new THREE.SphereGeometry(HR, 56, 40);
   {
-    const n = headGeo.attributes.normal;
+    const p = headGeo.attributes.position, n = headGeo.attributes.normal;
+    for (let i = 0; i < p.count; i++) {                         // flatten the crown a little, fill out the back of the head
+      const y = p.getY(i), z = p.getZ(i);
+      if (y > 0) p.setY(i, y * (1 - 0.18 * (y / HR) * (y / HR)));
+      if (z < 0 && y > -0.1) p.setZ(i, z * 1.08);
+    }
+    headGeo.computeVertexNormals();
     const ht = new Float32Array(n.count);
-    for (let i = 0; i < n.count; i++) ht[i] = smooth(-0.35, 0.35, n.getY(i) * 0.9 - n.getZ(i) * 0.6 + Math.abs(n.getX(i)) * 0.25);  // 0 face .. 1 crown/nape
+    for (let i = 0; i < n.count; i++) ht[i] = smooth(-0.05, 0.6, n.getY(i) * 0.85 - n.getZ(i) * 0.65);  // 0 face .. 1 crown/nape
     headGeo.setAttribute('t', new THREE.BufferAttribute(ht, 1));
     headGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n.count * 3), 3));
   }
-  const head = new THREE.Mesh(headGeo, mHead); head.position.copy(HC); head.scale.set(1, 0.84, 1.1); neck.add(head);
-  const onHead = (x, y, z, out = 0) => new THREE.Vector3(x, y, z).normalize().multiplyScalar(HR + out).add(HC);
+  const head = new THREE.Mesh(headGeo, mHead); head.position.copy(HC); head.scale.copy(HS); neck.add(head);
+  const onHead = (x, y, z, out = 0) => new THREE.Vector3(x, y, z).normalize().multiplyScalar(HR + out).multiply(HS).add(HC);
 
-  // eyes: deep-set under the brow, amber iris, pupils that follow the pointer, lids low for the eagle stare
+  // eyes: small, set on the sides of the head and looking forward past the beak, under a heavy dark brow
   const eyes = [];
-  const ER = 0.19;
+  const ER = 0.078;
   for (const s of [-1, 1]) {
-    const dir = new THREE.Vector3(s * 0.4, 0.1, 0.91).normalize();
+    const dir = new THREE.Vector3(s * 0.66, 0.22, 0.62).normalize();
     const g = new THREE.Group();
-    g.position.copy(onHead(dir.x, dir.y, dir.z, -ER * 0.66));
-    g.quaternion.setFromUnitVectors(Z, dir);
-    const sclera = sphere(ER, mSclera, 32, 24); g.add(sclera);
+    g.position.copy(onHead(dir.x, dir.y, dir.z, -ER * 0.55));
+    g.quaternion.setFromUnitVectors(Z, new THREE.Vector3(s * 0.55, 0.05, 0.84).normalize());
+    const sclera = sphere(ER, mIris, 28, 20); g.add(sclera);
     const gaze = new THREE.Group(); g.add(gaze);
-    const iris = sphere(ER * 0.66, mIris, 28, 20); iris.scale.set(1, 1, 0.42); iris.position.z = ER * 0.74; gaze.add(iris);
-    const pupil = sphere(ER * 0.34, mPupil, 24, 16); pupil.scale.set(1, 1, 0.4); pupil.position.z = ER * 0.95; gaze.add(pupil);
-    const shine = sphere(ER * 0.12, mShine, 12, 8); shine.position.set(ER * 0.22, ER * 0.24, ER * 1.04); gaze.add(shine);
-    // upper lid: the top cap of a slightly bigger sphere, tilted down toward the beak
-    const lid = new THREE.Mesh(new THREE.SphereGeometry(ER * 1.08, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mBrow);
-    const lidPivot = new THREE.Group(); lidPivot.rotation.z = s * -0.42; lidPivot.add(lid); g.add(lidPivot);
+    const pupil = sphere(ER * 0.52, mPupil, 24, 16); pupil.scale.set(1, 1, 0.4); pupil.position.z = ER * 0.8; gaze.add(pupil);
+    const shine = sphere(ER * 0.16, mShine, 12, 8); shine.position.set(ER * 0.25, ER * 0.3, ER * 0.98); gaze.add(shine);
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(ER * 1.12, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), mBrow);
+    const lidPivot = new THREE.Group(); lidPivot.rotation.z = s * -0.3; lidPivot.add(lid); g.add(lidPivot);
     neck.add(g);
-    // brow: the bony ridge over each eye that makes an eagle look fierce, lower at the inner end
-    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.34, 8, 18), mBrow);
-    brow.scale.set(1, 1, 0.75);
-    const bdir = new THREE.Vector3(s * 0.38, 0.33, 0.87).normalize();
-    brow.position.copy(onHead(bdir.x, bdir.y, bdir.z, 0.0));
+    // brow: the bony shelf over the eye that gives an eagle its stare, running forward and down toward the beak
+    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.22, 8, 16), mBrow);
+    brow.scale.set(1, 1, 0.6);
+    const bdir = new THREE.Vector3(s * 0.6, 0.42, 0.62).normalize();
+    brow.position.copy(onHead(bdir.x, bdir.y, bdir.z, -0.012));
     brow.quaternion.setFromUnitVectors(Z, bdir);
-    brow.rotateZ(Math.PI / 2 + s * 0.42);
+    brow.rotateZ(s * 1.05);
     neck.add(brow);
     eyes.push({ g, gaze, lid, brow, s });
   }
 
-  // beak: a big hooked beak on a yellow cere, a smaller lower mandible, yellow gape running back under the eye
-  const beakBase = onHead(0, -0.1, 1, -0.26);
+  // beak: a long, deep, hooked beak on a yellow cere, a slim lower mandible, a yellow gape running back to the eye
+  const beakBase = onHead(0, -0.05, 1, -0.05);
   const beak = new THREE.Group(); beak.position.copy(beakBase); neck.add(beak);
-  const beakUpGeo = hookGeo(0.82, 0.2, 0.27, -0.05, 2.15, 2.2), beakLoGeo = hookGeo(0.4, 0.15, 0.1, 0.3, 0.6, 1);
+  const beakUpGeo = hookGeo(0.5, 0.095, 0.165, -0.12, 2.35, 2.4), beakLoGeo = hookGeo(0.22, 0.065, 0.045, 0.18, 0.4, 1);
   const upper = new THREE.Mesh(beakUpGeo, mBeak);
-  upper.position.set(0, 0.05, -0.02); beak.add(upper);
-  const lowerPivot = new THREE.Group(); lowerPivot.position.set(0, -0.12, 0.02); beak.add(lowerPivot);
+  upper.position.set(0, 0.04, -0.02); beak.add(upper);
+  const lowerPivot = new THREE.Group(); lowerPivot.position.set(0, -0.06, 0.0); beak.add(lowerPivot);
   const lower = new THREE.Mesh(beakLoGeo, mBeak); lowerPivot.add(lower);
-  // inside of the mouth: only seen when it screeches
-  const mouth = sphere(0.15, mMouth, 20, 14); mouth.scale.set(1, 0.5, 1.2); mouth.position.set(0, -0.06, 0.1); beak.add(mouth);
-  const cere = sphere(0.27, mCere, 28, 18); cere.scale.set(1.0, 0.7, 0.8); cere.position.set(0, 0.08, 0.06); beak.add(cere);
+  const mouth = sphere(0.07, mMouth, 20, 14); mouth.scale.set(1, 0.5, 1.4); mouth.position.set(0, -0.03, 0.05); beak.add(mouth);
+  const cere = sphere(0.12, mCere, 28, 18); cere.scale.set(0.85, 0.75, 0.75); cere.position.set(0, 0.06, 0.0); beak.add(cere);
   for (const s of [-1, 1]) {
-    const gape = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.24, 6, 12), mCere);
-    gape.position.set(s * 0.19, -0.06, -0.08); gape.rotation.set(0, s * 0.95, Math.PI / 2 + s * 0.12); beak.add(gape);
+    const gape = new THREE.Mesh(new THREE.CapsuleGeometry(0.02, 0.15, 6, 12), mCere);
+    gape.position.set(s * 0.085, -0.035, -0.07); gape.rotation.set(0, s * 0.62, Math.PI / 2 + s * 0.1); beak.add(gape);
   }
 
-  // hackles: the long pointed golden feathers on the back of an eagle's head and neck
+  // hackles: the long pointed golden feathers down the back and sides of an eagle's head and neck
   const hackles = [];
-  [[0, 0.55, -0.85, 0.5], [-0.35, 0.45, -0.85, 0.46], [0.35, 0.45, -0.85, 0.46], [-0.62, 0.2, -0.75, 0.42], [0.62, 0.2, -0.75, 0.42],
-    [-0.25, 0.05, -1, 0.52], [0.25, 0.05, -1, 0.52], [0, -0.25, -1, 0.5], [-0.7, -0.15, -0.7, 0.38], [0.7, -0.15, -0.7, 0.38]].forEach(([x, y, z, len], i) => {
-    const pv = new THREE.Group(); pv.position.copy(onHead(x, y, z, -0.1));
-    const d = new THREE.Vector3(x * 0.5, -0.55 + y * 0.3, -1).normalize();
+  [[0, 0.6, -0.8, 0.3], [-0.35, 0.45, -0.85, 0.3], [0.35, 0.45, -0.85, 0.3], [-0.6, 0.15, -0.78, 0.28], [0.6, 0.15, -0.78, 0.28],
+    [-0.22, 0.05, -1, 0.38], [0.22, 0.05, -1, 0.38], [0, -0.3, -1, 0.4], [-0.68, -0.25, -0.7, 0.3], [0.68, -0.25, -0.7, 0.3],
+    [-0.3, -0.55, -0.8, 0.34], [0.3, -0.55, -0.8, 0.34]].forEach(([x, y, z, len]) => {
+    const pv = new THREE.Group(); pv.position.copy(onHead(x, y, z, -0.05));
+    const d = new THREE.Vector3(x * 0.35, -0.85 + y * 0.2, -0.55).normalize();
     orient(pv, d); pv.userData.q = pv.quaternion.clone(); pv.userData.x = x;
-    addFeather(pv, len, 0.14, x * 0.25, 0.4, 'nape', 0.45);
+    addFeather(pv, len, 0.075, x * 0.2, 0.4, 'nape', 0.4);
     neck.add(pv); hackles.push(pv);
   });
-  // side hackles: golden feathers swept back past the cheeks, the windswept eagle silhouette from the front
-  for (const sd of [-1, 1]) {
-    [[0.9, 0.25, -0.3, 0.46], [0.95, -0.05, -0.25, 0.5], [0.85, -0.35, -0.2, 0.42], [0.7, 0.5, -0.45, 0.4]].forEach(([x, y, z, len]) => {
-      const pv = new THREE.Group(); pv.position.copy(onHead(sd * x, y, z, -0.1));
-      orient(pv, new THREE.Vector3(sd * 0.8, -0.25 + y * 0.35, -0.65));
-      pv.userData.q = pv.quaternion.clone(); pv.userData.x = sd * x;
-      addFeather(pv, len, 0.13, sd * 0.25, 0.4, 'nape', 0.45);
-      neck.add(pv); hackles.push(pv);
-    });
-  }
 
-  // wings: a brown arm, coverts, then the long primaries spread like fingers (an eagle's slotted wingtip)
+  // wings: long and folded along the body at rest, a feathered upper wing, coverts, then the long primaries
+  // that spread like fingers (an eagle's slotted wingtip) when it waves, cheers or screeches
   const arms = [-1, 1].map(s => {
-    const sh = new THREE.Group(); sh.position.set(s * 0.62, -0.16, 0.0); body.add(sh);
-    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.34, 8, 20), mBrown); upperArm.position.y = -0.22; upperArm.scale.set(1, 1, 0.8); sh.add(upperArm);
-    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.035, 10, 32), mShirt); cuff.rotation.x = Math.PI / 2; cuff.position.y = -0.03; sh.add(cuff);
-    const hand = new THREE.Group(); hand.position.y = -0.44; sh.add(hand);
-    // coverts: short, broad, lighter
-    [[-0.3, 0.3], [0, 0.34], [0.3, 0.3]].forEach(([a, len]) => {
-      const pv = new THREE.Group(); pv.rotation.z = Math.PI + a * s; pv.position.z = 0.03; hand.add(pv);
-      addFeather(pv, len * 1.15, 0.15, 0, 0.4, 'covert', 0.55);
+    const sh = new THREE.Group(); sh.position.set(s * 0.36, -0.02, -0.04); body.add(sh);
+    const upperArm = sphere(0.13, mBrown, 28, 20); upperArm.scale.set(0.75, 2.0, 0.85); upperArm.position.y = -0.2; sh.add(upperArm);
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.022, 10, 32), mShirt); cuff.rotation.x = Math.PI / 2; cuff.position.y = -0.05; cuff.scale.set(1, 0.85, 1); sh.add(cuff);
+    // lesser coverts down the upper wing
+    for (let k = 0; k < 3; k++) {
+      const pv = new THREE.Group(); pv.position.set(s * 0.02, -0.08 - k * 0.1, 0.06 - k * 0.01); pv.rotation.z = Math.PI + s * 0.05; sh.add(pv);
+      addFeather(pv, 0.28, 0.1, 0, 0.35, 'covert', 0.5);
+    }
+    const hand = new THREE.Group(); hand.position.y = -0.4; sh.add(hand);
+    const secs = [];
+    // secondaries: the broad inner flight feathers
+    [[-0.62, 0.42], [-0.5, 0.48], [-0.38, 0.53], [-0.26, 0.57], [-0.14, 0.6]].forEach(([a, len]) => {
+      const pv = new THREE.Group(); pv.rotation.z = Math.PI + a * s; pv.position.z = 0.015; hand.add(pv);
+      addFeather(pv, len, 0.1, 0, 0.3, 'covert', 0.5);
+      secs.push({ pv, a });
     });
     // primaries: five long dark-tipped feathers
-    const fingers = [[-0.55, 0.5], [-0.25, 0.6], [0.05, 0.66], [0.33, 0.6], [0.6, 0.5]].map(([a, len]) => {
+    const fingers = [[-0.05, 0.72], [0.06, 0.8], [0.17, 0.84], [0.28, 0.8], [0.39, 0.7]].map(([a, len]) => {
       const pv = new THREE.Group(); pv.rotation.z = Math.PI + a * s; hand.add(pv);
-      addFeather(pv, len, 0.125, -0.1 * s, 0.32, 'wing', 0.5);
+      addFeather(pv, len, 0.075, -0.08 * s, 0.3, 'wing', 0.45);
       return { pv, a };
     });
-    return { sh, hand, fingers, s };
+    return { sh, hand, fingers, secs, s };
   });
 
-  // tail: a fan of broad brown feathers with a pale band and dark tips
-  const tail = new THREE.Group(); tail.position.set(0, -0.98, -0.42); body.add(tail);
+  // tail: a long, narrow fan of brown feathers with a pale band and dark tips
+  const tail = new THREE.Group(); tail.position.set(0, -0.92, -0.2); body.add(tail);
   const tailBits = [];
   for (let i = 0; i < 7; i++) {
-    const a = (i - 3) * 0.2;
+    const a = (i - 3) * 0.11;
     const pv = new THREE.Group();
-    const d = new THREE.Vector3(Math.sin(a) * 0.9, -0.85, -0.75).normalize();
+    const d = new THREE.Vector3(Math.sin(a) * 0.9, -0.9, -0.55).normalize();
     orient(pv, d); pv.userData.q = pv.quaternion.clone();
     tail.add(pv);
-    addFeather(pv, 0.85 - Math.abs(i - 3) * 0.05, 0.2, a * 0.2, 0.3, 'tail', 0.5);
+    addFeather(pv, 0.78 - Math.abs(i - 3) * 0.04, 0.11, a * 0.2, 0.3, 'tail', 0.5);
     tailBits.push({ pv, i });
   }
 
-  // legs: feathered trousers, short yellow shins, big feet with curved black talons
+  // legs: slim feathered trousers, longer yellow shins, feet with curved black talons
   const legs = [-1, 1].map(s => {
-    const lg = new THREE.Group(); lg.position.set(s * 0.28, -1.08, 0.05); body.add(lg);
-    const thigh = sphere(0.2, mBrown, 24, 18); thigh.scale.set(1, 1.15, 1); thigh.position.y = 0.02; lg.add(thigh);
-    for (const [x, z] of [[-0.12, 0.08], [0, 0.14], [0.12, 0.08], [0, -0.06]]) {
-      const pv = new THREE.Group(); pv.position.set(x, -0.04, z);
-      orient(pv, new THREE.Vector3(x * 2, -1, z * 1.5));
-      addFeather(pv, 0.26, 0.09, 0, 0.5, 'trouser', 0.5);
+    const lg = new THREE.Group(); lg.position.set(s * 0.17, -1.0, 0.04); body.add(lg);
+    const thigh = sphere(0.13, mBrown, 24, 18); thigh.scale.set(1.1, 1.75, 1.05); thigh.position.y = -0.1; lg.add(thigh);
+    for (const [x, z] of [[-0.07, 0.06], [0, 0.1], [0.07, 0.06], [0, -0.04]]) {
+      const pv = new THREE.Group(); pv.position.set(x, -0.2, z);
+      orient(pv, new THREE.Vector3(x * 1.5, -1, z * 1.2));
+      addFeather(pv, 0.2, 0.06, 0, 0.5, 'trouser', 0.5);
       lg.add(pv);
     }
-    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.16, 6, 14), mFoot); shin.position.y = -0.27; lg.add(shin);
-    const foot = new THREE.Group(); foot.position.set(0, FEET_Y + 1.08 + 0.06, 0.04); lg.add(foot);
-    for (const a of [-0.55, 0, 0.55, Math.PI]) {
-      const len = a === Math.PI ? 0.14 : 0.24;
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.2, 6, 14), mFoot); shin.position.y = -0.4; lg.add(shin);
+    const foot = new THREE.Group(); foot.position.set(0, FEET_Y + 1.0 + 0.04, 0.03); lg.add(foot);
+    for (const a of [-0.5, 0, 0.5, Math.PI]) {
+      const len = a === Math.PI ? 0.1 : 0.17;
       const toe = new THREE.Group(); toe.rotation.y = a + s * 0.1; foot.add(toe);
-      const seg = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, len, 6, 12), mFoot);
+      const seg = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, len, 6, 12), mFoot);
       seg.rotation.x = Math.PI / 2; seg.position.z = len / 2 + 0.02; toe.add(seg);
-      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.17, 12), mTalon);
-      claw.rotation.x = Math.PI / 2 + 0.85; claw.position.set(0, -0.03, len + 0.11); toe.add(claw);
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.12, 12), mTalon);
+      claw.rotation.x = Math.PI / 2 + 0.85; claw.position.set(0, -0.02, len + 0.08); toe.add(claw);
     }
     return lg;
   });
-
   // ground shadow
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: shadowTex(), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, FEET_Y, 0.15); scene.add(shadow);
@@ -461,7 +487,7 @@ export function createMascot(canvas, o) {
     st.lookNow.x = damp(st.lookNow.x, st.look.x + st.snap * 0.4, 11, dt);
     st.lookNow.y = damp(st.lookNow.y, st.look.y, 9, dt);
     const lx = st.lookNow.x, ly = st.lookNow.y;
-    neck.rotation.y = lx * 0.62 * (1 - scream) + scream * 0.62 * st.screamSide + Math.sin(t * 60) * rasp * 0.03;
+    neck.rotation.y = (lx * 0.62 + st.faceNow * 0.45 + (1 - Math.abs(st.faceNow)) * 0.38) * (1 - scream) + scream * 0.62 * st.screamSide + Math.sin(t * 60) * rasp * 0.03;
     neck.rotation.x = ly * 0.3 * (1 - scream) - scream * 0.26 + crouch * 0.25;
     neck.rotation.z = -lx * 0.1 + Math.sin(t * 0.8) * 0.03 + Math.sin(t * 47) * rasp * 0.025;
     st.faceNow = damp(st.faceNow, st.facing, 2.5, dt);
@@ -470,10 +496,10 @@ export function createMascot(canvas, o) {
 
     // idle: breathing and a slow weight shift
     const br = Math.sin(t * 2.2);
-    torso.scale.y = 1.1 + br * 0.012; shirt.scale.y = 1.1 + br * 0.012;
+    torso.scale.x = 1 + br * 0.01; shirt.scale.x = 1 + br * 0.01;
     body.rotation.z = Math.sin(t * 0.9) * 0.022;
     body.rotation.x = crouch * 0.12 - scream * 0.12;
-    neck.position.y = 0.06 + br * 0.01 + scream * 0.06;
+    neck.position.y = 0.46 + br * 0.008 + scream * 0.05;
 
     // blink: the lid sweeps down; it narrows its eyes to screech
     if (t > st.blinkAt) { st.blink = 0.0001; st.blinkAt = t + 2.4 + Math.random() * 3.4; if (Math.random() < 0.18) st.blinkAt = t + 0.3; }
@@ -507,14 +533,15 @@ export function createMascot(canvas, o) {
     if (t > st.ruffleAt && st.wave < 0 && st.hop < 0 && st.scream < 0) { st.ruffle = 0; st.ruffleAt = t + 9 + Math.random() * 8; }
     let ruffle = 0;
     if (st.ruffle >= 0) { st.ruffle += dt / 0.9; ruffle = Math.sin(st.ruffle * Math.PI); if (st.ruffle >= 1) st.ruffle = -1; }
-    arms.forEach(({ sh, hand, fingers, s }) => {
+    arms.forEach(({ sh, hand, fingers, secs, s }) => {
       const waving = s > 0 ? wave : 0;
-      const z = 0.2 + ruffle * 0.14 + flap * 2.1 + waving * 2.35 + cheer * 2.1 + scream * 1.75 - crouch * 0.1;
+      const z = 0.06 + ruffle * 0.12 + flap * 2.1 + waving * 2.35 + cheer * 2.1 + scream * 1.75 - crouch * 0.1;
       sh.rotation.z = s * z;
-      sh.rotation.x = -0.1 - waving * 0.25 - cheer * 0.15 + flap * 0.25 - scream * 0.35;
+      sh.rotation.x = 0.16 - waving * 0.25 - cheer * 0.15 + flap * 0.25 - scream * 0.35;
       hand.rotation.z = s * (waving * Math.sin(t * 13) * 0.45 + scream * Math.sin(t * 38) * 0.06);
-      const spread = 1 + (waving + cheer) * 0.6 + flap * 0.5 + scream * 0.9;
+      const spread = 0.35 + (waving + cheer) * 1.1 + flap * 0.9 + scream * 1.25;
       fingers.forEach(({ pv, a }) => { pv.rotation.z = Math.PI + a * s * spread; });
+      secs.forEach(({ pv, a }) => { pv.rotation.z = Math.PI + a * s * (0.3 + (spread - 0.35) * 0.9); });
     });
 
     // beak: a little open when it waves or cheers, wide open to screech
@@ -564,8 +591,8 @@ export function createMascot(canvas, o) {
     fg.attributes.aSize.needsUpdate = true; fg.attributes.aColor.needsUpdate = true;
   }
 
-  const chest = () => body.localToWorld(new THREE.Vector3(0, -0.2, 0.5));
-  const nape = () => head.localToWorld(new THREE.Vector3(0, 0.3, -0.5));
+  const chest = () => body.localToWorld(new THREE.Vector3(0, -0.2, 0.32));
+  const nape = () => head.localToWorld(new THREE.Vector3(0, 0.15, -0.3));
 
   return {
     /** Advance the animation by dt seconds and draw. */
