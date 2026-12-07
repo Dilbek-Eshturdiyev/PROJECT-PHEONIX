@@ -32,7 +32,7 @@ Two-way on one screen, in the browser, with Uzbek as an output language: Russian
 
 ## Brand Commitments
 - Name: Phoenix. Logo: the four-arc mark in `frontend/assets/logo.svg`.
-- Fonts: Golos Text (text) and Geologica (display), self-hosted, SIL OFL.
+- Font: Onest for headings and text, self-hosted, SIL OFL.
 - 2026-11-25 redesign brief from the owner (binding): white and red; animated landing; no skeleton or wireframe hands anywhere; the hero is real footage of two people signing "Welcome" with the localized caption under it; the whole site in Uzbek, Russian and English with a switch that changes every section; an Apple-style bottom dock with a liquid-glass look; a scroll-driven storyboard.
 - Voice: plain, friendly, concrete. No "it's not X, it's Y" constructions, no hype.
 
