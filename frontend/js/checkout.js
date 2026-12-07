@@ -211,14 +211,15 @@ export function initCheckout() {
         const r = await api.redeemVoucher(code);
         setAuth({ ...getAuth(), user: r.user });
       } catch (e) {
-        const msg = e?.body?.detail || e?.message || '';
-        vErr = ['co.vBad']; paintMsgs(); return false;
+        vErr = [e?.code === 'voucher_used' ? 'co.vUsed' : e?.code === 'plan_already' ? 'co.vHave' : 'co.vBad'];
+        paintMsgs(); return false;
       }
     } else {
       // Local email account or guest: local-only Pro (no badge)
       try { activatePro({ voucher: code, period }); }
       catch (e) {
         if (e instanceof AuthError && e.code === 'signin') { needSignIn(); return false; }
+        if (e instanceof AuthError && e.code === 'server') { vErr = ['co.vServer']; paintMsgs(); return false; }
         if (e instanceof AuthError && e.code === 'voucher') { vErr = ['co.vBad']; paintMsgs(); return false; }
         throw e;
       }
