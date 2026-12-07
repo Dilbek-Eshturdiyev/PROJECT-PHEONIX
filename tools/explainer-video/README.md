@@ -1,21 +1,9 @@
-# Sayt tushuntiruvchi video (Sozlamalar bo'limida)
+# Phoenix video (8,7 s)
 
-8,7 soniyalik tez motion-graphics video, 1080p 120 fps, ovozi bilan. Har bir kesish va yozuv zarbasi `sfx/sfx.wav` dagi ovoz zarbalariga mos (0.34, 1.10, 1.30 ... 7.21 soniya). Logotip yo'q. Uslub: Unbounded + Playfair kursiv, uch rang (kobalt, olov, limon) teng ishlatiladi; har bir harf o'z zarbasida kinetik tushadi, RGB-split, 6 kadrli motion blur, bars / iris / slice o'tishlari. Elementlar 80% masshtabda, atrofida bo'sh joy bor.
+Canvas-2D, deterministik: `scene.js` har kadrni `t` vaqtidan chizadi, `render.js` (Playwright) kadrlarni saqlaydi, `build.sh` ffmpeg bilan 1080p120 mp4 yig'adi va `sfx/sfx.wav` ovozini qo'shadi.
 
-Tayyor fayllar: `frontend/assets/explainer/` (sayt Sozlamalar bo'limida ko'rsatadi).
+    export NODE_PATH=$(npm root -g)
+    ./build.sh 4        # 4 ta parallel worker
+    node render.js stills /tmp/st 0.6 2.6 5.6   # alohida kadrlarni ko'rish
 
-## Sahnalar
-
-1. QO'L (0-1.1 s), 2. GAPIRADI + so'z stikerlari, 3. KAMERA KO'RADI (haqiqiy imo-ishora qiluvchi, Slovo, CC BY-SA 4.0), 4. Ikki kishi, bitta suhbat, 5. o'nta til to'lib keladi (riser), 6. 10, 7. SINAB KO'R va sayt manzili.
-
-## Qayta yig'ish
-
-Kerak: Node.js + Playwright (Chromium), ffmpeg.
-
-```bash
-cd tools/explainer-video
-./build.sh 4        # 4 parallel jarayon; natija out/ papkada
-node render.js stills papka 1.7 3 6   # alohida soniyalarni tekshirish
-```
-
-Boshqa ovoz uchun `sfx/sfx.wav` ni almashtiring va `scene.js` dagi `HITS` / `CUTS` ro'yxatini yangi zarba vaqtlariga moslang. Chizish vositalari `../motion-video/engine.js` dan olinadi.
+Natija `out/` papkasida (git'da yo'q). Shrift: Onest (`frontend/fonts`). Ranglar: oq + qizil.

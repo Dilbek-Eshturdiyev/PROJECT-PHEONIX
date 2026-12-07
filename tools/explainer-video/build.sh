@@ -5,7 +5,6 @@ cd "$(dirname "$0")"
 WK=${1:-4}; FPS=120
 export NODE_PATH=${NODE_PATH:-$(npm root -g)}
 mkdir -p frames out
-[ -f frames/s150.jpg ] || ffmpeg -loglevel error -y -i ../../frontend/assets/res/slovo-demo.mp4 -vf "crop=480:356:0:0" -q:v 2 frames/s%03d.jpg
 node render.js cues out/cues.json
 N=$(node -e "console.log(Math.round(require('./out/cues.json').duration*$FPS))")
 mkdir -p fr
@@ -17,6 +16,6 @@ ffmpeg -y -hide_banner -loglevel error -framerate $FPS -i fr/f%06d.jpg -i sfx/sf
   -c:a aac -b:a 160k -movflags +faststart out/phoenix-explainer.mp4
 ffmpeg -y -hide_banner -loglevel error -i out/phoenix-explainer.mp4 -vf "fps=60,scale=1280:-2" -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -tune animation \
   -c:a aac -b:a 128k -movflags +faststart out/phoenix-explainer-720p.mp4
-ffmpeg -y -hide_banner -loglevel error -i fr/f$(printf %06d $((FPS*7+60))).jpg -vf scale=1280:-2 -q:v 4 out/phoenix-explainer-poster.jpg
+ffmpeg -y -hide_banner -loglevel error -i fr/f$(printf %06d $((FPS*4+72))).jpg -vf scale=1280:-2 -q:v 4 out/phoenix-explainer-poster.jpg
 rm -rf fr
 ls -la out/
