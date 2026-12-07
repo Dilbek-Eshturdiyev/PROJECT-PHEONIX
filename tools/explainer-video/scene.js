@@ -88,7 +88,7 @@ function browser(ctx, x, y, w, h, o = {}) {
   ctx.fillStyle = dark ? C.dark : C.sunk; ctx.fillRect(x, y, w, 56);
   ['#e6dcdb', '#e6dcdb', '#e6dcdb'].forEach((c, i) => { ctx.beginPath(); ctx.arc(x + 30 + i * 24, y + 28, 7, 0, 7); ctx.fillStyle = dark ? '#3a2b2a' : c; ctx.fill(); });
   card(ctx, x + 120, y + 13, Math.min(520, w - 240), 30, 15, dark ? C.darkRaised : C.white, null);
-  txt(ctx, o.url || 'project-pheonix-ruby.vercel.app', x + 140, y + 34, { size: 16, weight: 500, fam: SANS, color: dark ? C.darkMuted : C.muted });
+  txt(ctx, o.url || 'phoenix-imo.vercel.app', x + 140, y + 34, { size: 16, weight: 500, fam: SANS, color: dark ? C.darkMuted : C.muted });
   ctx.restore();
 }
 function slovoFrame(t, loop = true) { const n = SLOVO.length; let i = Math.floor(t * 30); i = loop ? ((i % n) + n) % n : clamp(i, 0, n - 1); return SLOVO[i]; }
@@ -779,7 +779,7 @@ function s11(ctx, lt) {
   alpha(ctx, inn(lt, 2.0, 0.6), () => {
     ctx.fillStyle = C.red; ctx.fillRect(W / 2 - 330, 600, 660 * inn(lt, 2.0, 0.9), 5);
   });
-  typed(ctx, 'project-pheonix-ruby.vercel.app', W / 2, 700, lt, 2.4, 26, { size: 40, weight: 600, fam: SANS, color: C.ink, align: 'center', caret: C.red, noCaret: lt > 5 });
+  typed(ctx, 'phoenix-imo.vercel.app', W / 2, 700, lt, 2.4, 26, { size: 40, weight: 600, fam: SANS, color: C.ink, align: 'center', caret: C.red, noCaret: lt > 5 });
   alpha(ctx, inn(lt, 3.6, 0.8), () => txt(ctx, 'Imo-ishora tilida gaplashadiganlar va eshitadiganlar uchun bitta ekran.', W / 2, 800, { size: 28, weight: 500, fam: SANS, color: C.muted, align: 'center' }));
   // fade to white at the very end
   alpha(ctx, prog(lt, 6.4, 7.0), () => bg(ctx, C.white));

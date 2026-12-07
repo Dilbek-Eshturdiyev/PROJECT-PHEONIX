@@ -8,7 +8,7 @@ const { app, BrowserWindow, Menu, session, shell, systemPreferences, screen } = 
 const fs = require('node:fs');
 const path = require('node:path');
 
-const SITE = new URL(process.env.PHOENIX_URL || 'https://project-pheonix-ruby.vercel.app/');
+const SITE = new URL(process.env.PHOENIX_URL || 'https://phoenix-imo.vercel.app/');
 
 // Pages the window may show itself. Everything else opens in the normal browser.
 function inApp(raw) {

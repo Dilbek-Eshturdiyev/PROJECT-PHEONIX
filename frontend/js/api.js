@@ -33,7 +33,7 @@ export function newClientId() {
 let siteApi = '';
 // The Android app carries a copy of the site, so its own server.json goes stale when the server moves.
 // It asks the live website for the current one first and falls back to the copy when offline.
-const LIVE_SITE = 'https://project-pheonix-ruby.vercel.app';
+const LIVE_SITE = 'https://phoenix-imo.vercel.app';
 const getJson = url => fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
 function readServerJson() {
   const local = () => getJson('server.json').catch(() => ({}));

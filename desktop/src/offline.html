@@ -47,7 +47,7 @@
   document.getElementById('h').textContent = h;
   document.getElementById('p').textContent = p;
   document.getElementById('b').textContent = b;
-  const to = new URLSearchParams(location.search).get('to') || 'https://project-pheonix-ruby.vercel.app/';
+  const to = new URLSearchParams(location.search).get('to') || 'https://phoenix-imo.vercel.app/';
   const go = () => { document.getElementById('s').textContent = s; location.href = to; };
   document.getElementById('b').addEventListener('click', go);
   addEventListener('online', go);

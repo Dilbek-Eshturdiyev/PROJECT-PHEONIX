@@ -52,5 +52,18 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path((?!server\\.json$).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "project-pheonix-ruby.vercel.app"
+        }
+      ],
+      "destination": "https://phoenix-imo.vercel.app/:path",
+      "permanent": false
+    }
   ]
 }

@@ -1,6 +1,6 @@
 # Phoenix kompyuter ilovasi
 
-Windows, macOS va Linux uchun. Ilova Phoenix saytini (https://project-pheonix-ruby.vercel.app/) o'z oynasida ochadi:
+Windows, macOS va Linux uchun. Ilova Phoenix saytini (https://phoenix-imo.vercel.app/) o'z oynasida ochadi:
 sayt yangilansa ilova ham o'zi yangilanadi, qayta o'rnatish shart emas.
 
 ## Nega Electron

@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "description": "Phoenix imo-ishora tarjimoni: Windows, macOS va Linux uchun kompyuter ilovasi",
   "author": "Phoenix",
-  "homepage": "https://project-pheonix-ruby.vercel.app/",
+  "homepage": "https://phoenix-imo.vercel.app/",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
