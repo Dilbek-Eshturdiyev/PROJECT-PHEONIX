@@ -234,7 +234,7 @@ function extraScene(ctx, t) {
   blurText(ctx, 'Bepul boshla', 540, 470, 104, 800, C.ink, prog(t, 12.5, 13.0), 'center', { blur: 24 });
   const pk = spring(t, 13.1, 0.55, 11);
   if (pk > 0.01) { ctx.save(); ctx.translate(540, 600); ctx.scale(pk, pk); const w = 330, h = 96; ctx.shadowColor = 'rgba(160,20,20,.35)'; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14; gloss(ctx, c => rr(c, -w / 2, -h / 2, w, h, h / 2), -w / 2, -h / 2, w, h, { depth: 8, spec: false }); ctx.shadowColor = 'transparent'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = `700 40px ${FONT}`; ctx.letterSpacing = '-0.5px'; ctx.fillText('Sinab koʻr', 0, 14); ctx.restore(); }
-  blurText(ctx, 'project-pheonix-ruby.vercel.app', 540, 760, 34, 500, C.mute, prog(t, 13.6, 14.1), 'center', { blur: 8, rise: 10 });
+  blurText(ctx, 'phoenix-imo.vercel.app', 540, 760, 34, 500, C.mute, prog(t, 13.6, 14.1), 'center', { blur: 8, rise: 10 });
 }
 
 function draw(ctx, t) {
