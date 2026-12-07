@@ -369,6 +369,8 @@ const D = {
   'apps.title': ['Ilovalar', 'Приложения', 'Apps'],
   'apps.lead': ["Phoenix kompyuterda o'z oynasida ochiladi. Kamera, mikrofon va video qo'ng'iroq brauzerdagidek ishlaydi, sayt yangilansa ilova ham yangilanadi.", 'Phoenix открывается на компьютере в своём окне. Камера, микрофон и видеозвонок работают как в браузере, а когда обновляется сайт, обновляется и приложение.', 'Phoenix opens on your computer in its own window. Camera, microphone and video calls work just like in the browser, and the app updates whenever the site does.'],
   'apps.os': ['Operatsion tizim', 'Операционная система', 'Operating system'],
+  'apps.soon': ['{os} uchun tez orada', 'Для {os} скоро', 'Coming soon for {os}'],
+  'apps.soonHint': ["Kompyuter ilovasi tayyorlanmoqda. Hozircha saytni brauzerda yoki Android ilovasini ishlating.", 'Приложение для компьютера готовится. Пока пользуйтесь сайтом в браузере или приложением для Android.', 'The computer app is being prepared. For now, use the site in a browser or the Android app.'],
   'apps.yours': ['Sizning kompyuteringiz', 'Ваш компьютер', 'Your computer'],
   'apps.dl': ['{os} uchun yuklab olish', 'Скачать для {os}', 'Download for {os}'],
   'apps.win.req': ['Windows 10 va 11 · 64-bit', 'Windows 10 и 11 · 64-бит', 'Windows 10 and 11 · 64-bit'],

@@ -31,12 +31,21 @@ export function newClientId() {
 // server.json next to index.html names the shared server (the current Colab tunnel), so the site
 // works for everyone without ?api=. Settings > Server still wins for this browser.
 let siteApi = '';
+// The Android app carries a copy of the site, so its own server.json goes stale when the server moves.
+// It asks the live website for the current one first and falls back to the copy when offline.
+const LIVE_SITE = 'https://project-pheonix-ruby.vercel.app';
+const getJson = url => fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
+function readServerJson() {
+  const local = () => getJson('server.json').catch(() => ({}));
+  if (!window.Capacitor?.isNativePlatform?.()) return local();
+  return getJson(LIVE_SITE + '/server.json').then(j => (j && j.api ? j : local())).catch(local);
+}
 let siteApiLoaded = null;
 function loadSiteApi() {
   // When the page comes from the Phoenix server itself (the Colab link), use that server, never server.json.
   siteApiLoaded ||= fetch('api/health', { cache: 'no-store', signal: AbortSignal.timeout?.(2500) })
     .then(r => (r.ok ? r.json() : null)).catch(() => null)
-    .then(h => (h && h.status === 'ok') ? {} : fetch('server.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : {})))
+    .then(h => (h && h.status === 'ok') ? {} : readServerJson())
     .then(j => { if (/^https?:\/\//.test(j.api || '')) siteApi = j.api.trim().replace(/\/+$/, ''); })
     .catch(() => {});
   return siteApiLoaded;

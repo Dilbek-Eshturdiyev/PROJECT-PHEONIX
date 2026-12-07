@@ -2,8 +2,11 @@
 # - Every pull request and push: the APK is attached to the run as an artifact.
 # - Every push to main: the APK is also published as a GitHub Release, easy to download on a phone.
 #   Phoenix.apk is always attached too, so .../releases/latest/download/Phoenix.apk is a stable link.
-#   The site links to the PUBLIC repo phoenix-releases (release "android"), because this code repo is private.
-#   That copy needs the secret RELEASES_TOKEN (deploy/ILOVALAR-RELIZ.md).
+#   The site's download button serves frontend/downloads/Phoenix.apk straight from the website (one tap, no GitHub page,
+#   no token needed). This job refreshes that file when app/ changed, when it is missing, or on a manual run,
+#   so a 17 MB binary is not added to git history on every small site change.
+#   (Actions > Android APK > Run workflow puts the newest site into the downloadable APK.)
+#   If the secret RELEASES_TOKEN exists, the APK is also copied to the public repo phoenix-releases.
 name: Android APK
 
 on:
@@ -27,6 +30,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -56,11 +61,13 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Phoenix-${{ github.run_number }}.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Phoenix.apk"
 
+      # A full artifact storage quota must not stop the release and the website copy below.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: Phoenix-apk-${{ github.run_number }}
           path: Phoenix-${{ github.run_number }}.apk
-          retention-days: 30
+          retention-days: 5
 
       - name: Publish release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -82,3 +89,26 @@ jobs:
           gh release view android >/dev/null 2>&1 || gh release create android --latest=false \
             --title "Phoenix ilovasi (Android)" --notes "Telefonga yuklab olib o'rnating: Phoenix.apk"
           gh release upload android Phoenix.apk --clobber
+
+      - name: Put the APK on the website (frontend/downloads/Phoenix.apk)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          update=no
+          if [ ! -f frontend/downloads/Phoenix.apk ] || [ "$EVENT" = workflow_dispatch ]; then update=yes
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null && ! git diff --quiet "$BEFORE" HEAD -- app; then update=yes
+          fi
+          if [ "$update" = no ]; then echo "app/ did not change; the website keeps its APK"; exit 0; fi
+          mkdir -p frontend/downloads
+          cp Phoenix.apk frontend/downloads/Phoenix.apk
+          git config user.name "Phoenix"
+          git config user.email "253161904+eshturdiyedilbek-max@users.noreply.github.com"
+          git add frontend/downloads/Phoenix.apk
+          git commit -m "Update the Android app on the website (build ${{ github.run_number }})"
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
