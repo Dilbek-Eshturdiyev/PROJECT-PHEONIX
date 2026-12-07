@@ -215,4 +215,4 @@ Loyiha qanday rivojlangani rasmlarda: dizayn izlanishlari, Colab GPU va tayyor s
 - Slovo ma'lumotlar to'plami va rus modellari: CC BY-SA 4.0, © ai-forever (Kapitanov va boshq., "Slovo: Russian Sign Language Dataset", 2023).
 - ASL modeli (SignFlow-A) WLASL asosida: faqat notijorat foydalanish (C-UDA).
 - Whisper: MIT.
-- Manrope va Playfair Display shriftlari: SIL Open Font License 1.1.
+- Onest shrifti: SIL Open Font License 1.1.

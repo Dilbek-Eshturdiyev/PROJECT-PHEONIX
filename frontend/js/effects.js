@@ -43,7 +43,7 @@ function initAsh() {
   mark.append(cv);
   const ctx = cv.getContext('2d');
   const PAD = 70;
-  let P = [], W = 0, H = 0, color = '#f6efe3', color2 = '#ff4a1c', color3 = '#e9ff4d', frame = 0, energy = 1, ptr = null, ready = false;
+  let P = [], W = 0, H = 0, color = '#d9241c', color2 = '#ffffff', color3 = '#d9241c', frame = 0, energy = 1, ptr = null, ready = false;
 
   const build = () => {
     const mr = mark.getBoundingClientRect(), lr = logo.getBoundingClientRect();
@@ -57,10 +57,10 @@ function initAsh() {
     // draw the mark once, off screen, and keep a particle on every few pixels of it
     const off = document.createElement('canvas'); off.width = W; off.height = H;
     const o = off.getContext('2d');
-    o.setTransform(s, 0, 0, s, PAD, PAD);
+    o.setTransform(s, 0, 0, s, PAD, PAD); o.translate(50, 90); o.rotate(-10 * Math.PI / 180); o.translate(-50, -90);
     const old = P; P = [];
     const step = lr.height > 220 ? 4 : 3;
-    // hand, then flame, then the lemon core: each keeps its own colour
+    // hand, then the flame (page colour, so it reads as a hole), then the red core
     [[HAND, 0], [FLAME, 1], [CORE, 2]].forEach(([paths, c]) => {
       o.save(); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, W, H); o.restore(); o.fillStyle = '#000';
       paths.forEach(a => o.fill(new Path2D(a)));
@@ -78,12 +78,12 @@ function initAsh() {
 
   const tick = () => {
     if (!ready) return false;
-    if (frame++ % 30 === 0) { const cs = getComputedStyle(mark); color = cs.getPropertyValue('--lg-hand').trim() || color; color2 = cs.getPropertyValue('--lg-flame').trim() || color2; color3 = cs.getPropertyValue('--lg-core').trim() || color3; }
+    if (frame++ % 30 === 0) { const rs = document.documentElement; color = css(rs, '--red') || color; color2 = css(rs, '--surface') || color2; color3 = color; }
     const R = Math.max(60, H * .22), R2 = R * R;
     let e = 0;
     ctx.clearRect(0, 0, W, H);
     for (const p of P) {
-      ctx.fillStyle = p.c === 2 ? color3 : p.c ? color2 : color;
+      ctx.fillStyle = p.c === 1 ? color2 : color;
       if (ptr) {
         const dx = p.x - ptr.x, dy = p.y - ptr.y, d2 = dx * dx + dy * dy;
         if (d2 < R2) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) * 5 * p.z; p.vx += dx / d * f; p.vy += dy / d * f - .4; }
@@ -155,7 +155,7 @@ function initInk() {
     l.fillStyle = css(root, '--on-red');
     const text = t('story.sentence');
     let size = Math.min(W / 6.2, H / 2.6, 150);
-    const fam = getComputedStyle(stage).getPropertyValue('--font-display') || 'Manrope, sans-serif';
+    const fam = getComputedStyle(stage).getPropertyValue('--font-display') || 'Onest, sans-serif';
     const lines = () => {
       l.font = `800 ${size}px ${fam}`;
       const out = []; let cur = '';
@@ -322,7 +322,7 @@ function initTunnel() {
   const N = 170, DEPTH = 26;
   const W_ = TUNNEL_WORDS;
   const items = Array.from({ length: N }, (_, i) => ({ w: W_[i % W_.length], a: (i * 2.399) % (Math.PI * 2), z: (i / N) * DEPTH, r: .82 + ((i * 7) % 10) / 40, red: i % 9 === 0 }));
-  let W = 0, H = 0, cam = 0, vel = 0, lastP = 0, ink = '#0a1030', red = '#1a3df5', frame = 0, fam = 'Manrope, sans-serif';
+  let W = 0, H = 0, cam = 0, vel = 0, lastP = 0, ink = '#1b1112', red = '#d9241c', frame = 0, fam = 'Onest, sans-serif';
   // Each word is drawn once into its own small canvas and then only scaled and placed every frame.
   // Setting ctx.font and calling fillText for 170 words of different sizes 60 times a second was
   // the heaviest thing on the page (it froze slow Windows laptops); drawImage is far cheaper.

@@ -191,9 +191,9 @@ const D = {
   'intro.sub': ['imo-ishora · matn · ovoz', 'жест · текст · голос', 'sign · text · voice'],
   'footer.line': ['© 2026 Phoenix · imo-ishora tarjimoni', '© 2026 Phoenix · переводчик жестового языка', '© 2026 Phoenix · sign language translator'],
   'footer.lic': [
-    "Slovo ma'lumotlar to'plami va rus modellari: CC BY-SA 4.0, © ai-forever. ASL modeli WLASL asosida, faqat notijorat foydalanish uchun. Nutqni tanish: Whisper (MIT) va Gemini. Shriftlar: Unbounded, Playfair Display, Manrope, SIL OFL 1.1.",
-    'Датасет Slovo и русские модели: CC BY-SA 4.0, © ai-forever. Модель ASL основана на WLASL, только некоммерческое использование. Распознавание речи: Whisper (MIT) и Gemini. Шрифты: Unbounded, Playfair Display, Manrope, SIL OFL 1.1.',
-    'Slovo dataset and Russian models: CC BY-SA 4.0, © ai-forever. The ASL model is based on WLASL, non-commercial use only. Speech recognition: Whisper (MIT) and Gemini. Fonts: Unbounded, Playfair Display, Manrope, SIL OFL 1.1.'
+    "Slovo ma'lumotlar to'plami va rus modellari: CC BY-SA 4.0, © ai-forever. ASL modeli WLASL asosida, faqat notijorat foydalanish uchun. Nutqni tanish: Whisper (MIT) va Gemini. Shrift: Onest, SIL OFL 1.1.",
+    'Датасет Slovo и русские модели: CC BY-SA 4.0, © ai-forever. Модель ASL основана на WLASL, только некоммерческое использование. Распознавание речи: Whisper (MIT) и Gemini. Шрифт: Onest, SIL OFL 1.1.',
+    'Slovo dataset and Russian models: CC BY-SA 4.0, © ai-forever. The ASL model is based on WLASL, non-commercial use only. Speech recognition: Whisper (MIT) and Gemini. Font: Onest, SIL OFL 1.1.'
   ],
 
   // ---- landing ----
@@ -207,11 +207,6 @@ const D = {
   'story.sample': ['Namuna suhbat', 'Пример разговора', 'Sample conversation'],
   "close.lead": ["Kamera va brauzer yetarli. Dastlabki 15 ta urinish bepul.", "Нужны только камера и браузер. Первые 15 попыток бесплатно.", "A camera and a browser are all it takes. The first 15 attempts are free."],
   'hero.try': ["Sinab ko'rish", 'Попробовать', 'Try it'],
-  'vs.a1': ["Qo'l", 'Рука', 'Hand'], 'vs.a2': ['gapiradi.', 'говорит.', 'talks.'],
-  'vs.b1': ['Kamera', 'Камера', 'Camera'], 'vs.b2': ["ko'radi", 'видит', 'sees'], 'vs.b3': ['Salom! Qalaysiz?', 'Привет! Как дела?', 'Hello! How are you?'],
-  'vs.c1': ['Ikki kishi.', 'Двое.', 'Two people.'], 'vs.c2': ['Bitta suhbat.', 'Один разговор.', 'One conversation.'], 'vs.c3': ['Salom!', 'Привет!', 'Hello!'], 'vs.c4': ['Привет!', 'Hello!', 'Salom!'],
-  'vs.d2': ['ta imo-ishora tili', 'жестовых языков', 'sign languages'], 'vs.d3': ['tayyor', 'готово', 'ready'], 'vs.d4': ['tez orada', 'скоро', 'soon'],
-  'vs.e1': ['Sinab', 'Попробуй', 'Try'], 'vs.e2': ["ko'r", 'сам', 'it'], 'vs.credit': ["Imo-ishora qiluvchi: Slovo namunasi, CC BY-SA 4.0", 'Жесты: пример из Slovo, CC BY-SA 4.0', 'Signer: Slovo sample, CC BY-SA 4.0'],
   'hero.how': ['Qanday ishlaydi', 'Как это работает', 'How it works'],
   "hero.note": ["15 ta urinish bepul. Kamera brauzerda yoqiladi.", "15 попыток бесплатно. Камера включается в браузере.", "15 free attempts. The camera turns on in your browser."],
   'hero.welcome': ['Xush kelibsiz', 'Добро пожаловать', 'Welcome'],
@@ -359,7 +354,7 @@ const D = {
   // ---- settings ----
   'set.title': ['Sozlamalar', 'Настройки', 'Settings'],
   'set.videoT': ["Phoenix qanday ishlaydi", 'Как работает Phoenix', 'How Phoenix works'],
-  'set.videoHint': ["Saytning asosiy imkoniyatlari bitta tez videoda, 9 soniya.", 'Главные возможности сайта в одном быстром видео, 9 секунд.', 'The main things the site can do in one fast video, 9 seconds.'],
+  'set.videoHint': ["Saytning hamma imkoniyati bitta qisqa videoda, 1 daqiqa 47 soniya.", 'Все возможности сайта в одном коротком видео, 1 минута 47 секунд.', 'Everything the site can do in one short video, 1 minute 47 seconds.'],
   'set.intro': ['Bu sozlamalar shu brauzerda saqlanadi.', 'Эти настройки хранятся в этом браузере.', 'These settings are saved in this browser.'],
   'set.uiLang': ['Sayt tili', 'Язык сайта', 'Site language'],
   'set.uiLangHint': ["Barcha bo'limlar shu tilda ko'rsatiladi.", 'Все разделы показываются на этом языке.', 'Every section is shown in this language.'],

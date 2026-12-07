@@ -8,12 +8,10 @@
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<meta name="theme-color" content="#f6efe3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#070b24" media="(prefers-color-scheme: dark)">
-<link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/playfair-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#140c0c" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/editorial.css">
 <link rel="stylesheet" href="css/onboard.css">
 <script>
   // Before first paint: theme from settings, and hide entrance items until the intro runs.
@@ -34,9 +32,8 @@
 </head>
 <body>
 <div class="phx-intro" id="intro" aria-hidden="true">
-  <i class="phx-cur phx-cur--l"></i><i class="phx-cur phx-cur--r"></i>
   <div class="phx-intro-in">
-    <svg class="logo-draw" viewBox="0 0 100 100" aria-hidden="true"><g class="hm-hand"><path class="hm-w" style="--k:0" d="M37.3 64L37.3 31.3A5.3 5.3 0 0 0 26.7 31.3L26.7 64A5.3 5.3 0 0 0 37.3 64Z"/><path class="hm-w" style="--k:1" d="M49.3 64L49.3 17.3A5.3 5.3 0 0 0 38.7 17.3L38.7 64A5.3 5.3 0 0 0 49.3 64Z"/><path class="hm-w" style="--k:2" d="M61.3 64L61.3 21.3A5.3 5.3 0 0 0 50.7 21.3L50.7 64A5.3 5.3 0 0 0 61.3 64Z"/><path class="hm-w" style="--k:3" d="M73.3 64L73.3 35.3A5.3 5.3 0 0 0 62.7 35.3L62.7 64A5.3 5.3 0 0 0 73.3 64Z"/><path class="hm-w" style="--k:4" d="M34.51 76.36L13.51 50.36A5.8 5.8 0 0 0 4.49 57.64L25.49 83.64A5.8 5.8 0 0 0 34.51 76.36Z"/><path class="hm-p" d="M26 66Q26 60 32 60H68Q74 60 74 66V80C74 90 66 97 56 97H44C34 97 26 90 26 80Z"/></g><path class="hm-f" d="M50 93C39 90 37 79 44 70C45.5 73 47.5 74.5 49 74C48 66 52 60 57 54C64 64 63 90 50 93Z"/><path class="hm-c" d="M50 91C45 89.5 44.5 84 48 79.5C49 82.5 51 83.5 52.5 82C54.5 86 54.5 90 50 91Z"/></svg>
+    <svg class="logo-draw" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 90)"><g class="hm-hand"><path class="hm-w" style="--k:0" d="M37.3 64L37.3 31.3A5.3 5.3 0 0 0 26.7 31.3L26.7 64A5.3 5.3 0 0 0 37.3 64Z"/><path class="hm-w" style="--k:1" d="M49.3 64L49.3 17.3A5.3 5.3 0 0 0 38.7 17.3L38.7 64A5.3 5.3 0 0 0 49.3 64Z"/><path class="hm-w" style="--k:2" d="M61.3 64L61.3 21.3A5.3 5.3 0 0 0 50.7 21.3L50.7 64A5.3 5.3 0 0 0 61.3 64Z"/><path class="hm-w" style="--k:3" d="M73.3 64L73.3 35.3A5.3 5.3 0 0 0 62.7 35.3L62.7 64A5.3 5.3 0 0 0 73.3 64Z"/><path class="hm-w" style="--k:4" d="M34.51 76.36L13.51 50.36A5.8 5.8 0 0 0 4.49 57.64L25.49 83.64A5.8 5.8 0 0 0 34.51 76.36Z"/><path class="hm-p" d="M26 66Q26 60 32 60H68Q74 60 74 66V80C74 90 66 97 56 97H44C34 97 26 90 26 80Z"/></g><path class="hm-f" d="M50 93C39 90 37 79 44 70C45.5 73 47.5 74.5 49 74C48 66 52 60 57 54C64 64 63 90 50 93Z"/><path class="hm-c" d="M50 91C45 89.5 44.5 84 48 79.5C49 82.5 51 83.5 52.5 82C54.5 86 54.5 90 50 91Z"/></g></svg>
     <div class="phx-intro-mark">Phoenix</div>
     <div class="phx-intro-sub" data-i18n="intro.sub">imo-ishora · matn · ovoz</div>
   </div>
@@ -44,7 +41,7 @@
 
 <header class="top" data-intro><div class="wrap">
   <a class="brand" href="#landing" data-i18n-aria="brand.home">
-    <svg viewBox="0 0 100 100" aria-hidden="true"><g class="lg-hand"><path d="M37.3 64L37.3 31.3A5.3 5.3 0 0 0 26.7 31.3L26.7 64A5.3 5.3 0 0 0 37.3 64Z"/><path d="M49.3 64L49.3 17.3A5.3 5.3 0 0 0 38.7 17.3L38.7 64A5.3 5.3 0 0 0 49.3 64Z"/><path d="M61.3 64L61.3 21.3A5.3 5.3 0 0 0 50.7 21.3L50.7 64A5.3 5.3 0 0 0 61.3 64Z"/><path d="M73.3 64L73.3 35.3A5.3 5.3 0 0 0 62.7 35.3L62.7 64A5.3 5.3 0 0 0 73.3 64Z"/><path d="M34.51 76.36L13.51 50.36A5.8 5.8 0 0 0 4.49 57.64L25.49 83.64A5.8 5.8 0 0 0 34.51 76.36Z"/><path d="M26 66Q26 60 32 60H68Q74 60 74 66V80C74 90 66 97 56 97H44C34 97 26 90 26 80Z"/></g><path class="lg-f" d="M50 93C39 90 37 79 44 70C45.5 73 47.5 74.5 49 74C48 66 52 60 57 54C64 64 63 90 50 93Z"/><path class="lg-c" d="M50 91C45 89.5 44.5 84 48 79.5C49 82.5 51 83.5 52.5 82C54.5 86 54.5 90 50 91Z"/></svg>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 90)"><g fill="var(--accent)"><path d="M37.3 64L37.3 31.3A5.3 5.3 0 0 0 26.7 31.3L26.7 64A5.3 5.3 0 0 0 37.3 64Z"/><path d="M49.3 64L49.3 17.3A5.3 5.3 0 0 0 38.7 17.3L38.7 64A5.3 5.3 0 0 0 49.3 64Z"/><path d="M61.3 64L61.3 21.3A5.3 5.3 0 0 0 50.7 21.3L50.7 64A5.3 5.3 0 0 0 61.3 64Z"/><path d="M73.3 64L73.3 35.3A5.3 5.3 0 0 0 62.7 35.3L62.7 64A5.3 5.3 0 0 0 73.3 64Z"/><path d="M34.51 76.36L13.51 50.36A5.8 5.8 0 0 0 4.49 57.64L25.49 83.64A5.8 5.8 0 0 0 34.51 76.36Z"/><path d="M26 66Q26 60 32 60H68Q74 60 74 66V80C74 90 66 97 56 97H44C34 97 26 90 26 80Z"/></g><path d="M50 93C39 90 37 79 44 70C45.5 73 47.5 74.5 49 74C48 66 52 60 57 54C64 64 63 90 50 93Z" fill="var(--surface)"/><path d="M50 91C45 89.5 44.5 84 48 79.5C49 82.5 51 83.5 52.5 82C54.5 86 54.5 90 50 91Z" fill="var(--accent)"/></g></svg>
     <span class="title">Phoenix</span>
   </a>
   <a class="top-link web-only" href="#ilovalar" data-i18n="nav.apps"></a>
@@ -60,11 +57,11 @@
 <!-- ============ BOSH SAHIFA ============ -->
 <section id="landing" data-view="landing">
   <div class="aura" id="aura" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
-  <div class="hero-band"><div class="wrap hero">
+  <div class="wrap hero">
     <!-- The Phoenix mark at full size: four arcs draw in, then a light runs along them now and then -->
     <div class="hero-mark" id="hero-mark" data-intro>
       <span class="hm-ripple" aria-hidden="true"><i></i><i></i><i></i></span>
-      <svg class="hm-logo" viewBox="0 0 100 100" role="img" aria-label="Phoenix"><g class="hm-arcs"><g class="hm-hand"><path class="hm-w" style="--k:0" d="M37.3 64L37.3 31.3A5.3 5.3 0 0 0 26.7 31.3L26.7 64A5.3 5.3 0 0 0 37.3 64Z"/><path class="hm-w" style="--k:1" d="M49.3 64L49.3 17.3A5.3 5.3 0 0 0 38.7 17.3L38.7 64A5.3 5.3 0 0 0 49.3 64Z"/><path class="hm-w" style="--k:2" d="M61.3 64L61.3 21.3A5.3 5.3 0 0 0 50.7 21.3L50.7 64A5.3 5.3 0 0 0 61.3 64Z"/><path class="hm-w" style="--k:3" d="M73.3 64L73.3 35.3A5.3 5.3 0 0 0 62.7 35.3L62.7 64A5.3 5.3 0 0 0 73.3 64Z"/><path class="hm-w" style="--k:4" d="M34.51 76.36L13.51 50.36A5.8 5.8 0 0 0 4.49 57.64L25.49 83.64A5.8 5.8 0 0 0 34.51 76.36Z"/><path class="hm-p" d="M26 66Q26 60 32 60H68Q74 60 74 66V80C74 90 66 97 56 97H44C34 97 26 90 26 80Z"/></g><path class="hm-f" d="M50 93C39 90 37 79 44 70C45.5 73 47.5 74.5 49 74C48 66 52 60 57 54C64 64 63 90 50 93Z"/><path class="hm-c" d="M50 91C45 89.5 44.5 84 48 79.5C49 82.5 51 83.5 52.5 82C54.5 86 54.5 90 50 91Z"/></g></svg>
+      <svg class="hm-logo" viewBox="0 0 100 100" role="img" aria-label="Phoenix"><g class="hm-arcs" transform="rotate(-10 50 90)"><g class="hm-hand"><path class="hm-w" style="--k:0" d="M37.3 64L37.3 31.3A5.3 5.3 0 0 0 26.7 31.3L26.7 64A5.3 5.3 0 0 0 37.3 64Z"/><path class="hm-w" style="--k:1" d="M49.3 64L49.3 17.3A5.3 5.3 0 0 0 38.7 17.3L38.7 64A5.3 5.3 0 0 0 49.3 64Z"/><path class="hm-w" style="--k:2" d="M61.3 64L61.3 21.3A5.3 5.3 0 0 0 50.7 21.3L50.7 64A5.3 5.3 0 0 0 61.3 64Z"/><path class="hm-w" style="--k:3" d="M73.3 64L73.3 35.3A5.3 5.3 0 0 0 62.7 35.3L62.7 64A5.3 5.3 0 0 0 73.3 64Z"/><path class="hm-w" style="--k:4" d="M34.51 76.36L13.51 50.36A5.8 5.8 0 0 0 4.49 57.64L25.49 83.64A5.8 5.8 0 0 0 34.51 76.36Z"/><path class="hm-p" d="M26 66Q26 60 32 60H68Q74 60 74 66V80C74 90 66 97 56 97H44C34 97 26 90 26 80Z"/></g><path class="hm-f" d="M50 93C39 90 37 79 44 70C45.5 73 47.5 74.5 49 74C48 66 52 60 57 54C64 64 63 90 50 93Z"/><path class="hm-c" d="M50 91C45 89.5 44.5 84 48 79.5C49 82.5 51 83.5 52.5 82C54.5 86 54.5 90 50 91Z"/></g></svg>
       <div class="hm-word">
         <p class="hm-name" aria-hidden="true">Phoenix</p>
         <p class="hm-sub" data-i18n="intro.sub"></p>
@@ -74,7 +71,6 @@
       <div class="hero-copy">
         <h1 data-intro data-i18n="hero.title"></h1>
         <p class="lead" data-intro data-i18n="hero.lead"></p>
-        <div class="hero-type" data-intro aria-hidden="true"><span class="ht-sign" id="ht-sign"></span><span class="ht-text"><b id="ht-text"></b><i class="ht-caret"></i></span></div>
       </div>
       <div class="hero-act" data-intro>
         <a class="tx-launch" href="#suhbat" id="tx-launch">
@@ -85,52 +81,6 @@
         <button class="ph-btn ph-btn--quiet ph-btn--big" type="button" id="to-how" data-i18n="hero.how"></button>
         <p class="caption muted" data-i18n="hero.note"></p>
       </div>
-    </div>
-  </div></div>
-
-
-  <!-- Scroll video-story: the stage stays put, scrolling plays five fast scenes (js/vstory.js) -->
-  <div class="vs" id="vstory">
-    <div class="vs-stage">
-      <section class="vs-sc vs-a" aria-label="Qo'l gapiradi">
-        <i class="vs-dots" aria-hidden="true"></i>
-        <p class="vs-big vs-s1" style="--r:-5deg"><span data-i18n="vs.a1"></span></p>
-        <p class="vs-big vs-s2 vs-ser" style="--r:2deg"><span data-i18n="vs.a2"></span></p>
-        <i class="vs-star" style="--x:12%;--y:18%"></i><i class="vs-star" style="--x:86%;--y:30%"></i><i class="vs-star" style="--x:78%;--y:78%"></i>
-        <div class="vs-tick" aria-hidden="true"><span>IMO-ISHORA ✦ MATN ✦ OVOZ ✦ IMO-ISHORA ✦ MATN ✦ OVOZ ✦ IMO-ISHORA ✦ MATN ✦ OVOZ ✦</span></div>
-      </section>
-      <section class="vs-sc vs-b" aria-label="Kamera">
-        <video class="vs-vid" src="assets/res/slovo-demo.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
-        <i class="vs-shade" aria-hidden="true"></i>
-        <i class="vs-br" aria-hidden="true"></i>
-        <span class="vs-rec" aria-hidden="true"><i></i>REC</span>
-        <p class="vs-big vs-s1" style="--r:-3deg"><span data-i18n="vs.b1"></span></p>
-        <p class="vs-big vs-s2 vs-ser" style="--r:-3deg"><span data-i18n="vs.b2"></span></p>
-        <span class="vs-chip vs-c1" style="--r:-6deg">ПРИВЕТ <small>91%</small></span>
-        <span class="vs-chip vs-c2 vs-lem" style="--r:5deg">Я <small>88%</small></span>
-        <span class="vs-bub" style="--r:-3deg" data-i18n="vs.b3"></span>
-        <p class="vs-credit" data-i18n="vs.credit"></p>
-      </section>
-      <section class="vs-sc vs-c" aria-label="Suhbat">
-        <div class="vs-tick vs-tick--ink" aria-hidden="true"><span>IKKI KISHI ✦ BITTA SUHBAT ✦ IKKI KISHI ✦ BITTA SUHBAT ✦ IKKI KISHI ✦ BITTA SUHBAT ✦ IKKI KISHI ✦ BITTA SUHBAT ✦</span></div>
-        <p class="vs-big vs-s1 vs-sm" style="--r:-2deg"><span data-i18n="vs.c1"></span></p>
-        <p class="vs-big vs-s2 vs-sm vs-ser" style="--r:2deg"><span data-i18n="vs.c2"></span></p>
-        <div class="vs-card vs-k1" style="--r:-3deg"><b>Siz</b></div>
-        <div class="vs-card vs-k2" style="--r:3deg"><b>H</b></div>
-        <span class="vs-chip vs-c1 vs-blue" style="--r:-5deg" data-i18n="vs.c3"></span>
-        <span class="vs-chip vs-c2" style="--r:4deg" data-i18n="vs.c4"></span>
-      </section>
-      <section class="vs-sc vs-d" aria-label="Tillar">
-        <div class="vs-tiles" aria-hidden="true"><i class="vs-tile vs-t0 vs-ok" style="--i:0">RSL</i><i class="vs-tile vs-t1 vs-ok" style="--i:1">ASL</i><i class="vs-tile vs-t2" style="--i:2">IPSL</i><i class="vs-tile vs-t3" style="--i:3">CSL</i><i class="vs-tile vs-t0" style="--i:4">BISINDO</i><i class="vs-tile vs-t1" style="--i:5">Libras</i><i class="vs-tile vs-t2" style="--i:6">EthSL</i><i class="vs-tile vs-t3" style="--i:7">LSE</i><i class="vs-tile vs-t0" style="--i:8">ESL</i><i class="vs-tile vs-t1" style="--i:9">PSL</i></div>
-        <p class="vs-huge" style="--r:-6deg"><span>10</span></p>
-        <p class="vs-pill" style="--r:4deg" data-i18n="vs.d2"></p>
-      </section>
-      <section class="vs-sc vs-e" aria-label="Sinab ko'r">
-        <p class="vs-big vs-s1" style="--r:-3deg"><span data-i18n="vs.e1"></span></p>
-        <p class="vs-big vs-s2 vs-ser" style="--r:2deg"><span data-i18n="vs.e2"></span></p>
-        <a class="vs-go" href="#suhbat"><span data-i18n="launch.t"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></a>
-      </section>
-      <i class="vs-flash" aria-hidden="true"></i>
     </div>
   </div>
 
@@ -564,9 +514,7 @@
         <div class="row" data-fly="right"><span>WLASL</span><span>C-UDA</span><span class="no" data-i18n="res.research"></span></div>
         <div class="row" data-fly="left"><span>Whisper</span><span>MIT</span><span class="ok" data-i18n="res.yes"></span></div>
         <div class="row" data-fly="right"><span>Gemini API</span><span>Google</span><span class="ok" data-i18n="res.terms"></span></div>
-        <div class="row" data-fly="left"><span>Manrope</span><span>SIL OFL 1.1</span><span class="ok" data-i18n="res.yes"></span></div>
-        <div class="row" data-fly="left"><span>Unbounded</span><span>SIL OFL 1.1</span><span class="ok" data-i18n="res.yes"></span></div>
-        <div class="row" data-fly="left"><span>Playfair Display</span><span>SIL OFL 1.1</span><span class="ok" data-i18n="res.yes"></span></div>
+        <div class="row" data-fly="left"><span>Onest</span><span>SIL OFL 1.1</span><span class="ok" data-i18n="res.yes"></span></div>
       </div>
     </article>
 

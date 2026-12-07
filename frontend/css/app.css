@@ -1,19 +1,20 @@
 /* Phoenix website styles.
    Colors, fonts and spacing come from frontend-resources/ (tokens.json). Borders, no shadows; text never sits on the live video. */
-@font-face { font-family: "Manrope"; src: url(../fonts/manrope-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Manrope"; src: url(../fonts/manrope-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Manrope"; src: url(../fonts/manrope-cyrillic-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; src: url(../fonts/onest-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Onest"; src: url(../fonts/onest-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Onest"; src: url(../fonts/onest-cyrillic-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; src: url(../fonts/onest-cyrillic-ext-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
 
 /* ==========================================================================
    Phoenix: white + red. One red owns whole regions (storyboard, closing call);
-   ink is tinted from it. Manrope for the interface, Playfair Display for editorial headings (css/editorial.css).
+   ink is tinted from it. One typeface, Onest, for headings and reading.
    The bottom dock is the only glass on the page.
    ========================================================================== */
 :root{
   color-scheme:light;
-  --red:#1a3df5;--red-ink:#1129b8;--red-tint:#e4e8ff;--on-red:#ffffff;--flame:#ff4a1c;--cream:#f6efe3;--cobalt:#1a3df5;
-  --surface:#f6efe3;--surface-raised:#fffaf1;--surface-sunken:#ede3d0;
-  --ink:#0a1030;--ink-muted:#4a5072;--border:#868ba6;--line:#e2d7c1;
+  --red:#d9241c;--red-ink:#a3160f;--red-tint:#fdeeec;--on-red:#ffffff;
+  --surface:#ffffff;--surface-raised:#ffffff;--surface-sunken:#f8f2f1;
+  --ink:#1b1112;--ink-muted:#6b5b5c;--border:#9a8a8b;--line:#efe3e1;
   --accent:var(--red);--on-accent:#ffffff;--focus:var(--ink);
   --status-ok:var(--ink);--status-warn:#8a5300;--status-danger:#a3160f;
   --space-1:4px;--space-2:8px;--space-3:16px;--space-4:24px;--space-5:32px;--space-6:48px;--space-7:64px;--space-8:96px;
@@ -25,17 +26,17 @@
   --dock-h:64px;
 }
 :root[data-theme="dark"]{color-scheme:dark;
-  --red:#7c93ff;--red-ink:#b3c0ff;--red-tint:#111a52;--on-red:#050a26;--flame:#ff6a3d;
-  --surface:#070b24;--surface-raised:#0e1536;--surface-sunken:#121a42;
-  --ink:#f6efe3;--ink-muted:#b9bdd8;--border:#6c739a;--line:#1d2650;
-  --accent:var(--red);--on-accent:#050a26;--focus:var(--ink);
+  --red:#ff5a4f;--red-ink:#ff8a80;--red-tint:#2a1312;--on-red:#1b0807;
+  --surface:#140c0c;--surface-raised:#1d1313;--surface-sunken:#211616;
+  --ink:#f8eeed;--ink-muted:#c4b2b1;--border:#8f7c7b;--line:#2f2120;
+  --accent:var(--red);--on-accent:#1b0807;--focus:var(--ink);
   --status-ok:var(--ink);--status-warn:#f2b84b;--status-danger:#ff8a80;
   --shadow-soft:0 18px 40px -18px rgba(0,0,0,.6)}
 @media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;
-  --red:#7c93ff;--red-ink:#b3c0ff;--red-tint:#111a52;--on-red:#050a26;--flame:#ff6a3d;
-  --surface:#070b24;--surface-raised:#0e1536;--surface-sunken:#121a42;
-  --ink:#f6efe3;--ink-muted:#b9bdd8;--border:#6c739a;--line:#1d2650;
-  --accent:var(--red);--on-accent:#050a26;--focus:var(--ink);
+  --red:#ff5a4f;--red-ink:#ff8a80;--red-tint:#2a1312;--on-red:#1b0807;
+  --surface:#140c0c;--surface-raised:#1d1313;--surface-sunken:#211616;
+  --ink:#f8eeed;--ink-muted:#c4b2b1;--border:#8f7c7b;--line:#2f2120;
+  --accent:var(--red);--on-accent:#1b0807;--focus:var(--ink);
   --status-ok:var(--ink);--status-warn:#f2b84b;--status-danger:#ff8a80}}
 
 *,*::before,*::after{box-sizing:border-box}
@@ -100,7 +101,7 @@ p{text-wrap:pretty}
 html.scrolled .top{border-bottom-color:var(--line)}
 .top .wrap{display:flex;align-items:center;gap:var(--space-3);min-height:64px;padding-top:env(safe-area-inset-top,0px)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
-.brand svg{height:30px;width:auto}
+.brand svg{height:26px;width:auto}
 .brand .title{font:700 18px/1 var(--font-display);letter-spacing:-.02em}
 .langs{display:inline-flex;padding:2px;border-radius:999px;background:var(--surface-sunken);border:1px solid var(--line)}
 .langs button{appearance:none;border:0;background:transparent;min-width:32px;min-height:28px;padding:0 8px;border-radius:999px;font:700 11.5px/1 var(--font-sans);letter-spacing:.04em;color:var(--ink-muted);cursor:pointer;transition:color .2s,background-color .3s var(--ease-out)}
@@ -112,39 +113,40 @@ html.scrolled .top{border-bottom-color:var(--line)}
 /* the Phoenix mark at full size, where the small one in the top bar came from */
 .hero-mark{--px:0;--py:0;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:clamp(18px,3vw,48px);padding-block:clamp(28px,7vh,88px) clamp(8px,2vh,20px);isolation:isolate}
 .hm-logo{display:block;height:clamp(150px,30vh,320px);width:auto;overflow:visible;transform:translate(calc(var(--px) * 10px),calc(var(--py) * 8px));transition:transform .9s var(--ease-out)}
-.hm-logo path{fill:none;stroke-width:12;stroke-linecap:butt}
-.hm-arc{stroke:var(--red);stroke-dasharray:1 1;stroke-dashoffset:0;transform-box:view-box;transform-origin:48px 96px}
-.hm-arc--out{transform:translate(calc(var(--px) * 3px),calc(var(--py) * 2px))}
-.hm-glint path{stroke:var(--on-red);stroke-width:3;stroke-linecap:round;stroke-dasharray:.22 1.4;stroke-dashoffset:.22;opacity:0}
+.hm-logo path{stroke:none}
+.hm-w,.hm-p,.hm-c{fill:var(--red)}.hm-f{fill:var(--surface)}
+.hm-w,.hm-p,.hm-f,.hm-c{transform-box:fill-box;transform-origin:50% 100%}
 .hm-word{display:grid;gap:clamp(6px,1.2vh,14px);padding-bottom:clamp(2px,1vh,10px);min-width:0}
 .hm-name{margin:0;font:800 clamp(44.8px,8.19vw,4.5rem)/.86 var(--font-display);letter-spacing:-.04em;color:var(--ink)}
 .hm-sub{margin:0;font:600 clamp(15px,1.4vw,19px)/1.3 var(--font-sans);letter-spacing:.02em;color:var(--ink-muted)}
 /* signal rings: they leave the point where the arcs meet, like a sign travelling outward */
-.hm-ripple{position:absolute;z-index:-1;left:calc(clamp(150px,30vh,320px) * .581);bottom:clamp(8px,2vh,20px);width:0;height:0;pointer-events:none}
+.hm-ripple{position:absolute;z-index:-1;left:calc(clamp(150px,30vh,320px) * .5);bottom:clamp(8px,2vh,20px);width:0;height:0;pointer-events:none}
 .hm-ripple i{position:absolute;left:0;top:0;width:clamp(300px,60vh,640px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--red) 50%,transparent);clip-path:inset(0 0 50% 0);opacity:0;animation:hm-ripple 7.5s var(--ease-out) infinite}
 .hm-ripple i:nth-child(2){animation-delay:2.5s}.hm-ripple i:nth-child(3){animation-delay:5s}
 @keyframes hm-ripple{0%{transform:scale(.25);opacity:0}12%{opacity:1}100%{transform:scale(1.25);opacity:0}}
-.hm-glint path{animation:hm-glint 6.5s var(--ease-io) 3s infinite}
-.hm-glint path:nth-child(2){animation-delay:3.35s}.hm-glint path:nth-child(3){animation-delay:3.7s}.hm-glint path:nth-child(4){animation-delay:4.05s}
-@keyframes hm-glint{0%{stroke-dashoffset:.22;opacity:0}5%{opacity:.75}26%{opacity:.75}32%,100%{stroke-dashoffset:-1.05;opacity:0}}
 /* entrance: the arcs draw from where they meet, inner pair first, then the name rises */
-html.phx-pre .hm-arc{stroke-dashoffset:1}
+html.phx-pre .hm-w,html.phx-pre .hm-p,html.phx-pre .hm-f,html.phx-pre .hm-c{opacity:0}
 html.phx-pre .hm-name,html.phx-pre .hm-sub{opacity:0}
-html.phx-go .hm-arc{animation:hm-draw 1.25s var(--ease-out) calc(.1s + var(--k) * .14s) both}
+html.phx-go .hm-p{animation:hm-fade .6s var(--ease-out) .1s both}
+html.phx-go .hm-w{animation:hm-rise .8s var(--ease-out) calc(.3s + var(--k) * .08s) both}
+html.phx-go .hm-f{animation:hm-pop .7s var(--ease-out) .9s both}
+html.phx-go .hm-c{animation:hm-pop .6s var(--ease-out) 1.1s both}
 html.phx-go .hm-name{animation:word-in 1s var(--ease-out) .55s both}
 html.phx-go .hm-sub{animation:word-in .9s var(--ease-out) .8s both}
-@keyframes hm-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes hm-fade{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:none}}
+@keyframes hm-pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+@keyframes hm-rise{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:none}}
 /* the small top-bar mark waits until the big one has scrolled away */
 .top .brand{transition:opacity .5s var(--ease-out),transform .6s var(--ease-out)}
 html[data-view=landing]:not(.past-mark) .top .brand{opacity:0;transform:translateY(10px) scale(.9);pointer-events:none}
 @media (max-width:560px){
   .hero-mark{grid-template-columns:minmax(0,1fr);justify-items:start;gap:14px;padding-top:28px}
   .hm-logo{height:clamp(120px,24vh,180px)}
-  .hm-ripple{left:calc(clamp(120px,24vh,180px) * .581);bottom:auto;top:calc(28px + clamp(120px,24vh,180px) * .977)}
+  .hm-ripple{left:calc(clamp(120px,24vh,180px) * .5);bottom:auto;top:calc(28px + clamp(120px,24vh,180px) * .9)}
 }
 @media (prefers-reduced-motion:reduce){
-  .hm-ripple i,.hm-glint path{animation:none}
-  .hm-logo,.hm-arc--out{transform:none}
+  .hm-ripple i{animation:none}
+  .hm-logo{transform:none}
 }.hero-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--space-4) var(--space-6);align-items:start;margin-top:clamp(20px,3.4vh,40px);padding-top:clamp(18px,2.6vh,28px);border-top:1px solid var(--line)}
 .hero h1{font:700 clamp(21.6px,min(2.39vw,4.21vh),32.25px)/1.06 var(--font-display);letter-spacing:-.035em;margin:0 0 12px;max-width:20ch}
 .hero .lead{font-size:16px;line-height:1.55;color:var(--ink-muted);margin:0;max-width:52ch}
@@ -465,10 +467,8 @@ section[data-view].enter{animation:phx-fade var(--fade-dur) var(--ease-out) back
 .phx-intro.out{clip-path:inset(0 0 100% 0)}
 .phx-intro-in{display:flex;flex-direction:column;align-items:center;gap:14px}
 .phx-intro .logo-draw{width:96px;height:auto;color:var(--red)}
-.phx-intro .logo-draw path{stroke-dasharray:130;stroke-dashoffset:130;animation:draw 760ms cubic-bezier(.5,0,.2,1) forwards}
-.phx-intro .logo-draw path:nth-child(2){animation-delay:80ms}
-.phx-intro .logo-draw path:nth-child(3){animation-delay:160ms}
-.phx-intro .logo-draw path:nth-child(4){animation-delay:240ms}
+.phx-intro .logo-draw .hm-p,.phx-intro .logo-draw .hm-w,.phx-intro .logo-draw .hm-f,.phx-intro .logo-draw .hm-c{opacity:0}
+.phx-intro .logo-draw .hm-p{animation:hm-fade .5s var(--ease-out) .05s both}.phx-intro .logo-draw .hm-w{animation:hm-rise .6s var(--ease-out) calc(.1s + var(--k) * .06s) both}.phx-intro .logo-draw .hm-f{animation:hm-pop .5s var(--ease-out) .5s both}.phx-intro .logo-draw .hm-c{animation:hm-pop .4s var(--ease-out) .65s both}
 @keyframes draw{to{stroke-dashoffset:0}}
 .phx-intro-mark{font:800 27px/1 var(--font-display);letter-spacing:-.03em;animation:phx-fade var(--fade-dur) var(--ease-out) 560ms backwards}
 .phx-intro-sub{font:500 14px/1 var(--font-sans);color:var(--ink-muted);animation:phx-fade var(--fade-dur) var(--ease-out) 700ms backwards}
@@ -1159,7 +1159,7 @@ html.phx-go .tx-launch{animation:launch-in 1.2s var(--ease-out) .9s both}
 .co-safe svg{width:16px;height:16px;flex:none}
 
 /* the card preview: turns to show the CVV side while that field has focus */
-.cc{--cc-bg:#1a3df5;width:min(100%,380px);aspect-ratio:1.586;perspective:1200px;justify-self:center;margin-bottom:var(--space-2)}
+.cc{--cc-bg:#d9241c;width:min(100%,380px);aspect-ratio:1.586;perspective:1200px;justify-self:center;margin-bottom:var(--space-2)}
 .cc[data-brand=visa]{--cc-bg:#1a1f71}
 .cc[data-brand=mastercard]{--cc-bg:#1b1112}
 .cc[data-brand=amex]{--cc-bg:#1f6fbf}
@@ -1201,7 +1201,7 @@ html.cel-open{overflow:hidden}
 .cel.on .cel-logo path:nth-child(3){animation-delay:.24s}
 .cel.on .cel-logo path:nth-child(4){animation-delay:.36s}
 @keyframes cel-draw{to{stroke-dashoffset:0}}
-.cel-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#fff;color:#1a3df5;font:800 13px/1 var(--font-display);letter-spacing:.04em;text-transform:uppercase}
+.cel-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#fff;color:#d9241c;font:800 13px/1 var(--font-display);letter-spacing:.04em;text-transform:uppercase}
 .cel-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:phx-pulse 1.4s ease-in-out infinite}
 .cel.on .cel-badge{animation:cel-up .8s var(--ease-out) .55s both}
 .cel-title{margin:0;max-width:100%;font:800 clamp(35.2px,7.02vw,96px)/.95 var(--font-display);letter-spacing:-.045em;overflow-wrap:anywhere}
@@ -1223,7 +1223,7 @@ html.cel-open{overflow:hidden}
 .cel.on .cel-gets li:nth-child(3){animation-delay:1.71s}
 .cel-act{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin-top:var(--space-3)}
 .cel.on .cel-act{animation:cel-up .8s var(--ease-out) 1.9s both}
-.cel .ph-btn--invert{background:#fff;color:#1a3df5}
+.cel .ph-btn--invert{background:#fff;color:#d9241c}
 .cel .ph-btn--invert:hover{background:#fff4f2;color:#a3160f}
 .cel-close{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
 .cel-close:hover{background:rgba(255,255,255,.12);border-color:#fff}
@@ -1659,8 +1659,8 @@ html.cel-open{overflow:hidden}
 /* 1. ash logo: the canvas takes over from the drawn SVG once the entrance is done */
 .hm-ash{position:absolute;z-index:1;pointer-events:auto;cursor:crosshair;touch-action:pan-y}
 .hm-arcs{transition:opacity .3s}
-.hero-mark.ash-on .hm-arcs,.hero-mark.ash-on .hm-glint{opacity:0;transition:opacity .08s}
-.hero-mark.has-ash .hm-logo,.hero-mark.has-ash .hm-arc--out{transform:none}
+.hero-mark.ash-on .hm-arcs{opacity:0;transition:opacity .08s}
+.hero-mark.has-ash .hm-logo{transform:none}
 
 /* 2. ink reveal */
 .ink{padding-block:var(--space-7) var(--space-8)}
@@ -1721,7 +1721,7 @@ html.cel-open{overflow:hidden}
 .ap-card-top{margin-bottom:auto;padding-bottom:var(--space-3)}
 .ap-yours{background:transparent;border-color:color-mix(in srgb,var(--on-red) 55%,transparent);color:var(--on-red)}
 .ap-arcs{position:absolute;z-index:-1;right:-4%;top:-10%;width:min(58%,560px);color:var(--on-red);opacity:.13;pointer-events:none}
-.ap-arcs path{stroke-dasharray:160;stroke-dashoffset:0;transition:stroke-dashoffset 2.2s var(--ease-out)}
+
 .ap-name{margin:0;overflow:hidden;font:800 clamp(56px,12vw,188px)/.9 var(--font-display);letter-spacing:-.05em;padding-bottom:.04em}
 .ap-name span{display:block}
 .ap-name.swap span{animation:ap-rise .9s var(--ease-out) both}

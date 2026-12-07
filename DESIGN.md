@@ -28,52 +28,52 @@ colors:
   dark-status-warn: "#f2b84b"
 typography:
   display:
-    fontFamily: "Manrope, system-ui, Segoe UI, Arial, sans-serif"
+    fontFamily: "Onest, system-ui, Segoe UI, Arial, sans-serif"
     fontSize: "clamp(44px, min(7.4vw, 11vh), 112px)"
     fontWeight: 650
     lineHeight: 0.95
     letterSpacing: "-0.04em"
   headline:
-    fontFamily: "Manrope, system-ui, Segoe UI, Arial, sans-serif"
+    fontFamily: "Onest, system-ui, Segoe UI, Arial, sans-serif"
     fontSize: "clamp(34px, 4.6vw, 64px)"
     fontWeight: 650
     lineHeight: 1
     letterSpacing: "-0.04em"
   title:
-    fontFamily: "Manrope, system-ui, Segoe UI, Arial, sans-serif"
+    fontFamily: "Onest, system-ui, Segoe UI, Arial, sans-serif"
     fontSize: "clamp(28px, 3.2vw, 40px)"
     fontWeight: 600
     lineHeight: 1.12
     letterSpacing: "-0.025em"
   subtitle:
-    fontFamily: "Manrope, system-ui, Segoe UI, Arial, sans-serif"
+    fontFamily: "Onest, system-ui, Segoe UI, Arial, sans-serif"
     fontSize: "32px"
     fontWeight: 600
     lineHeight: 1.3
     letterSpacing: "-0.02em"
   heading:
-    fontFamily: "Manrope, system-ui, Segoe UI, Arial, sans-serif"
+    fontFamily: "Onest, system-ui, Segoe UI, Arial, sans-serif"
     fontSize: "20px"
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: "-0.01em"
   lead:
-    fontFamily: "Manrope, system-ui, Segoe UI, Noto Sans, Arial, sans-serif"
+    fontFamily: "Onest, system-ui, Segoe UI, Noto Sans, Arial, sans-serif"
     fontSize: "18px"
     fontWeight: 400
     lineHeight: 1.55
   body:
-    fontFamily: "Manrope, system-ui, Segoe UI, Noto Sans, Arial, sans-serif"
+    fontFamily: "Onest, system-ui, Segoe UI, Noto Sans, Arial, sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.55
   body-sm:
-    fontFamily: "Manrope, system-ui, Segoe UI, Noto Sans, Arial, sans-serif"
+    fontFamily: "Onest, system-ui, Segoe UI, Noto Sans, Arial, sans-serif"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: "20px"
   label:
-    fontFamily: "Manrope, system-ui, Segoe UI, Noto Sans, Arial, sans-serif"
+    fontFamily: "Onest, system-ui, Segoe UI, Noto Sans, Arial, sans-serif"
     fontSize: "12.5px"
     fontWeight: 500
     lineHeight: "16px"
@@ -197,14 +197,14 @@ components:
 
 Phoenix is one conversation held on one screen, and the visual system is built around that single image: a true white ground where two people meet, and one committed vermilion red that carries meaning between them. The red is never sprinkled. It underlines the word that was just said, it marks the confidence number on a recognized sign, and it fills the one button that starts a conversation. Everything else is ink tinted warm from that red, hairline rules, and generous air. The home page is short: a hero, three steps, the two sides of a conversation, the sign languages, and one closing line, all on the white ground, separated by hairlines instead of boxes.
 
-Type does the heavy lifting: Playfair Display for editorial headings, Manrope for the interface. Headings sit at weight 600 to 650 with light negative tracking, reading text at 400 in 16 to 19px. Subtitles stay big, because for a deaf reader the subtitle is the voice. Media sits in large, softly rounded frames (20px and 28px) with hairline borders; reading text and subtitles always sit beside or below media, never on it. The only glass in the system is the bottom dock, an Apple-style liquid-glass bar that magnifies under the pointer; every other surface is opaque and flat.
+Type does the heavy lifting with one family: Onest. Headings sit at weight 600 to 650 with light negative tracking, reading text at 400 in 16 to 19px. Subtitles stay big, because for a deaf reader the subtitle is the voice. Media sits in large, softly rounded frames (20px and 28px) with hairline borders; reading text and subtitles always sit beside or below media, never on it. The only glass in the system is the bottom dock, an Apple-style liquid-glass bar that magnifies under the pointer; every other surface is opaque and flat.
 
 Motion is quiet: on load the hero fades in, and on scroll each block fades in once. Opacity only, no sliding, zooming, tilting or scroll-driven scenes. Reduced motion shows the final state at once.
 
 **Key Characteristics:**
 - True white (#ffffff) ground; red for the main action and small accents, no full red bands on the home page.
 - Ink and greys are tinted from the red, never neutral grey.
-- Two typefaces: Playfair Display for hero and page headings, Manrope for the rest: headings 600 to 650, reading 400 at 16 to 19px.
+- One typeface, Onest: headings 600 to 650, reading 400 at 16 to 19px.
 - Pill controls, 20px and 28px media frames, 1px hairline rules for structure.
 - Flat surfaces; hairline rules and whitespace instead of cards and boxes.
 - The bottom dock is the only glass.
