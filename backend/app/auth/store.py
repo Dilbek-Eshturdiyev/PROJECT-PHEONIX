@@ -42,6 +42,8 @@ async def upsert_user(db: AsyncSession, p: Profile) -> User:
     user.avatar_url = p.avatar_url or user.avatar_url
     user.email = user.email or p.email
     user.last_login_at = _now()
+    if user.plan_until is not None and _aware(user.plan_until) <= _now():
+        user.plan, user.plan_until = "free", None  # timed voucher ended
     await db.flush()
     return user
 
@@ -67,7 +69,18 @@ async def user_for_token(db: AsyncSession, token: str) -> User | None:
     s = await db.scalar(select(AuthSession).where(AuthSession.token_hash == hash_token(token)))
     if s is None or _aware(s.expires_at) <= _now():
         return None
-    return await db.get(User, s.user_id)
+    user = await db.get(User, s.user_id)
+    if user is not None:
+        await expire_plan(db, user)
+    return user
+
+
+async def expire_plan(db: AsyncSession, user: User) -> None:
+    """A timed plan (voucher with an end date) goes back to Free once the date has passed."""
+    if user.plan_until is not None and _aware(user.plan_until) <= _now():
+        user.plan, user.plan_until = "free", None
+        await db.commit()
+        await db.refresh(user)
 
 
 async def delete_session(db: AsyncSession, token: str) -> None:

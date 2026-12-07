@@ -11,7 +11,7 @@ The client then sends `Authorization: Bearer <token>` instead of X-Client-Id, an
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -70,6 +70,7 @@ async def user_json(db: AsyncSession, u: User) -> dict:
         "email": u.email,
         "avatar_url": u.avatar_url,
         "plan": u.plan or "free",
+        "plan_until": _iso(u.plan_until) if u.plan_until else None,
         "profile": {"mode": u.mode, "age": u.age, "purpose": u.purpose,
                     "done": u.mode is not None and u.age is not None and u.purpose is not None},
         "providers": await store.providers_of(db, u),
@@ -254,6 +255,12 @@ _SERVER_VOUCHERS: dict[str, str] = {
     "DILBEK": "ultra",
 }
 
+# Timed vouchers: normalized_code -> (plan, days). The plan ends by itself after `days`, checked on the server.
+# Each timed voucher works once per account. Partner: Mizan (free Pro for 10 days).
+_TIMED_VOUCHERS: dict[str, tuple[str, int]] = {
+    "MIZAN": ("pro", 10),
+}
+
 # Plans from lowest to highest. A voucher never moves an account down (a Pro voucher on Ultra keeps Ultra).
 PLAN_RANK = {"free": 0, "pro": 1, "ultra": 2}
 
@@ -275,11 +282,28 @@ async def redeem_voucher(
     """Redeem a voucher code to upgrade the signed-in account's plan."""
     if user is None:
         raise ApiError(401, "not_signed_in", "Sign in to redeem a voucher")
-    plan = _SERVER_VOUCHERS.get(_norm_voucher(body.code))
+    code = _norm_voucher(body.code)
+    timed = _TIMED_VOUCHERS.get(code)
+    if timed is not None:
+        plan, days = timed
+        used = set(filter(None, (user.used_vouchers or "").split(",")))
+        if code in used:
+            raise ApiError(409, "voucher_used", "This voucher was already used on this account")
+        if PLAN_RANK.get(plan, 0) <= PLAN_RANK.get(user.plan or "free", 0):
+            # Already on this plan or higher: do not burn the voucher
+            raise ApiError(409, "plan_already", "Your plan is already this high or higher")
+        user.plan = plan
+        user.plan_until = datetime.now(timezone.utc) + timedelta(days=days)
+        user.used_vouchers = ",".join(sorted(used | {code}))
+        await db.commit()
+        await db.refresh(user)
+        return {"user": await user_json(db, user)}
+    plan = _SERVER_VOUCHERS.get(code)
     if plan is None:
         raise ApiError(400, "invalid_voucher", "Voucher code not found")
     if PLAN_RANK.get(plan, 0) > PLAN_RANK.get(user.plan or "free", 0):
         user.plan = plan
+        user.plan_until = None  # a permanent voucher replaces any timed one
         await db.commit()
         await db.refresh(user)
     return {"user": await user_json(db, user)}
