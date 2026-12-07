@@ -4,7 +4,12 @@
 #   ./deploy/run_local.sh            install (first time only) and start server + tunnel
 #   ./deploy/run_local.sh stop       stop both
 #   ./deploy/run_local.sh status     is it running, and on which address
-#   ./deploy/run_local.sh logs       last server / tunnel log lines
+#   ./deploy/run_local.sh logs       last server / tunnel / watchdog log lines
+#
+# start also launches a small watchdog: every minute it checks the public address. Free quick
+# tunnels sometimes die on Cloudflare's side ("Tunnel not found"); after 3 failed checks the
+# watchdog opens a new tunnel and writes the new address into frontend/server.json again.
+# If the server itself died, the watchdog restarts everything.
 #
 # Needs: Linux x86_64, internet. No sudo: Python (via uv) and cloudflared are downloaded into
 # ~/.phoenix. Sign models run on the CPU with ONNX Runtime (slower than a GPU, fine for a demo).
@@ -29,7 +34,7 @@ say() { printf '\033[1;31m▸\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31mXATO:\033[0m %s\n' "$*" >&2; exit 1; }
 
 stop_all() {
-  for name in tunnel server; do
+  for name in watch tunnel server; do
     if [[ -f "$HOME_DIR/$name.pid" ]]; then
       kill "$(cat "$HOME_DIR/$name.pid")" 2>/dev/null || true
       rm -f "$HOME_DIR/$name.pid"
@@ -41,14 +46,93 @@ stop_all() {
 
 alive() { [[ -f "$HOME_DIR/$1.pid" ]] && kill -0 "$(cat "$HOME_DIR/$1.pid")" 2>/dev/null; }
 
+# Opens a Cloudflare quick tunnel and sets URL.
+start_tunnel() {
+  if [[ -f "$HOME_DIR/tunnel.pid" ]]; then kill "$(cat "$HOME_DIR/tunnel.pid")" 2>/dev/null || true; fi
+  pkill -f "cloudflared tunnel --no-autoupdate --url http://127.0.0.1:$PORT" 2>/dev/null || true
+  nohup cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$PORT" \
+    > "$HOME_DIR/tunnel.log" 2>&1 & echo $! > "$HOME_DIR/tunnel.pid"
+  URL=""
+  for _ in $(seq 60); do
+    URL="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$HOME_DIR/tunnel.log" \
+           | grep -v '^https://api\.trycloudflare\.com$' | head -n1 || true)"
+    [[ -n "$URL" ]] && break
+    sleep 1
+  done
+  [[ -n "$URL" ]] || { tail -n 30 "$HOME_DIR/tunnel.log"; return 1; }
+  echo "$URL" > "$HOME_DIR/url.txt"
+  for _ in $(seq 30); do curl -fs "$URL/api/health" >/dev/null && break; sleep 2; done
+}
+
+# Optional: point the Vercel site at this address (frontend/server.json on main).
+# Retries for ~5 minutes: right after boot DNS is often not ready yet ("name resolution").
+publish_url() {
+  [[ -n "${GITHUB_TOKEN:-}" ]] || return 0
+  local try
+  for try in $(seq 20); do
+    if URL="$URL" REPO="$REPO" "$PY" - <<'PYEOF'
+import base64, json, os, urllib.request
+repo, url, tok = os.environ["REPO"], os.environ["URL"], os.environ["GITHUB_TOKEN"]
+def gh(method, path, body=None):
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/{path}", method=method,
+        data=json.dumps(body).encode() if body else None,
+        headers={"Authorization": f"Bearer {tok}", "User-Agent": "phoenix-local",
+                 "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read())
+want = json.dumps({"api": url}, indent=2) + "\n"
+cur = gh("GET", "contents/frontend/server.json?ref=main")
+if base64.b64decode(cur["content"]).decode() != want:
+    gh("PUT", "contents/frontend/server.json", {"message": "Point the site at the current server",
+       "content": base64.b64encode(want.encode()).decode(), "sha": cur["sha"], "branch": "main",
+       "committer": {"name": "Phoenix", "email": "253161904+eshturdiyedilbek-max@users.noreply.github.com"}})
+print("frontend/server.json ->", url)
+PYEOF
+    then return 0; fi
+    say "server.json yangilanmadi (urinish $try/20), 15 s dan keyin yana..."
+    sleep 15
+  done
+  say "server.json yangilanmadi (internet yoki GITHUB_TOKEN'ni tekshiring)"
+  return 1
+}
+
+# Watchdog: keeps the public address alive. Runs in the background, started by `start`.
+watch_loop() {
+  local fails=0
+  URL="$(cat "$HOME_DIR/url.txt" 2>/dev/null || true)"
+  while sleep 60; do
+    if ! alive server; then
+      say "$(date '+%F %T') server o'chib qolgan, hammasi qayta ishga tushirilmoqda"
+      rm -f "$HOME_DIR/watch.pid"
+      setsid nohup "$ROOT/deploy/run_local.sh" start >> "$HOME_DIR/service.log" 2>&1 < /dev/null &
+      exit 0
+    fi
+    if alive tunnel && [[ -n "$URL" ]] && curl -fs -m 15 "$URL/api/health" >/dev/null; then
+      fails=0; continue
+    fi
+    fails=$((fails + 1))
+    say "$(date '+%F %T') ochiq manzil javob bermadi ($fails/3): $URL"
+    (( fails < 3 )) && continue
+    # Our own internet may be down: only replace the tunnel when GitHub is reachable.
+    curl -fs -m 15 -o /dev/null https://api.github.com || { say "internet yo'q, kutamiz"; continue; }
+    if start_tunnel; then
+      say "$(date '+%F %T') yangi tunnel: $URL"
+      publish_url || true
+      fails=0
+    fi
+  done
+}
+
+
 case "${1:-start}" in
   stop) stop_all; say "to'xtatildi"; exit 0 ;;
   status)
     alive server && say "server: ishlayapti (port $PORT)" || say "server: o'chiq"
     alive tunnel && say "tunnel: $(cat "$HOME_DIR/url.txt" 2>/dev/null)" || say "tunnel: o'chiq"
+    alive watch && say "watchdog: ishlayapti" || say "watchdog: o'chiq"
     exit 0 ;;
-  logs) tail -n 40 "$HOME_DIR/server.log" "$HOME_DIR/tunnel.log" 2>/dev/null; exit 0 ;;
-  start) ;;
+  logs) tail -n 40 "$HOME_DIR/server.log" "$HOME_DIR/tunnel.log" "$HOME_DIR/watch.log" 2>/dev/null; exit 0 ;;
+  start|watch) ;;
   *) die "noma'lum buyruq: $1 (start | stop | status | logs)" ;;
 esac
 
@@ -69,6 +153,7 @@ fi
 
 # 2. Python env + backend. Reinstalls only when pyproject.toml changed.
 PY="$VENV/bin/python"
+if [[ "${1:-start}" == watch ]]; then watch_loop; exit 0; fi
 [[ -x "$PY" ]] || { say "Python 3.12 muhiti yaratilmoqda..."; uv venv -q --python 3.12 "$VENV"; }
 STAMP="$HOME_DIR/installed.sha"
 WANT="$(sha1sum "$BACKEND/pyproject.toml" | cut -d' ' -f1)"
@@ -108,40 +193,13 @@ done
 say "server tayyor: $(curl -fs "http://127.0.0.1:$PORT/api/health")"
 
 # 5. Public HTTPS + WSS address (Cloudflare quick tunnel: free, no account).
-nohup cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$PORT" \
-  > "$HOME_DIR/tunnel.log" 2>&1 & echo $! > "$HOME_DIR/tunnel.pid"
-URL=""
-for _ in $(seq 60); do
-  URL="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$HOME_DIR/tunnel.log" \
-         | grep -v '^https://api\.trycloudflare\.com$' | head -n1 || true)"
-  [[ -n "$URL" ]] && break
-  sleep 1
-done
-[[ -n "$URL" ]] || { tail -n 30 "$HOME_DIR/tunnel.log"; die "tunnel ochilmadi"; }
-echo "$URL" > "$HOME_DIR/url.txt"
-for _ in $(seq 30); do curl -fs "$URL/api/health" >/dev/null && break; sleep 2; done
 
-# 6. Optional: point the Vercel site at this address (frontend/server.json on main).
-if [[ -n "${GITHUB_TOKEN:-}" ]]; then
-  URL="$URL" REPO="$REPO" "$PY" - <<'PYEOF' || say "server.json yangilanmadi (token faqat o'qiy oladimi?)"
-import base64, json, os, urllib.request
-repo, url, tok = os.environ["REPO"], os.environ["URL"], os.environ["GITHUB_TOKEN"]
-def gh(method, path, body=None):
-    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/{path}", method=method,
-        data=json.dumps(body).encode() if body else None,
-        headers={"Authorization": f"Bearer {tok}", "User-Agent": "phoenix-local",
-                 "Accept": "application/vnd.github+json"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read())
-want = json.dumps({"api": url}, indent=2) + "\n"
-cur = gh("GET", "contents/frontend/server.json?ref=main")
-if base64.b64decode(cur["content"]).decode() != want:
-    gh("PUT", "contents/frontend/server.json", {"message": "Point the site at the current server",
-       "content": base64.b64encode(want.encode()).decode(), "sha": cur["sha"], "branch": "main",
-       "committer": {"name": "Phoenix", "email": "253161904+eshturdiyedilbek-max@users.noreply.github.com"}})
-print("frontend/server.json ->", url)
-PYEOF
-fi
+start_tunnel || die "tunnel ochilmadi"
+publish_url || true
+
+if [[ -f "$HOME_DIR/watch.pid" ]]; then kill "$(cat "$HOME_DIR/watch.pid")" 2>/dev/null || true; fi
+setsid nohup "$ROOT/deploy/run_local.sh" watch > "$HOME_DIR/watch.log" 2>&1 < /dev/null &
+echo $! > "$HOME_DIR/watch.pid"
 
 cat <<EOF
 
