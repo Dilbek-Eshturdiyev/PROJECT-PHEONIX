@@ -88,6 +88,52 @@
     </div>
   </div></div>
 
+
+  <!-- Scroll video-story: the stage stays put, scrolling plays five fast scenes (js/vstory.js) -->
+  <div class="vs" id="vstory">
+    <div class="vs-stage">
+      <section class="vs-sc vs-a" aria-label="Qo'l gapiradi">
+        <i class="vs-dots" aria-hidden="true"></i>
+        <p class="vs-big vs-s1" style="--r:-5deg"><span data-i18n="vs.a1"></span></p>
+        <p class="vs-big vs-s2 vs-ser" style="--r:2deg"><span data-i18n="vs.a2"></span></p>
+        <i class="vs-star" style="--x:12%;--y:18%"></i><i class="vs-star" style="--x:86%;--y:30%"></i><i class="vs-star" style="--x:78%;--y:78%"></i>
+        <div class="vs-tick" aria-hidden="true"><span>IMO-ISHORA ✦ MATN ✦ OVOZ ✦ IMO-ISHORA ✦ MATN ✦ OVOZ ✦ IMO-ISHORA ✦ MATN ✦ OVOZ ✦</span></div>
+      </section>
+      <section class="vs-sc vs-b" aria-label="Kamera">
+        <video class="vs-vid" src="assets/res/slovo-demo.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+        <i class="vs-shade" aria-hidden="true"></i>
+        <i class="vs-br" aria-hidden="true"></i>
+        <span class="vs-rec" aria-hidden="true"><i></i>REC</span>
+        <p class="vs-big vs-s1" style="--r:-3deg"><span data-i18n="vs.b1"></span></p>
+        <p class="vs-big vs-s2 vs-ser" style="--r:-3deg"><span data-i18n="vs.b2"></span></p>
+        <span class="vs-chip vs-c1" style="--r:-6deg">ПРИВЕТ <small>91%</small></span>
+        <span class="vs-chip vs-c2 vs-lem" style="--r:5deg">Я <small>88%</small></span>
+        <span class="vs-bub" style="--r:-3deg" data-i18n="vs.b3"></span>
+        <p class="vs-credit" data-i18n="vs.credit"></p>
+      </section>
+      <section class="vs-sc vs-c" aria-label="Suhbat">
+        <div class="vs-tick vs-tick--ink" aria-hidden="true"><span>IKKI KISHI ✦ BITTA SUHBAT ✦ IKKI KISHI ✦ BITTA SUHBAT ✦ IKKI KISHI ✦ BITTA SUHBAT ✦ IKKI KISHI ✦ BITTA SUHBAT ✦</span></div>
+        <p class="vs-big vs-s1 vs-sm" style="--r:-2deg"><span data-i18n="vs.c1"></span></p>
+        <p class="vs-big vs-s2 vs-sm vs-ser" style="--r:2deg"><span data-i18n="vs.c2"></span></p>
+        <div class="vs-card vs-k1" style="--r:-3deg"><b>Siz</b></div>
+        <div class="vs-card vs-k2" style="--r:3deg"><b>H</b></div>
+        <span class="vs-chip vs-c1 vs-blue" style="--r:-5deg" data-i18n="vs.c3"></span>
+        <span class="vs-chip vs-c2" style="--r:4deg" data-i18n="vs.c4"></span>
+      </section>
+      <section class="vs-sc vs-d" aria-label="Tillar">
+        <div class="vs-tiles" aria-hidden="true"><i class="vs-tile vs-t0 vs-ok" style="--i:0">RSL</i><i class="vs-tile vs-t1 vs-ok" style="--i:1">ASL</i><i class="vs-tile vs-t2" style="--i:2">IPSL</i><i class="vs-tile vs-t3" style="--i:3">CSL</i><i class="vs-tile vs-t0" style="--i:4">BISINDO</i><i class="vs-tile vs-t1" style="--i:5">Libras</i><i class="vs-tile vs-t2" style="--i:6">EthSL</i><i class="vs-tile vs-t3" style="--i:7">LSE</i><i class="vs-tile vs-t0" style="--i:8">ESL</i><i class="vs-tile vs-t1" style="--i:9">PSL</i></div>
+        <p class="vs-huge" style="--r:-6deg"><span>10</span></p>
+        <p class="vs-pill" style="--r:4deg" data-i18n="vs.d2"></p>
+      </section>
+      <section class="vs-sc vs-e" aria-label="Sinab ko'r">
+        <p class="vs-big vs-s1" style="--r:-3deg"><span data-i18n="vs.e1"></span></p>
+        <p class="vs-big vs-s2 vs-ser" style="--r:2deg"><span data-i18n="vs.e2"></span></p>
+        <a class="vs-go" href="#suhbat"><span data-i18n="launch.t"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></a>
+      </section>
+      <i class="vs-flash" aria-hidden="true"></i>
+    </div>
+  </div>
+
   <!-- Ink reveal: the glosses Phoenix reads from the signs; moving over them uncovers the sentence underneath (js/effects.js) -->
   <div class="ink" id="ink">
     <div class="wrap ink-in">

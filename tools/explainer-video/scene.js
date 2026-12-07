@@ -1,231 +1,154 @@
-// Phoenix site explainer, ~44 s, no narration, no music: sound is added later (see CUES, written to out/cues.json).
-// Look: Playfair Display + Manrope, cobalt / cream / flame palette, same as the site. Every frame is a pure function of time t.
+// Phoenix site explainer, 8.7 s, fast cuts timed to the SFX track in sfx/sfx.wav (hits at 0.34 1.10 1.30 1.48 1.58 2.47 2.69 3.00 3.40 4.23 4.53 4.78 4.99, riser 5.0-6.2, hits 6.22 6.65 6.78 7.21).
+// Look: heavy Manrope + Playfair italic, cobalt / cream / flame / lemon, stickers, shake, flash cuts. No logo. Every frame is a pure function of time t.
 'use strict';
 (() => {
 const { W, H, clamp, lerp, prog, E, rnd, txt, measure, rise, rrect, typed } = PX;
 const SANS = 'Manrope', SERIF = '"Playfair Display"';
 const IT = 'italic 600';   // weight slot that carries the italic style
-const C = { cobalt: '#1a3df5', cream: '#f6efe3', ink: '#0a1030', flame: '#ff4a1c', muted: '#4a5072', pale: '#c9d2ff', raised: '#fffaf1', line: '#e2d7c1', navy: '#0a1030' };
-const WINGS = ["M45 80Q31.9 51.9 2 60Q26.9 62.7 45 80Z", "M46 74Q39.5 39.7 5 34Q31.1 48.3 46 74Z", "M47 68Q50.9 29.4 20 6Q39.9 34.2 47 68Z", "M55 80Q68.1 51.9 98 60Q73.1 62.7 55 80Z", "M54 74Q60.5 39.7 95 34Q68.9 48.3 54 74Z", "M53 68Q49.1 29.4 80 6Q60.1 34.2 53 68Z"];
-const FLAME = "M50 88C32 72 37 46 50 10C63 46 68 72 50 88Z";
-const P_W = WINGS.map(d => new Path2D(d)), P_F = new Path2D(FLAME);
+const C = { cobalt: '#1a3df5', cream: '#f6efe3', ink: '#0a1030', flame: '#ff4a1c', muted: '#4a5072', pale: '#c9d2ff', raised: '#fffaf1', line: '#e2d7c1', navy: '#0a1030', lemon: '#e9ff4d', pink: '#ff8fb8' };
 
-// ---------------------------------------------------------------- sound cues (placeholders for the SFX that get added later)
-const CUES = [];
-const cue = (t, type, note = '') => CUES.push({ t: +t.toFixed(3), type, note });
 
 // ---------------------------------------------------------------- helpers
-const fade = (t, a, d = 0.6) => E.outCubic(prog(t, a, a + d));
-const alpha = (ctx, a, fn) => { if (a <= 0.001) return; ctx.save(); ctx.globalAlpha *= a; fn(); ctx.restore(); };
+const sp = (t, t0, d = 0.34) => E.outBack(prog(t, t0, t0 + d));
+const kick = (t, h) => (t < h ? 0 : Math.exp(-(t - h) * 9));
+const HITS = [0.34, 1.10, 1.30, 1.48, 1.58, 2.47, 2.69, 3.00, 3.40, 4.23, 4.53, 4.78, 4.99, 6.22, 6.65, 6.78, 7.21];
+const CUTS = [0.34, 1.10, 2.47, 4.23, 4.99, 6.22, 7.21];
 const bg = (ctx, col) => { ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); };
-function card(ctx, x, y, w, h, r, fill, stroke, lw = 2) {
-  rrect(ctx, x, y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); }
+const rot = (ctx, x, y, a, fn) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a * Math.PI / 180); fn(); ctx.restore(); };
+function box(ctx, x, y, w, h, r, fill, o = {}) {       // sticker: ink border + hard shadow
+  const sh = o.shadow == null ? 10 : o.shadow;
+  if (sh) { rrect(ctx, x + sh, y + sh, w, h, r); ctx.fillStyle = o.shadowCol || C.ink; ctx.fill(); }
+  rrect(ctx, x, y, w, h, r); ctx.fillStyle = fill; ctx.fill();
+  if (o.border !== 0) { ctx.lineWidth = o.border || 5; ctx.strokeStyle = C.ink; ctx.stroke(); }
 }
-function pill(ctx, s, x, y, o = {}) {      // returns width; x is the left edge (or centre with align)
-  const size = o.size || 28, padX = o.padX || 26, h = o.h || size * 2.1, wt = o.weight || 700, fam = o.fam || SANS;
-  const w = measure(ctx, s, size, wt, fam, o.ls || 0) + padX * 2;
-  const x0 = o.align === 'center' ? x - w / 2 : x;
-  card(ctx, x0, y - h / 2, w, h, h / 2, o.fill || null, o.stroke || null, 2);
-  txt(ctx, s, x0 + padX, y + size * 0.36, { size, weight: wt, fam, color: o.color || C.ink, ls: o.ls });
-  return w;
+function big(ctx, s, x, y, size, col, o = {}) {        // heavy word with optional hard shadow, centred on x
+  ctx.save(); ctx.font = `${o.weight || 800} ${size}px ${o.fam || SANS}`; ctx.textAlign = o.align || 'center'; ctx.letterSpacing = (o.ls == null ? -size * 0.03 : o.ls) + 'px';
+  if (o.shadow) { ctx.fillStyle = o.shadowCol || C.ink; ctx.fillText(s, x + o.shadow, y + o.shadow); }
+  if (o.stroke) { ctx.lineWidth = o.stroke; ctx.strokeStyle = C.ink; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = col; ctx.fillText(s, x, y); ctx.restore();
 }
-function eyebrow(ctx, s, x, y, lt, col) { alpha(ctx, fade(lt, 0.2, 0.6), () => txt(ctx, s, x, y, { size: 26, weight: 800, fam: SANS, color: col, ls: 5 })); }
+function slam(ctx, s, x, y, size, col, t, t0, o = {}) {  // word slams in from big to normal on its hit
+  const k = sp(t, t0, 0.28); if (k <= 0.001) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(lerp(2.2, 1, clamp(k, 0, 1.15)) , lerp(2.2, 1, clamp(k, 0, 1.15))); ctx.rotate((o.rot || 0) * Math.PI / 180);
+  ctx.globalAlpha *= clamp(k * 3); big(ctx, s, 0, 0, size, col, o); ctx.restore();
+}
+function star(ctx, x, y, r, col, a = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = col; ctx.beginPath();
+  for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * 0.22 : r, an = i * Math.PI / 4; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function marquee(ctx, s, y, size, col, t, speed, o = {}) {
+  ctx.save(); ctx.font = `800 ${size}px ${SANS}`; ctx.letterSpacing = '2px'; ctx.fillStyle = col; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(s + '   ').width, off = -((t * speed) % w);
+  for (let x = off; x < W + w; x += w) ctx.fillText(s + '   ', x, y);
+  ctx.restore();
+}
+function dots(ctx, col, a, t) {
+  ctx.save(); ctx.fillStyle = col; ctx.globalAlpha *= a;
+  for (let y = 0; y < H; y += 44) for (let x = (y / 44 % 2) * 22; x < W; x += 44) { const r = 2 + 9 * (0.5 + 0.5 * Math.sin(x * 0.004 + y * 0.003 + t * 2)); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function clip(ctx, x, y, w, h, t, o = {}) {             // the real signer (Slovo demo, CC BY-SA 4.0), cover-fit
+  const im = window.SLOVO[Math.floor(t * 30) % 150]; if (!im) return;
+  ctx.save(); if (o.round) { rrect(ctx, x, y, w, h, o.round); ctx.clip(); } else { ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); }
+  const k = Math.max(w / im.width, h / im.height) * (o.zoom || 1);
+  if (o.duo) ctx.filter = 'grayscale(1) contrast(1.35) brightness(1.05)';
+  ctx.drawImage(im, x + (w - im.width * k) / 2, y + (h - im.height * k) / 2, im.width * k, im.height * k); ctx.filter = 'none';
+  if (o.duo) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = o.duo; ctx.fillRect(x, y, w, h); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = 'rgba(26,61,245,.35)'; ctx.fillRect(x, y, w, h); }
+  ctx.restore();
+}
+function chip(ctx, s, x, y, size, fill, col, a, t, t0, sub) {   // sticker pill that springs in
+  const k = sp(t, t0, 0.3); if (k <= 0.001) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a * Math.PI / 180); ctx.scale(k, k);
+  ctx.font = `800 ${size}px ${SANS}`; const w = ctx.measureText(s).width + (sub ? ctx.measureText(sub).width * 0.5 + 24 : 0) + size * 1.4, h = size * 1.9;
+  box(ctx, -w / 2, -h / 2, w, h, h / 2, fill);
+  big(ctx, s, sub ? -w / 2 + size * 0.7 + ctx.measureText(s).width / 2 : 0, size * 0.34, size, col, { ls: 0 });
+  if (sub) big(ctx, sub, w / 2 - size * 0.7, size * 0.3, size * 0.55, col, { align: 'right', ls: 0, weight: 700 });
+  ctx.restore();
+}
 
-// the Phoenix mark: the flame rises, the six wings open one by one
-function logo(ctx, cx, cy, size, lt, t0, wing, flame) {
-  const s = size / 100;
-  ctx.save(); ctx.translate(cx - size / 2, cy - size / 2); ctx.scale(s, s);
-  P_W.forEach((p, i) => {
-    const k = E.outBack(prog(lt, t0 + 0.3 + i * 0.09, t0 + 1.1 + i * 0.09)); if (k <= 0.001) return;
-    ctx.save(); ctx.translate(50, 86); ctx.rotate((1 - k) * (i < 3 ? -0.5 : 0.5)); ctx.scale(k, k); ctx.translate(-50, -86);
-    ctx.globalAlpha *= clamp(k * 1.4); ctx.fillStyle = wing; ctx.fill(p); ctx.restore();
-  });
-  const kf = E.outQuart(prog(lt, t0, t0 + 0.95));
-  if (kf > 0.001) { ctx.save(); ctx.translate(50, 88); ctx.scale(1, kf); ctx.translate(-50, -88); ctx.fillStyle = flame; ctx.fill(P_F); ctx.restore(); }
-  ctx.restore();
+// ---------------------------------------------------------------- shots (t = global time)
+function shotA(ctx, t) {                       // 0 - 1.10 cobalt: "QO'L"
+  bg(ctx, C.cobalt); dots(ctx, 'rgba(246,239,227,.10)', 1, t);
+  if (t < 0.34) { const k = E.inCubic(prog(t, 0, 0.34)); ctx.fillStyle = C.cream; ctx.beginPath(); ctx.arc(W / 2, H / 2, 6 + k * 70, 0, 7); ctx.fill(); }
+  slam(ctx, "QO'L", W / 2, 640, 500, C.cream, t, 0.34, { rot: -5, shadow: 18, shadowCol: C.flame });
+  [[0.5, 300, 250, 90], [0.62, 1620, 330, 70], [0.78, 1500, 850, 100]].forEach(([t0, x, y, r], i) => { const k = sp(t, t0, 0.3); if (k > 0) star(ctx, x, y, r * k, C.lemon, t * 2 + i); });
+  marquee(ctx, 'IMO-ISHORA  ✦  MATN  ✦  OVOZ  ✦', 990, 70, C.lemon, t, 700);
 }
-function brackets(ctx, x, y, w, h, len, k, col, lw = 5) {
-  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
-  const l = len * k;
-  [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([px, py, sx, sy]) => {
-    ctx.beginPath(); ctx.moveTo(px, py + sy * l); ctx.lineTo(px, py); ctx.lineTo(px + sx * l, py); ctx.stroke();
-  });
-  ctx.restore();
+function shotB(ctx, t) {                       // 1.10 - 2.47 flame: "GAPIRADI"
+  bg(ctx, C.flame); dots(ctx, 'rgba(10,16,48,.10)', 1, t);
+  slam(ctx, 'GAPIRADI.', W / 2, 470, 300, C.ink, t, 1.10, { rot: 3, shadow: 14, shadowCol: C.cream });
+  const k = sp(t, 1.15, 0.4);
+  if (k > 0) { ctx.save(); ctx.translate(1600, 790); ctx.scale(k, k); ctx.rotate(0.12); ctx.beginPath(); ctx.arc(0, 0, 176, 0, 7); ctx.fillStyle = C.ink; ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, 160, 0, 7); ctx.clip(); clip(ctx, -160, -160, 320, 320, t); ctx.restore(); }
+  chip(ctx, 'ПРИВЕТ', 330, 760, 66, C.cream, C.ink, -7, t, 1.30, '91%');
+  chip(ctx, 'Я', 760, 900, 66, C.lemon, C.ink, 5, t, 1.48, '88%');
+  chip(ctx, 'ВРАЧ', 1130, 740, 66, C.cobalt, C.cream, -4, t, 1.58, '86%');
 }
-function slovo(ctx, x, y, w, h, r, lt) {   // real signer (Slovo demo clip, CC BY-SA 4.0), cover-fit in a rounded frame
-  const im = window.SLOVO[Math.floor(lt * 30) % 150]; if (!im) return;
-  ctx.save(); rrect(ctx, x, y, w, h, r); ctx.clip();
-  const k = Math.max(w / im.width, h / im.height); ctx.drawImage(im, x + (w - im.width * k) / 2, y + (h - im.height * k) / 2, im.width * k, im.height * k);
-  ctx.restore();
+function shotC(ctx, t) {                       // 2.47 - 4.23 full-bleed signer, duotone, camera words
+  const lt = t - 2.47; bg(ctx, C.ink);
+  clip(ctx, 0, 0, W, H, t, { duo: C.cream, zoom: 1.3 - 0.12 * prog(lt, 0, 1.7) });
+  ctx.fillStyle = 'rgba(10,16,48,.25)'; ctx.fillRect(0, 0, W, H);
+  const kb = sp(t, 2.69, 0.35); if (kb > 0) { ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(lerp(1.4, 1, clamp(kb)), lerp(1.4, 1, clamp(kb))); ctx.strokeStyle = C.lemon; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.moveTo(sx * 700, sy * 370 - sy * 110); ctx.lineTo(sx * 700, sy * 370); ctx.lineTo(sx * 700 - sx * 110, sy * 370); ctx.stroke(); }); ctx.restore(); }
+  slam(ctx, 'KAMERA', 620, 760, 250, C.cream, t, 2.47, { rot: -3, shadow: 12, shadowCol: C.cobalt, align: 'center' });
+  slam(ctx, "KO'RADI", 1000, 1000, 220, C.lemon, t, 2.69, { rot: -3, shadow: 12, shadowCol: C.ink, fam: SERIF, weight: IT });
+  if (Math.floor(t * 4) % 2 === 0) { ctx.fillStyle = C.flame; ctx.beginPath(); ctx.arc(120, 110, 18, 0, 7); ctx.fill(); } big(ctx, 'REC', 170, 124, 44, C.cream, { align: 'left', ls: 4 });
+  chip(ctx, 'ПРИВЕТ', 1500, 250, 64, C.lemon, C.ink, 4, t, 3.0);
+  const k = sp(t, 3.4, 0.32);
+  if (k > 0) { ctx.save(); ctx.translate(1380, 560); ctx.rotate(-0.05); ctx.scale(k, k); box(ctx, -380, -80, 760, 160, 42, C.cream, { shadow: 12 }); big(ctx, 'Salom! Qalaysiz?', 0, 28, 82, C.ink, { ls: -1, weight: 800 }); ctx.restore(); }
 }
-function bars(ctx, cx, cy, n, gap, hmax, t, col, on = 1) {
-  for (let i = 0; i < n; i++) {
-    const a = (0.35 + 0.65 * Math.abs(Math.sin(t * 7 + i * 0.9) * Math.sin(t * 3.1 + i * 0.37))) * on;
-    const h = 8 + hmax * a; card(ctx, cx + (i - (n - 1) / 2) * gap - 4, cy - h / 2, 8, h, 4, col);
-  }
+function shotD(ctx, t) {                       // 4.23 - 4.99 lemon: two people
+  bg(ctx, C.lemon); marquee(ctx, 'IKKI KISHI  ✦  BITTA SUHBAT  ✦', 100, 100, C.ink, t, 900);
+  const k1 = sp(t, 4.23, 0.3), k2 = sp(t, 4.53, 0.3);
+  if (k1 > 0) rot(ctx, 500, 560, -3, () => { ctx.scale(lerp(1.6, 1, clamp(k1)), lerp(1.6, 1, clamp(k1))); box(ctx, -330, -300, 660, 600, 40, C.ink, { shadow: 14, shadowCol: C.cobalt }); ctx.save(); rrect(ctx, -330, -300, 660, 600, 40); ctx.clip(); clip(ctx, -330, -300, 660, 600, t); ctx.restore(); });
+  if (k2 > 0) rot(ctx, 1420, 560, 3, () => { ctx.scale(lerp(1.6, 1, clamp(k2)), lerp(1.6, 1, clamp(k2))); box(ctx, -330, -300, 660, 600, 40, C.cobalt, { shadow: 14, shadowCol: C.ink }); ctx.fillStyle = C.cream; ctx.beginPath(); ctx.arc(0, -40, 120, 0, 7); ctx.fill(); big(ctx, 'H', 0, 4, 150, C.ink, { fam: SERIF, weight: IT, ls: 0 }); });
+  chip(ctx, 'Salom!', 520, 830, 70, C.cobalt, C.cream, -5, t, 4.78);
+  chip(ctx, 'Привет!', 1400, 860, 70, C.cream, C.ink, 4, t, 4.99);
 }
-
-// ---------------------------------------------------------------- scenes (lt = local time)
-function sHello(ctx, lt) {                     // cream: "the hand speaks, Phoenix reads"
-  bg(ctx, C.cream);
-  eyebrow(ctx, 'IMO-ISHORA  →  MATN', 140, 170, lt, C.cobalt);
-  rise(ctx, "Qo'l gapiradi.", 140, 400, lt, 0.2, { size: 132, weight: 600, fam: SERIF, color: C.ink, ls: -4, stagger: 0.12, dur: 0.8 });
-  rise(ctx, "Phoenix o'qiydi.", 140, 548, lt, 0.8, { size: 132, weight: IT, fam: SERIF, color: C.cobalt, ls: -4, stagger: 0.12, dur: 0.8 });
-  alpha(ctx, fade(lt, 1.8, 0.8), () => {
-    const lines = ["Kamera qo'lingizni ko'radi,", "har bir imoni so'zga, so'zlarni", "esa to'liq gapga aylantiradi."];
-    lines.forEach((l, i) => txt(ctx, l, 140, 690 + i * 52, { size: 38, weight: 500, fam: SANS, color: C.muted }));
-  });
-  // camera frame with the real signer
-  const k = E.outQuart(prog(lt, 0.4, 1.4)), x = 1060, y = 190 + (1 - k) * 80, w = 720, h = 540;
-  alpha(ctx, k, () => {
-    card(ctx, x - 12, y - 12 + 18, w + 24, h + 24, 44, 'rgba(10,16,48,.12)');
-    slovo(ctx, x, y, w, h, 36, lt);
-    brackets(ctx, x + 30, y + 30, w - 60, h - 60, 64, E.outQuart(prog(lt, 1.2, 2)), C.cream);
-    card(ctx, x + 28, y + 28, 150, 46, 23, 'rgba(10,16,48,.72)');
-    ctx.fillStyle = C.flame; ctx.beginPath(); ctx.arc(x + 54, y + 51, 8 + 2 * Math.sin(lt * 6), 0, 7); ctx.fill();
-    txt(ctx, 'Kamera', x + 76, y + 59, { size: 24, weight: 700, fam: SANS, color: C.cream });
-  });
-  // recognised words, with confidence
-  [['ПРИВЕТ', '91%'], ['Я', '88%'], ['ВРАЧ', '86%']].forEach(([w1, p], i) => {
-    const t0 = 3.0 + i * 0.5, k2 = E.outBack(prog(lt, t0, t0 + 0.6)); if (k2 <= 0) return;
-    ctx.save(); ctx.translate(1060 + i * 232 + 100, 830); ctx.scale(k2, k2);
-    const tw = measure(ctx, w1, 34, 800, SANS) + measure(ctx, p, 22, 700, SANS) + 64;
-    card(ctx, -tw / 2, -36, tw, 72, 36, C.raised, C.line);
-    txt(ctx, w1, -tw / 2 + 28, 12, { size: 34, weight: 800, fam: SANS, color: C.ink });
-    txt(ctx, p, tw / 2 - 26, 9, { size: 22, weight: 700, fam: SANS, color: C.cobalt, align: 'right' });
+const LANGS = ['RSL', 'ASL', 'IPSL', 'CSL', 'BISINDO', 'Libras', 'EthSL', 'LSE', 'ESL', 'PSL'];
+function shotE(ctx, t) {                       // 4.99 - 6.22 cobalt: ten languages flood in, build-up
+  const lt = t - 4.99, k = lt / 1.23; bg(ctx, C.cobalt); marquee(ctx, LANGS.join('  ✦  ') + '  ✦', 540, 360, 'rgba(246,239,227,.10)', t, 400 + 2200 * k);
+  const cols = [C.cream, C.lemon, C.flame, C.pink];
+  LANGS.forEach((s, i) => {
+    const t0 = 4.99 + 1.0 * Math.pow(i / 10, 1.4) + 0.04, kk = sp(t, t0, 0.28); if (kk <= 0) return;
+    const col = i % 5, row = Math.floor(i / 5), x = 160 + col * 345, y = 270 + row * 330, a = (rnd(i + 3) - 0.5) * 9;
+    ctx.save(); ctx.translate(x + 90, y + 90 + 0); ctx.rotate(a * Math.PI / 180); ctx.scale(kk, kk);
+    box(ctx, -170, -110, 340, 220, 36, cols[i % 4]); big(ctx, s, 0, 24, s.length > 5 ? 62 : 84, C.ink, { ls: -1 });
+    if (i < 2) chip(ctx, '✓', 130, -110, 44, C.ink, C.lemon, 8, t, t0 + 0.1);
     ctx.restore();
   });
-  alpha(ctx, fade(lt, 4.6, 0.6), () => txt(ctx, 'namuna · Slovo maʼlumotlar toʼplami (CC BY-SA 4.0)', 1060, 940, { size: 22, weight: 600, fam: SANS, color: C.muted }));
+  const w = prog(t, 6.02, 6.22); if (w > 0) { ctx.fillStyle = `rgba(255,255,255,${E.inCubic(w) * 0.95})`; ctx.fillRect(0, 0, W, H); }
+}
+function shotF(ctx, t) {                       // 6.22 - 7.21 ink: "10"
+  bg(ctx, C.ink); dots(ctx, 'rgba(233,255,77,.10)', 1, t);
+  slam(ctx, '10', W / 2, 840, 1000, C.lemon, t, 6.22, { rot: -6, shadow: 24, shadowCol: C.cobalt, weight: 800 });
+  const k = sp(t, 6.65, 0.3); if (k > 0) rot(ctx, 1380, 330, 6, () => { ctx.scale(k, k); box(ctx, -420, -64, 840, 128, 64, C.cream, { shadow: 10, shadowCol: C.flame }); big(ctx, 'TA IMO-ISHORA TILI', 0, 24, 66, C.ink, { ls: 0 }); });
+  chip(ctx, 'RSL  ✓', 330, 250, 60, C.lemon, C.ink, -6, t, 6.78); chip(ctx, 'ASL  ✓', 360, 400, 60, C.flame, C.ink, 4, t, 6.9);
+}
+function shotG(ctx, t) {                       // 7.21 - 8.7 flame: call to action
+  const lt = t - 7.21; bg(ctx, C.flame); dots(ctx, 'rgba(10,16,48,.10)', 1, t);
+  slam(ctx, 'SINAB', W / 2, 500, 340, C.ink, t, 7.21, { rot: -3, shadow: 16, shadowCol: C.cream });
+  slam(ctx, "KO'R", W / 2 + 40, 800, 330, C.cream, t, 7.36, { rot: 2, shadow: 16, shadowCol: C.ink, fam: SERIF, weight: IT });
+  const k = sp(t, 7.8, 0.34); if (k > 0) rot(ctx, W / 2, 950, -2, () => { ctx.scale(k, k); box(ctx, -560, -60, 1120, 120, 60, C.lemon, { shadow: 10 }); big(ctx, 'project-pheonix-ruby.vercel.app', 0, 22, 56, C.ink, { ls: 0 }); });
+  chip(ctx, '15 ta urinish bepul', 1560, 140, 40, C.cobalt, C.cream, 6, t, 8.0);
+  star(ctx, 300, 180, 80 * sp(t, 7.5, 0.3), C.lemon, t * 2); star(ctx, 1700, 760, 60 * sp(t, 7.6, 0.3), C.cream, -t * 2);
 }
 
-function sFlow(ctx, lt) {                      // cobalt: camera -> word -> sentence -> voice
-  bg(ctx, C.cobalt);
-  eyebrow(ctx, 'QANDAY ISHLAYDI', 140, 170, lt, C.pale);
-  const steps = [['Kamera', 'kadrlar serverga ketadi'], ['Soʻz', 'har bir imo taniladi'], ['Gap', "so'zlar gapga qo'shiladi"], ['Ovoz', "tanlangan tilda o'qiladi"]];
-  const y = 400, x0 = 220, dx = 493, kl = E.inOutCubic(prog(lt, 0.5, 2.6));
-  ctx.save(); ctx.strokeStyle = 'rgba(246,239,227,.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + dx * 3 * kl, y); ctx.stroke(); ctx.restore();
-  steps.forEach(([a, b], i) => {
-    const t0 = 0.7 + i * 0.6, k = E.outBack(prog(lt, t0, t0 + 0.5)), x = x0 + dx * i;
-    if (k > 0) { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = i === 3 ? C.flame : C.cream; ctx.beginPath(); ctx.arc(0, 0, 20, 0, 7); ctx.fill(); ctx.restore(); }
-    alpha(ctx, fade(lt, t0 + 0.1, 0.6), () => {
-      txt(ctx, String(i + 1).padStart(2, '0'), x, y - 74, { size: 26, weight: 800, fam: SANS, color: C.pale, align: 'center', ls: 3 });
-      txt(ctx, a, x, y + 100, { size: 70, weight: 600, fam: SERIF, color: C.cream, align: 'center' });
-      txt(ctx, b, x, y + 156, { size: 28, weight: 500, fam: SANS, color: C.pale, align: 'center' });
-    });
-  });
-  alpha(ctx, fade(lt, 3.4, 0.6), () => txt(ctx, 'Я  ГОЛОВА  БОЛИТ', W / 2, 760, { size: 30, weight: 800, fam: SANS, color: C.pale, align: 'center', ls: 8 }));
-  typed(ctx, "Boshim og'riyapti.", W / 2, 900, lt, 4.0, 14, { size: 132, weight: IT, fam: SERIF, color: C.cream, align: 'center', caret: C.flame });
-  alpha(ctx, fade(lt, 6.2, 0.5), () => bars(ctx, 1640, 880, 9, 22, 80, lt, C.flame));
-}
-
-function sChat(ctx, lt) {                      // cream: two people, one conversation
-  bg(ctx, C.cream);
-  eyebrow(ctx, 'IKKI KISHILIK SUHBAT', 140, 170, lt, C.cobalt);
-  rise(ctx, 'Ikki kishi. Bitta suhbat.', 140, 330, lt, 0.2, { size: 112, weight: 600, fam: SERIF, color: C.ink, ls: -3, stagger: 0.1, dur: 0.8 });
-  const y = 430, h = 520, w = 740, L = 140, R = 1040;
-  const k1 = E.outQuart(prog(lt, 0.7, 1.6)), k2 = E.outQuart(prog(lt, 1.0, 1.9));
-  alpha(ctx, k1, () => { slovo(ctx, L, y + (1 - k1) * 60, w, h, 36, lt); card(ctx, L + 26, y + (1 - k1) * 60 + 26, 124, 44, 22, 'rgba(10,16,48,.72)'); txt(ctx, 'Siz', L + 54, y + (1 - k1) * 60 + 56, { size: 24, weight: 700, fam: SANS, color: C.cream }); });
-  alpha(ctx, k2, () => {
-    const yy = y + (1 - k2) * 60; card(ctx, R, yy, w, h, 36, C.navy);
-    ctx.fillStyle = C.cobalt; ctx.beginPath(); ctx.arc(R + w / 2, yy + 190, 84, 0, 7); ctx.fill();
-    txt(ctx, 'H', R + w / 2, yy + 220, { size: 84, weight: IT, fam: SERIF, color: C.cream, align: 'center' });
-    card(ctx, R + 26, yy + 26, 232, 44, 22, 'rgba(246,239,227,.14)'); txt(ctx, 'Hamsuhbat', R + 54, yy + 56, { size: 24, weight: 700, fam: SANS, color: C.cream });
-  });
-  // connection
-  const kc = prog(lt, 1.6, 2.4); ctx.save(); ctx.setLineDash([10, 14]); ctx.strokeStyle = C.cobalt; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(L + w + 12, y + 150); ctx.lineTo(L + w + 12 + 148 * kc, y + 150); ctx.stroke(); ctx.restore();
-  const dot = (lt * 0.9) % 1; if (kc >= 1) { ctx.fillStyle = C.flame; ctx.beginPath(); ctx.arc(L + w + 12 + 148 * dot, y + 150, 10, 0, 7); ctx.fill(); }
-  // sign -> subtitle on the right
-  const s1 = E.outBack(prog(lt, 2.6, 3.2));
-  if (s1 > 0) { ctx.save(); ctx.translate(R + w / 2, y + h - 90); ctx.scale(s1, s1); const tw = 560; card(ctx, -tw / 2, -44, tw, 88, 44, C.cream); typed(ctx, 'Salom! Qalaysiz?', -tw / 2 + 34, 14, lt, 3.2, 14, { size: 40, weight: 700, fam: SANS, color: C.ink, caret: C.cobalt, noCaret: lt > 5 }); ctx.restore(); }
-  // answer: voice -> subtitle on the left
-  alpha(ctx, fade(lt, 5.2, 0.5), () => bars(ctx, R + w / 2, y + 330, 11, 26, 70, lt, C.cream));
-  const s2 = E.outBack(prog(lt, 6.0, 6.6));
-  if (s2 > 0) { ctx.save(); ctx.translate(L + w / 2, y + h - 90); ctx.scale(s2, s2); const tw = 520; card(ctx, -tw / 2, -44, tw, 88, 44, C.cobalt); typed(ctx, 'Yaxshi, rahmat!', -tw / 2 + 34, 14, lt, 6.6, 14, { size: 40, weight: 700, fam: SANS, color: C.cream, caret: C.cream, noCaret: lt > 8 }); ctx.restore(); }
-}
-
-function sLangs(ctx, lt) {                     // cobalt: 10 sign languages
-  bg(ctx, C.cobalt);
-  eyebrow(ctx, 'TILLAR', 140, 170, lt, C.pale);
-  const k = E.outQuart(prog(lt, 0.2, 1.2));
-  alpha(ctx, k, () => txt(ctx, '10', 120, 760 + (1 - k) * 80, { size: 620, weight: IT, fam: SERIF, color: C.cream, ls: -20 }));
-  rise(ctx, "ta imo-ishora tili", 140, 900, lt, 0.9, { size: 64, weight: 600, fam: SERIF, color: C.cream, stagger: 0.1, dur: 0.7 });
-  const L = [['RSL', 1], ['ASL', 1], ['IPSL', 0], ['CSL', 0], ['BISINDO', 0], ['Libras', 0], ['EthSL', 0], ['LSE', 0], ['ESL', 0], ['PSL', 0]];
-  L.forEach(([a, on], i) => {
-    const col = i % 2, row = Math.floor(i / 2), t0 = 0.9 + i * 0.12, kk = E.outBack(prog(lt, t0, t0 + 0.5)); if (kk <= 0) return;
-    const x = 1010 + col * 400, y = 250 + row * 118;
-    ctx.save(); ctx.translate(x + 170, y); ctx.scale(kk, kk);
-    card(ctx, -170, -42, 340, 84, 42, on ? C.cream : null, on ? null : 'rgba(246,239,227,.5)');
-    txt(ctx, a, -170 + 36, 12, { size: 34, weight: 800, fam: SANS, color: on ? C.ink : C.cream });
-    txt(ctx, on ? 'tayyor' : 'tez orada', 170 - 32, 9, { size: 20, weight: 700, fam: SANS, color: on ? C.cobalt : C.pale, align: 'right' });
-    ctx.restore();
-  });
-  const words = ['Rahmat', 'Спасибо', 'Thank you'], wi = Math.min(2, Math.floor(Math.max(0, lt - 3) / 1.3));
-  alpha(ctx, fade(lt, 3.0, 0.4), () => {
-    txt(ctx, 'NATIJA MATNI', 1010, 880, { size: 22, weight: 800, fam: SANS, color: C.pale, ls: 5 });
-    const kk = prog(lt - 3 - wi * 1.3, 0, 0.45);
-    ctx.save(); ctx.globalAlpha *= E.outCubic(kk); txt(ctx, words[wi], 1010, 960 + (1 - E.outCubic(kk)) * 24, { size: 84, weight: IT, fam: SERIF, color: C.cream }); ctx.restore();
-  });
-}
-
-function sEnd(ctx, lt) {                       // cream -> logo and address
-  bg(ctx, C.cream);
-  logo(ctx, W / 2, 360, 400, lt, 0.2, C.cobalt, C.flame);
-  rise(ctx, 'Phoenix', W / 2, 700, lt, 1.0, { size: 200, weight: IT, fam: SERIF, color: C.ink, align: 'center', ls: -8, stagger: 0.1, dur: 0.9 });
-  alpha(ctx, fade(lt, 1.9, 0.7), () => txt(ctx, 'IMO-ISHORA  ·  MATN  ·  OVOZ', W / 2, 770, { size: 26, weight: 800, fam: SANS, color: C.muted, align: 'center', ls: 8 }));
-  const k = E.outBack(prog(lt, 2.5, 3.2));
-  if (k > 0) { ctx.save(); ctx.translate(W / 2, 900); ctx.scale(k, k); pill(ctx, 'project-pheonix-ruby.vercel.app', 0, 0, { size: 36, align: 'center', fill: C.cobalt, color: C.cream, padX: 44 }); ctx.restore(); }
-  alpha(ctx, fade(lt, 3.2, 0.6), () => txt(ctx, '15 ta urinish bepul', W / 2, 990, { size: 28, weight: 600, fam: SANS, color: C.muted, align: 'center' }));
-}
-
-// ---------------------------------------------------------------- timeline
-const T_HELLO = 2.6;
-const SCENES = [
-  { t0: T_HELLO, t1: 12, draw: sHello },
-  { t0: 12, t1: 21, draw: sFlow },
-  { t0: 21, t1: 30, draw: sChat },
-  { t0: 30, t1: 37, draw: sLangs },
-  { t0: 37, t1: 44, draw: sEnd },
-];
-const DURATION = 44;
-
-// intro: cobalt curtain with the mark drawing itself, then the curtain parts on the first scene
-function intro(ctx, t) {
-  const kp = E.inOutQuint(prog(t, 2.2, 3.2)), half = W / 2 + 4;
-  ctx.save(); ctx.fillStyle = C.cobalt;
-  ctx.fillRect(-kp * half, 0, half, H); ctx.fillRect(W / 2 - 4 + kp * half, 0, half, H);
-  ctx.fillStyle = 'rgba(5,10,38,.16)'; for (let x = 0; x < W; x += 40) { ctx.fillRect(x - kp * half * (x < W / 2 ? 1 : -1), 0, 2, H); }
-  ctx.restore();
-  const ko = 1 - E.inCubic(prog(t, 2.0, 2.6));
-  if (ko > 0.001) alpha(ctx, ko, () => {
-    logo(ctx, W / 2, 420, 300, t, 0.2, C.cream, C.flame);
-    rise(ctx, 'Phoenix', W / 2, 700, t, 1.0, { size: 120, weight: IT, fam: SERIF, color: C.cream, align: 'center', ls: -4, stagger: 0.1, dur: 0.8 });
-    alpha(ctx, fade(t, 1.5, 0.5), () => txt(ctx, 'IMO-ISHORA  ·  MATN  ·  OVOZ', W / 2, 770, { size: 22, weight: 800, fam: SANS, color: C.pale, align: 'center', ls: 8 }));
-  });
-}
+const SHOTS = [[0, 1.10, shotA], [1.10, 2.47, shotB], [2.47, 4.23, shotC], [4.23, 4.99, shotD], [4.99, 6.22, shotE], [6.22, 7.21, shotF], [7.21, 9, shotG]];
+const DURATION = 8.7;
 
 function draw(ctx, t) {
-  let i = SCENES.findIndex(s => t >= s.t0 && t < s.t1); if (i < 0) i = t < T_HELLO ? 0 : SCENES.length - 1;
-  const s = SCENES[i], lt = Math.max(0, t - s.t0);
-  if (i > 0 && lt < 0.85) {                    // wipe: the next scene is revealed from the bottom, a flame line leads
-    const p = SCENES[i - 1]; p.draw(ctx, p.t1 - p.t0 + lt);
-    const k = E.inOutQuint(prog(lt, 0, 0.85)), y = H * (1 - k);
-    ctx.save(); ctx.beginPath(); ctx.rect(0, y, W, H - y + 1); ctx.clip(); s.draw(ctx, lt); ctx.restore();
-    if (k > 0.01 && k < 0.99) { ctx.fillStyle = C.flame; ctx.fillRect(0, y - 3, W, 6); }
-  } else s.draw(ctx, lt);
-  if (t < T_HELLO + 1.1) intro(ctx, t);
+  const s = SHOTS.find(x => t >= x[0] && t < x[1]) || SHOTS[SHOTS.length - 1];
+  let kk = 0; HITS.forEach(h => { kk = Math.max(kk, kick(t, h)); });
+  ctx.save();
+  const sh = (t > 4.99 && t < 6.22) ? 4 + 22 * prog(t, 4.99, 6.22) : 26 * kk, f = Math.floor(t * 60);
+  ctx.translate(W / 2 + (rnd(f) - 0.5) * sh, H / 2 + (rnd(f + 7) - 0.5) * sh); const z = 1 + 0.045 * kk + (t > 4.99 && t < 6.22 ? 0.12 * prog(t, 4.99, 6.22) : 0); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
+  s[2](ctx, t);
+  ctx.restore();
+  CUTS.forEach(c => { if (t >= c && t < c + 0.09) { ctx.fillStyle = `rgba(255,255,255,${0.8 * (1 - (t - c) / 0.09)})`; ctx.fillRect(0, 0, W, H); } });
+  if (t > 8.2) { ctx.fillStyle = `rgba(10,16,48,${prog(t, 8.2, 8.7) * 0.0})`; }
 }
 
-// cues: one per visible beat, so the sound can be laid on later
-cue(0.2, 'riser', 'logo: alev koʼtariladi'); cue(1.0, 'tick', 'Phoenix soʻzi'); cue(2.3, 'whoosh', 'parda ochiladi'); cue(2.6, 'hit', 'birinchi sahna');
-cue(3.4, 'tick', 'sarlavha: Qoʻl gapiradi'); cue(4.0, 'tick', 'sarlavha: Phoenix oʻqiydi'); cue(5.0, 'pop', 'kamera tegi');
-cue(5.6, 'pop', 'soʻz 1: ПРИВЕТ'); cue(6.1, 'pop', 'soʻz 2: Я'); cue(6.6, 'pop', 'soʻz 3: ВРАЧ');
-cue(12.0, 'whoosh', 'oʻtish'); cue(12.9, 'click', 'qadam 1'); cue(13.5, 'click', 'qadam 2'); cue(14.1, 'click', 'qadam 3'); cue(14.7, 'click', 'qadam 4');
-cue(16.0, 'tick', 'gap yoziladi (yozuv tovushi boshi)'); cue(18.2, 'shimmer', 'gap tayyor'); cue(18.2, 'pop', 'ovoz boshlandi');
-cue(21.0, 'whoosh', 'oʻtish'); cue(22.0, 'pop', 'chap kamera'); cue(22.3, 'pop', 'oʿng kamera'); cue(22.8, 'click', 'ulanish chizigʻi');
-cue(23.8, 'tick', 'Salom! Qalaysiz? yoziladi'); cue(26.2, 'tick', 'ovoz toʻlqini'); cue(27.6, 'tick', 'Yaxshi, rahmat! yoziladi');
-cue(30.0, 'whoosh', 'oʻtish'); cue(30.3, 'hit', 'katta 10'); cue(31.0, 'pop', 'til kartalari boshlandi'); cue(33.2, 'tick', 'Rahmat'); cue(34.5, 'tick', 'Спасибо'); cue(35.8, 'tick', 'Thank you');
-cue(37.0, 'whoosh', 'oʻtish'); cue(37.4, 'riser', 'logo'); cue(38.4, 'hit', 'Phoenix'); cue(39.5, 'pop', 'sayt manzili'); cue(43.0, 'shimmer', 'yakun');
-
-window.CUES = CUES;
+window.CUES = HITS.map(t => ({ t, type: 'sfx' }));
 window.SCENE = { duration: DURATION, draw };
 })();
