@@ -266,20 +266,13 @@ function initDock() {
   dock.addEventListener('pointerleave', () => { x = null; dock.classList.remove('magnify'); raf ||= requestAnimationFrame(paint); });
 }
 
-// Homepage video block: the owner's real screen + camera recording (assets/demo/real.mp4) when it exists,
-// otherwise the motion-graphics explainer that is also in Settings.
-async function loadDemoVideo() {
-  const real = 'assets/demo/real.mp4';
-  let isReal = false;
-  try {
-    const r = await fetch(real, { method: 'HEAD' });
-    isReal = r.ok && (r.headers.get('content-type') || '').startsWith('video');
-  } catch (e) { /* no recording yet */ }
+// Homepage video block: the motion-graphics explainer that is also in Settings.
+// (No probe for an optional recording any more: it only produced a 404 on every visit.)
+function loadDemoVideo() {
   const slot = $('#video-slot');
   const v = document.createElement('video');
-  Object.assign(v, { controls: true, playsInline: true });
-  if (isReal) Object.assign(v, { src: real, preload: 'metadata', muted: true });
-  else Object.assign(v, { src: 'assets/explainer/phoenix-explainer.mp4', preload: 'none', poster: 'assets/explainer/phoenix-explainer-poster.jpg' });
+  Object.assign(v, { controls: true, playsInline: true, preload: 'none',
+    src: 'assets/explainer/phoenix-explainer.mp4', poster: 'assets/explainer/phoenix-explainer-poster.jpg' });
   v.dataset.i18nAria = 'demo.aria';
   v.setAttribute('aria-label', t('demo.aria'));
   slot.replaceChildren(v);

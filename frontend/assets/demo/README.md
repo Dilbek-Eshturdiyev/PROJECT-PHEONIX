@@ -1,1 +1,1 @@
-Bosh sahifadagi video joyi. Haqiqiy ekran va kamera yozuvini shu papkaga `real.mp4` nomi bilan qo'ying: bosh sahifa uni ko'rsatadi. Fayl bo'lmasa, bosh sahifa Sozlamalardagi tushuntiruvchi videoni (`assets/explainer/phoenix-explainer.mp4`) ko'rsatadi.
+Bosh sahifadagi video bloki hozir Sozlamalardagi tushuntiruvchi videoni (`assets/explainer/phoenix-explainer.mp4`) ko'rsatadi. Haqiqiy ekran va kamera yozuvi tayyor bo'lsa, faylni shu papkaga qo'ying va `frontend/js/main.js` dagi `loadDemoVideo()` da manzilni almashtiring.
