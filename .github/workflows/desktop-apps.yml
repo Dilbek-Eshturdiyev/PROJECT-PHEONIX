@@ -72,11 +72,13 @@ jobs:
           ls -la out
           test -n "$(ls out)"
 
+      # Installers are large; keep them briefly so the shared artifact storage does not fill up.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: Phoenix-${{ matrix.name }}
           path: desktop/out/*
-          retention-days: 14
+          retention-days: 3
 
   publish:
     needs: build
