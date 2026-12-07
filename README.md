@@ -52,7 +52,7 @@ flowchart LR
 | Qatlam | Texnologiya | Nima uchun tanlangan |
 | --- | --- | --- |
 | Sayt (frontend) | HTML, CSS, JavaScript (ES modullar), build bosqichisiz | Har qanday kompyuterda ochiladi, o'rnatish kerak emas, kodni o'qish oson |
-| Dizayn tizimi | O'z ranglar, shriftlar (Golos Text, Geologica), komponentlar: [`frontend-resources/`](frontend-resources/README.md) | Bir xil ko'rinish, yorug' va qorong'i mavzu |
+| Dizayn tizimi | O'z ranglar, shriftlar, komponentlar: [`frontend-resources/`](frontend-resources/README.md) | Bir xil ko'rinish, yorug' va qorong'i mavzu |
 | Server (backend) | Python 3.11+, FastAPI, Uvicorn | Tez, asinxron, WebSocket'ni qo'llab-quvvatlaydi, avtomatik API hujjati (`/docs`) |
 | Imo-ishora modeli (RSL) | Slovo MViTv2 (`mvit32-2`), ONNX Runtime | 1000 ta rus imo-ishorasiga o'qitilgan ochiq model |
 | Imo-ishora modeli (ASL) | SignFlow-A (WLASL-2000), ONNX Runtime | 2000 ta ingliz (ASL) so'zi, faqat notijorat foydalanish uchun |
@@ -215,4 +215,4 @@ Loyiha qanday rivojlangani rasmlarda: dizayn izlanishlari, Colab GPU va tayyor s
 - Slovo ma'lumotlar to'plami va rus modellari: CC BY-SA 4.0, © ai-forever (Kapitanov va boshq., "Slovo: Russian Sign Language Dataset", 2023).
 - ASL modeli (SignFlow-A) WLASL asosida: faqat notijorat foydalanish (C-UDA).
 - Whisper: MIT.
-- Shriftlar Golos Text va Geologica: SIL Open Font License 1.1.
+- Onest shrifti: SIL Open Font License 1.1.
