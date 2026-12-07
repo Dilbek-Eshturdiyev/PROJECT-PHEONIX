@@ -7,6 +7,7 @@ const DEFAULTS = {
   target: 'uz',         // language of the sentence
   speechLang: 'auto',   // hearing person's language for subtitles
   saveHistory: true,
+  motion: 'auto',       // animations: auto (follow the system) | on | off (js/motion.js)
   theme: 'light',       // the site is white by default; dark is available in Settings
   api: '',              // custom server URL, e.g. the Colab tunnel; empty = same server
   uiLang: 'uz',         // site language: uz | ru | en (i18n.js)
@@ -52,6 +53,7 @@ export function initSettingsView() {
       if (k === 'theme' && themeSwitcher) { themeSwitcher(el.value, el); return; }
       settings.set(k, el.type === 'checkbox' ? el.checked : el.value.trim());
       if (k === 'theme') applyTheme();
+      if (k === 'motion') location.reload();   // motion is read once at start
     });
   });
 }

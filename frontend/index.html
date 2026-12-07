@@ -16,9 +16,12 @@
 <script>
   // Before first paint: theme from settings, and hide the hero until its fade-in starts.
   try { const t = JSON.parse(localStorage.getItem('phoenix_settings') || '{}').theme || 'light'; if (t !== 'auto') document.documentElement.dataset.theme = t; } catch (e) {}
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion=off\b/.test(location.search)) document.documentElement.classList.add('phx-pre');
+  // Animations: Settings choice wins, 'auto' follows the system switch (same rule as js/motion.js).
+  var mo = 'auto'; try { mo = JSON.parse(localStorage.getItem('phoenix_settings') || '{}').motion || 'auto'; } catch (e) {}
+  var still = /[?&]motion=off/.test(location.search) || mo === 'off' || (mo !== 'on' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  document.documentElement.classList.add(still ? 'still' : 'phx-pre');
   // if the app script never runs (old browser, blocked file), never leave the hero invisible
-  setTimeout(function () { document.documentElement.classList.remove('phx-pre'); }, 3000);
+  setTimeout(function () { var h = document.documentElement; h.classList.remove('phx-pre'); h.classList.add('phx-ready'); }, 3000);
 </script>
 </head>
 <body>
@@ -440,6 +443,7 @@
       <div data-fly="right" class="set-row"><p><span data-i18n="set.target"></span><small data-i18n="set.targetHint"></small></p><select class="sel" data-set="target" data-i18n-aria="set.target"><option value="uz">O'zbekcha</option><option value="ru">Русский</option><option value="en">English</option></select></div>
       <div data-fly="right" class="set-row"><p><span data-i18n="set.speech"></span><small data-i18n="set.speechHint"></small></p><select class="sel" data-set="speechLang" data-i18n-aria="set.speech"><option value="auto" data-i18n="set.auto"></option><option value="uz">O'zbekcha</option><option value="ru">Русский</option><option value="en">English</option></select></div>
       <div data-fly="left" class="set-row"><p><span data-i18n="set.hist"></span><small data-i18n="set.histHint"></small></p><input class="switch" type="checkbox" data-set="saveHistory" data-i18n-aria="set.hist"></div>
+      <div data-fly="left" class="set-row"><p><span data-i18n="set.motion"></span><small data-i18n="set.motionHint"></small></p><select class="sel" data-set="motion" data-i18n-aria="set.motion"><option value="auto" data-i18n="set.motionAuto"></option><option value="on" data-i18n="set.motionOn"></option><option value="off" data-i18n="set.motionOff"></option></select></div>
       <div data-fly="right" class="set-row"><p data-i18n="set.theme"></p><select class="sel" data-set="theme" data-i18n-aria="set.theme"><option value="auto" data-i18n="set.themeAuto"></option><option value="light" data-i18n="set.themeLight"></option><option value="dark" data-i18n="set.themeDark"></option></select></div>
       <div data-fly="left" class="set-row web-only"><p><span data-i18n="apps.setT"></span><small data-i18n="apps.setHint"></small></p><a class="ph-btn ph-btn--quiet" href="#ilovalar"><span data-i18n="apps.setBtn"></span></a></div>
       <div data-fly="right" class="set-row web-only"><p><span data-i18n="apk.t"></span><small data-i18n="apk.hint"></small></p><a class="ph-btn ph-btn--quiet" href="https://github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/android/Phoenix.apk" rel="noopener"><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5 9l5 5 5-5M4 17h12" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="apk.btn"></span></a></div>

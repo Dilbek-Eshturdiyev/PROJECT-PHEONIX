@@ -7,6 +7,7 @@ import { applyI18n, getLang, onLangChange, setLang, t } from './i18n.js';
 import { initLearn } from './learn.js';
 import { initHistory } from './history.js';
 import { RM } from './motion.js';
+import './perf.js';   // light mode on slow computers: turns off glass blur (html.lite)
 import { initFly, initProgress, replayFly } from './fly.js';
 import { initResources } from './resources.js';
 import { initPricing } from './pricing.js';
@@ -169,37 +170,43 @@ async function checkApi() {
   catch (e) { out.textContent = t('set.failed', { url: apiBase() }); }
 }
 
+// One broken part (an old browser missing a feature, blocked storage) must not stop the rest of
+// the site from starting: each start-up step runs on its own and only logs its error.
+function safe(fn) {
+  try { return fn(); } catch (e) { console.error('[phoenix] start-up step failed:', fn.name, e); return undefined; }
+}
+
 async function init() {
-  applyTheme();
-  initLanguage();
-  initThemeToggle();
-  paintSignSelect();
-  initSettingsView();
-  pages.learn = initLearn();
-  pages.history = initHistory();
+  safe(applyTheme);
+  safe(initLanguage);
+  safe(initThemeToggle);
+  safe(paintSignSelect);
+  safe(initSettingsView);
+  pages.learn = safe(initLearn);
+  pages.history = safe(initHistory);
   pages.sozlamalar = { enter: checkApi };
-  pages.resurslar = initResources();
-  pages.narxlar = initPricing();
-  pages.ilovalar = initApps();
-  pages.akkaunt = initAccount();
-  pages.maxfiylik = initPrivacy();
-  pages.shartlar = initTerms();
-  pages.tolov = initCheckout();
-  pages.suhbat = initChat();
+  pages.resurslar = safe(initResources);
+  pages.narxlar = safe(initPricing);
+  pages.ilovalar = safe(initApps);
+  pages.akkaunt = safe(initAccount);
+  pages.maxfiylik = safe(initPrivacy);
+  pages.shartlar = safe(initTerms);
+  pages.tolov = safe(initCheckout);
+  pages.suhbat = safe(initChat);
   // home page: the two mode buttons open the conversation page with that side already picked
   $$('.meet-btn').forEach(a => a.addEventListener('click', () => chooseRole(a.dataset.role)));
-  initCelebrate();
-  initOnboarding();
+  safe(initCelebrate);
+  safe(initOnboarding);
   paintLaunch(); onPlanChange(paintLaunch); onLangChange(paintLaunch);
   // the page uses the hash for routing, so the "How it works" link scrolls instead of changing it
   $('#to-how')?.addEventListener('click', e => { e.preventDefault(); $('#how').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); });
-  initLangs10();
-  intro();
+  safe(initLangs10);
+  safe(intro);
   // inside the Android app or the computer app: hide the download buttons (they are for the website)
   if (window.Capacitor?.isNativePlatform?.() || window.phoenixDesktop) document.documentElement.classList.add('is-app');
-  initFly();
-  initProgress();
-  initDock();
+  safe(initFly);
+  safe(initProgress);
+  safe(initDock);
   const onScroll = () => document.documentElement.classList.toggle('scrolled', scrollY > 8);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   await resolveMode();   // live if a server answers, else offline (the site still opens)
