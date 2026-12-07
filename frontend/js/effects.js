@@ -30,7 +30,9 @@ function whileVisible(el, tick) {
 }
 
 // ---------------------------------------------------------------- 1. ash logo
-const ARCS = ['M46 96A46 46 0 0 0 0 50', 'M50 96A46 46 0 0 1 96 50', 'M76 96A76 76 0 0 0 0 20', 'M20 96A76 76 0 0 1 96 20'];
+// the Phoenix mark: a flame with six rising wing-feathers (same shapes as assets/logo.svg), viewBox 0 0 100 100
+const WINGS = ["M45 80Q31.9 51.9 2 60Q26.9 62.7 45 80Z", "M46 74Q39.5 39.7 5 34Q31.1 48.3 46 74Z", "M47 68Q50.9 29.4 20 6Q39.9 34.2 47 68Z", "M55 80Q68.1 51.9 98 60Q73.1 62.7 55 80Z", "M54 74Q60.5 39.7 95 34Q68.9 48.3 54 74Z", "M53 68Q49.1 29.4 80 6Q60.1 34.2 53 68Z"];
+const FLAME = "M50 88C32 72 37 46 50 10C63 46 68 72 50 88Z";
 
 function initAsh() {
   const mark = $('#hero-mark'), logo = $('.hm-logo', mark || document);
@@ -40,12 +42,12 @@ function initAsh() {
   mark.append(cv);
   const ctx = cv.getContext('2d');
   const PAD = 70;
-  let P = [], W = 0, H = 0, color = '#d9241c', frame = 0, energy = 1, ptr = null, ready = false;
+  let P = [], W = 0, H = 0, color = '#f6efe3', color2 = '#ff4a1c', frame = 0, energy = 1, ptr = null, ready = false;
 
   const build = () => {
     const mr = mark.getBoundingClientRect(), lr = logo.getBoundingClientRect();
     if (!lr.height) return;
-    const s = lr.height / 86;                       // viewBox -2 12 100 86
+    const s = lr.height / 100;                      // viewBox 0 0 100 100
     W = Math.ceil(lr.width + PAD * 2); H = Math.ceil(lr.height + PAD * 2);
     const d = DPR();
     cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -54,30 +56,33 @@ function initAsh() {
     // draw the mark once, off screen, and keep a particle on every few pixels of it
     const off = document.createElement('canvas'); off.width = W; off.height = H;
     const o = off.getContext('2d');
-    o.setTransform(s, 0, 0, s, PAD + 2 * s, PAD - 12 * s);
-    o.lineWidth = 12; o.strokeStyle = '#000';
-    ARCS.forEach(a => o.stroke(new Path2D(a)));
-    const px = o.getImageData(0, 0, W, H).data;
-    const step = lr.height > 220 ? 4 : 3;
+    o.setTransform(s, 0, 0, s, PAD, PAD);
     const old = P; P = [];
-    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
-      if (px[(y * W + x) * 4 + 3] > 128) {
-        const prev = old[P.length];
-        const hx = x + (Math.random() - .5) * step * .7, hy = y + (Math.random() - .5) * step * .7;
-        P.push({ hx, hy, x: prev ? prev.x : hx, y: prev ? prev.y : hy, vx: 0, vy: 0, z: .7 + Math.random() * .6 });
+    const step = lr.height > 220 ? 4 : 3;
+    // wings first, then the flame: each keeps its own colour
+    [[WINGS, 0], [[FLAME], 1]].forEach(([paths, c]) => {
+      o.save(); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, W, H); o.restore(); o.fillStyle = '#000';
+      paths.forEach(a => o.fill(new Path2D(a)));
+      const px = o.getImageData(0, 0, W, H).data;
+      for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+        if (px[(y * W + x) * 4 + 3] > 128) {
+          const prev = old[P.length];
+          const hx = x + (Math.random() - .5) * step * .7, hy = y + (Math.random() - .5) * step * .7;
+          P.push({ hx, hy, c, x: prev ? prev.x : hx, y: prev ? prev.y : hy, vx: 0, vy: 0, z: .7 + Math.random() * .6 });
+        }
       }
-    }
+    });
     if (ready) wake();
   };
 
   const tick = () => {
     if (!ready) return false;
-    if (frame++ % 30 === 0) color = css(document.documentElement, '--red') || color;
+    if (frame++ % 30 === 0) { const cs = getComputedStyle(mark); color = cs.getPropertyValue('--logo-wing').trim() || color; color2 = cs.getPropertyValue('--logo-flame').trim() || color2; }
     const R = Math.max(60, H * .22), R2 = R * R;
     let e = 0;
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = color;
     for (const p of P) {
+      ctx.fillStyle = p.c ? color2 : color;
       if (ptr) {
         const dx = p.x - ptr.x, dy = p.y - ptr.y, d2 = dx * dx + dy * dy;
         if (d2 < R2) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) * 5 * p.z; p.vx += dx / d * f; p.vy += dy / d * f - .4; }
@@ -149,7 +154,7 @@ function initInk() {
     l.fillStyle = css(root, '--on-red');
     const text = t('story.sentence');
     let size = Math.min(W / 6.2, H / 2.6, 150);
-    const fam = getComputedStyle(stage).getPropertyValue('--font-display') || 'Onest, sans-serif';
+    const fam = getComputedStyle(stage).getPropertyValue('--font-display') || 'Manrope, sans-serif';
     const lines = () => {
       l.font = `800 ${size}px ${fam}`;
       const out = []; let cur = '';
@@ -316,7 +321,7 @@ function initTunnel() {
   const N = 170, DEPTH = 26;
   const W_ = TUNNEL_WORDS;
   const items = Array.from({ length: N }, (_, i) => ({ w: W_[i % W_.length], a: (i * 2.399) % (Math.PI * 2), z: (i / N) * DEPTH, r: .82 + ((i * 7) % 10) / 40, red: i % 9 === 0 }));
-  let W = 0, H = 0, cam = 0, vel = 0, lastP = 0, ink = '#1b1112', red = '#d9241c', frame = 0, fam = 'Onest, sans-serif';
+  let W = 0, H = 0, cam = 0, vel = 0, lastP = 0, ink = '#0a1030', red = '#1a3df5', frame = 0, fam = 'Manrope, sans-serif';
   // Each word is drawn once into its own small canvas and then only scaled and placed every frame.
   // Setting ctx.font and calling fillText for 170 words of different sizes 60 times a second was
   // the heaviest thing on the page (it froze slow Windows laptops); drawImage is far cheaper.

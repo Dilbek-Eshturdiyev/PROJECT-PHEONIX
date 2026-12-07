@@ -1,20 +1,19 @@
 /* Phoenix website styles.
    Colors, fonts and spacing come from frontend-resources/ (tokens.json). Borders, no shadows; text never sits on the live video. */
-@font-face { font-family: "Onest"; src: url(../fonts/onest-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Onest"; src: url(../fonts/onest-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Onest"; src: url(../fonts/onest-cyrillic-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "Onest"; src: url(../fonts/onest-cyrillic-ext-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "Manrope"; src: url(../fonts/manrope-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Manrope"; src: url(../fonts/manrope-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Manrope"; src: url(../fonts/manrope-cyrillic-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 
 /* ==========================================================================
    Phoenix: white + red. One red owns whole regions (storyboard, closing call);
-   ink is tinted from it. One typeface, Onest, for headings and reading.
+   ink is tinted from it. Manrope for the interface, Playfair Display for editorial headings (css/editorial.css).
    The bottom dock is the only glass on the page.
    ========================================================================== */
 :root{
   color-scheme:light;
-  --red:#d9241c;--red-ink:#a3160f;--red-tint:#fdeeec;--on-red:#ffffff;
-  --surface:#ffffff;--surface-raised:#ffffff;--surface-sunken:#f8f2f1;
-  --ink:#1b1112;--ink-muted:#6b5b5c;--border:#9a8a8b;--line:#efe3e1;
+  --red:#1a3df5;--red-ink:#1129b8;--red-tint:#e4e8ff;--on-red:#ffffff;--flame:#ff4a1c;--cream:#f6efe3;--cobalt:#1a3df5;
+  --surface:#f6efe3;--surface-raised:#fffaf1;--surface-sunken:#ede3d0;
+  --ink:#0a1030;--ink-muted:#4a5072;--border:#868ba6;--line:#e2d7c1;
   --accent:var(--red);--on-accent:#ffffff;--focus:var(--ink);
   --status-ok:var(--ink);--status-warn:#8a5300;--status-danger:#a3160f;
   --space-1:4px;--space-2:8px;--space-3:16px;--space-4:24px;--space-5:32px;--space-6:48px;--space-7:64px;--space-8:96px;
@@ -26,17 +25,17 @@
   --dock-h:64px;
 }
 :root[data-theme="dark"]{color-scheme:dark;
-  --red:#ff5a4f;--red-ink:#ff8a80;--red-tint:#2a1312;--on-red:#1b0807;
-  --surface:#140c0c;--surface-raised:#1d1313;--surface-sunken:#211616;
-  --ink:#f8eeed;--ink-muted:#c4b2b1;--border:#8f7c7b;--line:#2f2120;
-  --accent:var(--red);--on-accent:#1b0807;--focus:var(--ink);
+  --red:#7c93ff;--red-ink:#b3c0ff;--red-tint:#111a52;--on-red:#050a26;--flame:#ff6a3d;
+  --surface:#070b24;--surface-raised:#0e1536;--surface-sunken:#121a42;
+  --ink:#f6efe3;--ink-muted:#b9bdd8;--border:#6c739a;--line:#1d2650;
+  --accent:var(--red);--on-accent:#050a26;--focus:var(--ink);
   --status-ok:var(--ink);--status-warn:#f2b84b;--status-danger:#ff8a80;
   --shadow-soft:0 18px 40px -18px rgba(0,0,0,.6)}
 @media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;
-  --red:#ff5a4f;--red-ink:#ff8a80;--red-tint:#2a1312;--on-red:#1b0807;
-  --surface:#140c0c;--surface-raised:#1d1313;--surface-sunken:#211616;
-  --ink:#f8eeed;--ink-muted:#c4b2b1;--border:#8f7c7b;--line:#2f2120;
-  --accent:var(--red);--on-accent:#1b0807;--focus:var(--ink);
+  --red:#7c93ff;--red-ink:#b3c0ff;--red-tint:#111a52;--on-red:#050a26;--flame:#ff6a3d;
+  --surface:#070b24;--surface-raised:#0e1536;--surface-sunken:#121a42;
+  --ink:#f6efe3;--ink-muted:#b9bdd8;--border:#6c739a;--line:#1d2650;
+  --accent:var(--red);--on-accent:#050a26;--focus:var(--ink);
   --status-ok:var(--ink);--status-warn:#f2b84b;--status-danger:#ff8a80}}
 
 *,*::before,*::after{box-sizing:border-box}
@@ -101,7 +100,7 @@ p{text-wrap:pretty}
 html.scrolled .top{border-bottom-color:var(--line)}
 .top .wrap{display:flex;align-items:center;gap:var(--space-3);min-height:64px;padding-top:env(safe-area-inset-top,0px)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
-.brand svg{height:26px;width:auto}
+.brand svg{height:30px;width:auto}
 .brand .title{font:700 18px/1 var(--font-display);letter-spacing:-.02em}
 .langs{display:inline-flex;padding:2px;border-radius:999px;background:var(--surface-sunken);border:1px solid var(--line)}
 .langs button{appearance:none;border:0;background:transparent;min-width:32px;min-height:28px;padding:0 8px;border-radius:999px;font:700 11.5px/1 var(--font-sans);letter-spacing:.04em;color:var(--ink-muted);cursor:pointer;transition:color .2s,background-color .3s var(--ease-out)}
@@ -1160,7 +1159,7 @@ html.phx-go .tx-launch{animation:launch-in 1.2s var(--ease-out) .9s both}
 .co-safe svg{width:16px;height:16px;flex:none}
 
 /* the card preview: turns to show the CVV side while that field has focus */
-.cc{--cc-bg:#d9241c;width:min(100%,380px);aspect-ratio:1.586;perspective:1200px;justify-self:center;margin-bottom:var(--space-2)}
+.cc{--cc-bg:#1a3df5;width:min(100%,380px);aspect-ratio:1.586;perspective:1200px;justify-self:center;margin-bottom:var(--space-2)}
 .cc[data-brand=visa]{--cc-bg:#1a1f71}
 .cc[data-brand=mastercard]{--cc-bg:#1b1112}
 .cc[data-brand=amex]{--cc-bg:#1f6fbf}
@@ -1202,7 +1201,7 @@ html.cel-open{overflow:hidden}
 .cel.on .cel-logo path:nth-child(3){animation-delay:.24s}
 .cel.on .cel-logo path:nth-child(4){animation-delay:.36s}
 @keyframes cel-draw{to{stroke-dashoffset:0}}
-.cel-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#fff;color:#d9241c;font:800 13px/1 var(--font-display);letter-spacing:.04em;text-transform:uppercase}
+.cel-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#fff;color:#1a3df5;font:800 13px/1 var(--font-display);letter-spacing:.04em;text-transform:uppercase}
 .cel-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:phx-pulse 1.4s ease-in-out infinite}
 .cel.on .cel-badge{animation:cel-up .8s var(--ease-out) .55s both}
 .cel-title{margin:0;max-width:100%;font:800 clamp(35.2px,7.02vw,96px)/.95 var(--font-display);letter-spacing:-.045em;overflow-wrap:anywhere}
@@ -1224,7 +1223,7 @@ html.cel-open{overflow:hidden}
 .cel.on .cel-gets li:nth-child(3){animation-delay:1.71s}
 .cel-act{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin-top:var(--space-3)}
 .cel.on .cel-act{animation:cel-up .8s var(--ease-out) 1.9s both}
-.cel .ph-btn--invert{background:#fff;color:#d9241c}
+.cel .ph-btn--invert{background:#fff;color:#1a3df5}
 .cel .ph-btn--invert:hover{background:#fff4f2;color:#a3160f}
 .cel-close{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
 .cel-close:hover{background:rgba(255,255,255,.12);border-color:#fff}

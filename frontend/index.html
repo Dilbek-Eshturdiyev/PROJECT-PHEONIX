@@ -8,10 +8,12 @@
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#140c0c" media="(prefers-color-scheme: dark)">
-<link rel="preload" href="fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#f6efe3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070b24" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playfair-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/editorial.css">
 <link rel="stylesheet" href="css/onboard.css">
 <script>
   // Before first paint: theme from settings, and hide entrance items until the intro runs.
@@ -32,8 +34,9 @@
 </head>
 <body>
 <div class="phx-intro" id="intro" aria-hidden="true">
+  <i class="phx-cur phx-cur--l"></i><i class="phx-cur phx-cur--r"></i>
   <div class="phx-intro-in">
-    <svg class="logo-draw" viewBox="0 14 96 82" aria-hidden="true"><path d="M46 96A46 46 0 0 0 0 50" fill="none" stroke="currentColor" stroke-width="12"/><path d="M50 96A46 46 0 0 1 96 50" fill="none" stroke="currentColor" stroke-width="12"/><path d="M76 96A76 76 0 0 0 0 20" fill="none" stroke="currentColor" stroke-width="12"/><path d="M20 96A76 76 0 0 1 96 20" fill="none" stroke="currentColor" stroke-width="12"/></svg>
+    <svg class="logo-draw" viewBox="0 0 100 100" aria-hidden="true"><g class="hm-wings"><path class="hm-w" style="--k:0" d="M45 80Q31.9 51.9 2 60Q26.9 62.7 45 80Z"/><path class="hm-w" style="--k:1" d="M46 74Q39.5 39.7 5 34Q31.1 48.3 46 74Z"/><path class="hm-w" style="--k:2" d="M47 68Q50.9 29.4 20 6Q39.9 34.2 47 68Z"/><path class="hm-w" style="--k:3" d="M55 80Q68.1 51.9 98 60Q73.1 62.7 55 80Z"/><path class="hm-w" style="--k:4" d="M54 74Q60.5 39.7 95 34Q68.9 48.3 54 74Z"/><path class="hm-w" style="--k:5" d="M53 68Q49.1 29.4 80 6Q60.1 34.2 53 68Z"/></g><path class="hm-f" d="M50 88C32 72 37 46 50 10C63 46 68 72 50 88Z"/></svg>
     <div class="phx-intro-mark">Phoenix</div>
     <div class="phx-intro-sub" data-i18n="intro.sub">imo-ishora · matn · ovoz</div>
   </div>
@@ -41,7 +44,7 @@
 
 <header class="top" data-intro><div class="wrap">
   <a class="brand" href="#landing" data-i18n-aria="brand.home">
-    <svg viewBox="0 14 96 82" aria-hidden="true"><path d="M46 96A46 46 0 0 0 0 50M50 96A46 46 0 0 1 96 50M76 96A76 76 0 0 0 0 20M20 96A76 76 0 0 1 96 20" fill="none" stroke="var(--accent)" stroke-width="12"/></svg>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="var(--accent)"><path d="M45 80Q31.9 51.9 2 60Q26.9 62.7 45 80Z"/><path d="M46 74Q39.5 39.7 5 34Q31.1 48.3 46 74Z"/><path d="M47 68Q50.9 29.4 20 6Q39.9 34.2 47 68Z"/><path d="M55 80Q68.1 51.9 98 60Q73.1 62.7 55 80Z"/><path d="M54 74Q60.5 39.7 95 34Q68.9 48.3 54 74Z"/><path d="M53 68Q49.1 29.4 80 6Q60.1 34.2 53 68Z"/></g><path d="M50 88C32 72 37 46 50 10C63 46 68 72 50 88Z" fill="var(--flame)"/></svg>
     <span class="title">Phoenix</span>
   </a>
   <a class="top-link web-only" href="#ilovalar" data-i18n="nav.apps"></a>
@@ -57,24 +60,11 @@
 <!-- ============ BOSH SAHIFA ============ -->
 <section id="landing" data-view="landing">
   <div class="aura" id="aura" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
-  <div class="wrap hero">
+  <div class="hero-band"><div class="wrap hero">
     <!-- The Phoenix mark at full size: four arcs draw in, then a light runs along them now and then -->
     <div class="hero-mark" id="hero-mark" data-intro>
       <span class="hm-ripple" aria-hidden="true"><i></i><i></i><i></i></span>
-      <svg class="hm-logo" viewBox="-2 12 100 86" role="img" aria-label="Phoenix">
-        <g class="hm-arcs">
-          <path class="hm-arc" style="--k:0" pathLength="1" d="M46 96A46 46 0 0 0 0 50"/>
-          <path class="hm-arc" style="--k:1" pathLength="1" d="M50 96A46 46 0 0 1 96 50"/>
-          <path class="hm-arc hm-arc--out" style="--k:2" pathLength="1" d="M76 96A76 76 0 0 0 0 20"/>
-          <path class="hm-arc hm-arc--out" style="--k:3" pathLength="1" d="M20 96A76 76 0 0 1 96 20"/>
-        </g>
-        <g class="hm-glint" aria-hidden="true">
-          <path pathLength="1" d="M46 96A46 46 0 0 0 0 50"/>
-          <path pathLength="1" d="M50 96A46 46 0 0 1 96 50"/>
-          <path pathLength="1" d="M76 96A76 76 0 0 0 0 20"/>
-          <path pathLength="1" d="M20 96A76 76 0 0 1 96 20"/>
-        </g>
-      </svg>
+      <svg class="hm-logo" viewBox="0 0 100 100" role="img" aria-label="Phoenix"><g class="hm-arcs"><g class="hm-wings"><path class="hm-w" style="--k:0" d="M45 80Q31.9 51.9 2 60Q26.9 62.7 45 80Z"/><path class="hm-w" style="--k:1" d="M46 74Q39.5 39.7 5 34Q31.1 48.3 46 74Z"/><path class="hm-w" style="--k:2" d="M47 68Q50.9 29.4 20 6Q39.9 34.2 47 68Z"/><path class="hm-w" style="--k:3" d="M55 80Q68.1 51.9 98 60Q73.1 62.7 55 80Z"/><path class="hm-w" style="--k:4" d="M54 74Q60.5 39.7 95 34Q68.9 48.3 54 74Z"/><path class="hm-w" style="--k:5" d="M53 68Q49.1 29.4 80 6Q60.1 34.2 53 68Z"/></g><path class="hm-f" d="M50 88C32 72 37 46 50 10C63 46 68 72 50 88Z"/></g></svg>
       <div class="hm-word">
         <p class="hm-name" aria-hidden="true">Phoenix</p>
         <p class="hm-sub" data-i18n="intro.sub"></p>
@@ -84,6 +74,7 @@
       <div class="hero-copy">
         <h1 data-intro data-i18n="hero.title"></h1>
         <p class="lead" data-intro data-i18n="hero.lead"></p>
+        <div class="hero-type" data-intro aria-hidden="true"><span class="ht-sign" id="ht-sign"></span><span class="ht-text"><b id="ht-text"></b><i class="ht-caret"></i></span></div>
       </div>
       <div class="hero-act" data-intro>
         <a class="tx-launch" href="#suhbat" id="tx-launch">
@@ -95,7 +86,7 @@
         <p class="caption muted" data-i18n="hero.note"></p>
       </div>
     </div>
-  </div>
+  </div></div>
 
   <!-- Ink reveal: the glosses Phoenix reads from the signs; moving over them uncovers the sentence underneath (js/effects.js) -->
   <div class="ink" id="ink">
@@ -527,7 +518,8 @@
         <div class="row" data-fly="right"><span>WLASL</span><span>C-UDA</span><span class="no" data-i18n="res.research"></span></div>
         <div class="row" data-fly="left"><span>Whisper</span><span>MIT</span><span class="ok" data-i18n="res.yes"></span></div>
         <div class="row" data-fly="right"><span>Gemini API</span><span>Google</span><span class="ok" data-i18n="res.terms"></span></div>
-        <div class="row" data-fly="left"><span>Onest</span><span>SIL OFL 1.1</span><span class="ok" data-i18n="res.yes"></span></div>
+        <div class="row" data-fly="left"><span>Manrope</span><span>SIL OFL 1.1</span><span class="ok" data-i18n="res.yes"></span></div>
+        <div class="row" data-fly="left"><span>Playfair Display</span><span>SIL OFL 1.1</span><span class="ok" data-i18n="res.yes"></span></div>
       </div>
     </article>
 

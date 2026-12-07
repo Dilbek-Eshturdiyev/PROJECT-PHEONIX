@@ -9,6 +9,7 @@ import { initHistory } from './history.js';
 import { RM } from './motion.js';
 import './perf.js';   // light mode on slow computers: turns off glass blur (html.lite)
 import { initEffects } from './effects.js';
+import { initHeroType } from './hero-type.js';
 import { initFly, initProgress, replayFly } from './fly.js';
 import { initResources } from './resources.js';
 import { initPricing } from './pricing.js';
@@ -312,6 +313,7 @@ async function init() {
   safe(intro);
   safe(initStory);
   safe(initEffects);
+  safe(initHeroType);
   safe(initReveal);
   // inside the Android app or the computer app: hide the download buttons (they are for the website)
   if (window.Capacitor?.isNativePlatform?.() || window.phoenixDesktop) document.documentElement.classList.add('is-app');
