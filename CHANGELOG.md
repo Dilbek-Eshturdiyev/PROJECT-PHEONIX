@@ -2,6 +2,12 @@
 
 Har bir versiyada nima qo'shilgani va o'zgargani. Sanalar 2026 yil.
 
+## 2026-12-07: Mizan hamkorlik vouchерi
+
+### Qo'shildi
+- `MIZAN` voucheri: 10 kunlik bepul Pro, har akkauntga bir marta, faqat Google/GitHub bilan kirganlarga. Muddat serverda tekshiriladi (`users.plan_until`): 10 kundan keyin reja o'zi Bepul'ga qaytadi. Ultra akkauntga tegmaydi.
+- Narxlar sahifasida Mizan hamkorligi bloki (kichik belgi + kod). Belgi hozircha vaqtincha, rasmiy logo bilan almashtiriladi: `frontend/assets/partners/mizan.svg`.
+
 ## 2026-12-01: Ultra tarifi, Pro 70 urinish, burgut maskot
 
 ### Qo'shildi

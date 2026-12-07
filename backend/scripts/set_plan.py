@@ -29,6 +29,7 @@ async def main(email: str, plan: str) -> int:
             return 1
         for u in users:
             u.plan = plan
+            u.plan_until = None
         await db.commit()
     await engine.dispose()
     print(f"{email}: {plan}")

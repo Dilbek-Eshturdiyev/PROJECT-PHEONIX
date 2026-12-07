@@ -20,7 +20,11 @@ const RANK = { free: 0, pro: 1, ultra: 2 };
 
 // Voucher codes, compared without spaces or case: "TBA ACADEMY", "tba-academy" and "TbaAcademy" all match.
 // Each voucher opens one plan.
-const VOUCHERS = { TBAACADEMY: { name: 'TBA Academy', pct: 100, plan: 'pro' } };
+const VOUCHERS = {
+  TBAACADEMY: { name: 'TBA Academy', pct: 100, plan: 'pro' },
+  // Timed (10 days) and checked on the server only: it never opens anything in this browser.
+  MIZAN: { name: 'Mizan', pct: 100, plan: 'pro', server: true },
+};
 export const normVoucher = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 export const findVoucher = s => VOUCHERS[normVoucher(s)] || null;
 
@@ -138,6 +142,7 @@ export function paintFrame(node, plan) {
 export function activatePro({ voucher, period = 'm' }) {
   const u = who(); if (!u) throw new AuthError('signin');
   const v = findVoucher(voucher); if (!v) throw new AuthError('voucher');
+  if (v.server) throw new AuthError('server');
   const all = read(K.pro, {});
   all[u.id] = { since: new Date().toISOString(), via: 'voucher', voucher: v.name, plan: v.plan || 'pro', period };
   write(K.pro, all);
