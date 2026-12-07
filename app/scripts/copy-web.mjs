@@ -8,7 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, '..', '..', 'frontend');
 const out = join(here, '..', 'www');
 if (existsSync(out)) rmSync(out, { recursive: true });
-// Skip docs and the large demo-video folder: the app links to nothing in them.
-const skip = /(\/README\.md|\/assets\/demo\/.*\.mp4)$/;
+// Skip docs, the large demo videos and downloads/ (the APK itself must not end up inside the APK).
+const skip = /(\/README\.md|\/assets\/demo\/.*\.mp4|\/downloads(\/.*)?)$/;
 cpSync(src, out, { recursive: true, filter: p => !skip.test(p.replaceAll('\\', '/')) });
 console.log('www/ <- frontend/');

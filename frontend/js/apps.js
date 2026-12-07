@@ -1,9 +1,12 @@
 // #ilovalar: download the computer app for Windows, macOS or Linux.
 // The files are built by .github/workflows/desktop-apps.yml and kept in the release "desktop" of the
 // public repo phoenix-releases (installers only, no code) under fixed names, so these links always give the newest build.
+// Until that release really holds the files (secret RELEASES_TOKEN, deploy/ILOVALAR-RELIZ.md), DESKTOP_READY stays
+// false and the button says "coming soon" instead of sending people to a GitHub 404 page.
 import { onLangChange, t } from './i18n.js';
 import { RM } from './motion.js';
 
+const DESKTOP_READY = false;
 const BASE = 'https://github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/desktop/';
 const OS = {
   win: { name: 'Windows', file: 'Phoenix-Windows.exe', mb: 95 },
@@ -39,11 +42,19 @@ export function initApps() {
     $('#ap-yours').hidden = cur !== mine;
     $('#ap-req').textContent = t('apps.' + cur + '.req');
     const main = $('#ap-main');
-    main.href = BASE + o.file;
-    $('#ap-main-t').textContent = t('apps.dl', { os: o.name });
-    $('#ap-file').textContent = o.file + ' · ~' + o.mb + ' MB';
+    if (DESKTOP_READY) {
+      main.href = BASE + o.file;
+      main.removeAttribute('aria-disabled');
+      $('#ap-main-t').textContent = t('apps.dl', { os: o.name });
+      $('#ap-file').textContent = o.file + ' · ~' + o.mb + ' MB';
+    } else {
+      main.removeAttribute('href');
+      main.setAttribute('aria-disabled', 'true');
+      $('#ap-main-t').textContent = t('apps.soon', { os: o.name });
+      $('#ap-file').textContent = t('apps.soonHint');
+    }
     const alt = $('#ap-alt');
-    alt.hidden = !o.alt;
+    alt.hidden = !o.alt || !DESKTOP_READY;
     if (o.alt) { alt.href = BASE + o.alt.file; alt.textContent = t('apps.linux.alt', { mb: o.alt.mb }); }
     const list = $('#ap-steps');
     list.innerHTML = '';
