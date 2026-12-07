@@ -69,7 +69,7 @@ function intro() {
     setTimeout(() => html.classList.remove('phx-go'), 2600);
   };
   ov.addEventListener('click', finish);
-  setTimeout(finish, 1250);
+  setTimeout(finish, 2500);
 }
 
 // Site language: UZ / RU / EN buttons in the top bar and the select in Settings.
