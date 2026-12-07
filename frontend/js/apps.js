@@ -1,17 +1,43 @@
 // #ilovalar: download the computer app for Windows, macOS or Linux.
 // The files are built by .github/workflows/desktop-apps.yml and kept in the release "desktop" of the
 // public repo phoenix-releases (installers only, no code) under fixed names, so these links always give the newest build.
-// Until that release really holds the files (secret RELEASES_TOKEN, deploy/ILOVALAR-RELIZ.md), DESKTOP_READY stays
-// false and the button says "coming soon" instead of sending people to a GitHub 404 page.
+// The page asks GitHub (public API, CORS allowed) which files that release really holds. A file that is there gets a
+// direct one-click download link with its real size; a missing one keeps "coming soon" instead of a GitHub 404 page.
+// So the buttons switch on by themselves as soon as the workflow publishes (secret RELEASES_TOKEN, deploy/ILOVALAR-RELIZ.md).
 import { onLangChange, t } from './i18n.js';
 import { RM } from './motion.js';
 
-const DESKTOP_READY = false;
 const BASE = 'https://github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/desktop/';
+const API = 'https://api.github.com/repos/eshturdiyedilbek-max/phoenix-releases/releases/tags/desktop';
+const CACHE_KEY = 'phoenix.desktopAssets';
+const CACHE_MS = 10 * 60 * 1000;   // unauthenticated GitHub API allows 60 calls/hour per visitor IP
+
+/** file name -> size in MB for every installer in the release; {} when none or GitHub can't be reached. */
+let assets = null;
+let asking = null;
+function loadAssets() {
+  if (assets) return Promise.resolve(assets);
+  try {
+    const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+    if (c && Date.now() - c.at < CACHE_MS && c.files) return Promise.resolve(assets = c.files);
+  } catch { /* storage blocked or bad JSON: ask again */ }
+  asking ??= fetch(API, { headers: { Accept: 'application/vnd.github+json' } })
+    .then(r => (r.ok ? r.json() : { assets: [] }))
+    .then(j => {
+      const files = {};
+      (j.assets || []).forEach(a => { if (a.state === 'uploaded' && a.size > 0) files[a.name] = Math.max(1, Math.round(a.size / 1048576)); });
+      if (!Object.keys(files).length) return files;   // nothing published yet: ask again on the next visit to the page
+      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), files })); } catch { /* ignore */ }
+      return (assets = files);
+    })
+    .catch(() => ({}))   // offline or rate-limited: stay on "coming soon", try again next visit
+    .finally(() => { asking = null; });
+  return asking;
+}
 const OS = {
-  win: { name: 'Windows', file: 'Phoenix-Windows.exe', mb: 95 },
-  mac: { name: 'macOS', file: 'Phoenix-macOS.dmg', mb: 210 },
-  linux: { name: 'Linux', file: 'Phoenix-Linux.deb', mb: 100, alt: { file: 'Phoenix-Linux.AppImage', mb: 125 } }
+  win: { name: 'Windows', file: 'Phoenix-Windows.exe' },
+  mac: { name: 'macOS', file: 'Phoenix-macOS.dmg' },
+  linux: { name: 'Linux', file: 'Phoenix-Linux.deb', alt: { file: 'Phoenix-Linux.AppImage' } }
 };
 
 /** The visitor's system, best guess; phones and unknown systems get Windows (the most common). */
@@ -42,11 +68,12 @@ export function initApps() {
     $('#ap-yours').hidden = cur !== mine;
     $('#ap-req').textContent = t('apps.' + cur + '.req');
     const main = $('#ap-main');
-    if (DESKTOP_READY) {
+    const have = assets || {};
+    if (have[o.file]) {
       main.href = BASE + o.file;
       main.removeAttribute('aria-disabled');
       $('#ap-main-t').textContent = t('apps.dl', { os: o.name });
-      $('#ap-file').textContent = o.file + ' · ~' + o.mb + ' MB';
+      $('#ap-file').textContent = o.file + ' · ' + have[o.file] + ' MB';
     } else {
       main.removeAttribute('href');
       main.setAttribute('aria-disabled', 'true');
@@ -54,8 +81,8 @@ export function initApps() {
       $('#ap-file').textContent = t('apps.soonHint');
     }
     const alt = $('#ap-alt');
-    alt.hidden = !o.alt || !DESKTOP_READY;
-    if (o.alt) { alt.href = BASE + o.alt.file; alt.textContent = t('apps.linux.alt', { mb: o.alt.mb }); }
+    alt.hidden = !o.alt || !have[o.alt.file];
+    if (o.alt && have[o.alt.file]) { alt.href = BASE + o.alt.file; alt.textContent = t('apps.linux.alt', { mb: have[o.alt.file] }); }
     const list = $('#ap-steps');
     list.innerHTML = '';
     [1, 2, 3].forEach(i => {
@@ -75,6 +102,7 @@ export function initApps() {
     document.querySelector(`[data-os="${cur}"]`)?.focus();
   });
   onLangChange(() => paint(false));
-  paint(false);
-  return { enter: () => paint(false) };
+  const refresh = () => { paint(false); loadAssets().then(() => paint(false)); };
+  refresh();
+  return { enter: refresh };
 }
