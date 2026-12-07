@@ -2,17 +2,21 @@
   "name": "phoenix-desktop",
   "productName": "Phoenix",
   "private": true,
-  "version": "1.0.0",
-  "description": "Phoenix imo-ishora tarjimoni: Windows, macOS va Linux uchun kompyuter ilovasi",
+  "version": "1.1.0",
+  "description": "Phoenix imo-ishora tarjimoni: Windows, macOS va Linux uchun kompyuter ilovasi (sahifalari ichida)",
   "author": "Phoenix",
   "homepage": "https://project-pheonix-ruby.vercel.app/",
   "main": "src/main.js",
   "scripts": {
+    "web": "node scripts/copy-web.mjs",
+    "prestart": "npm run web",
     "start": "electron .",
+    "predist": "npm run web",
     "dist": "electron-builder --publish never",
-    "dist:win": "electron-builder --win --publish never",
-    "dist:mac": "electron-builder --mac --publish never",
-    "dist:linux": "electron-builder --linux --publish never"
+    "dist:win": "npm run web && electron-builder --win --publish never",
+    "dist:mac": "npm run web && electron-builder --mac --publish never",
+    "dist:linux": "npm run web && electron-builder --linux --publish never",
+    "test": "node --test test/*.test.js"
   },
   "devDependencies": {
     "electron": "45.3.2",
@@ -28,6 +32,7 @@
     },
     "files": [
       "src/**/*",
+      "web/**/*",
       "build/icon.png",
       "package.json"
     ],

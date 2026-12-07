@@ -8,6 +8,7 @@ import { VERSION } from './privacy-text.js';
 import { VERSION as TERMS_VERSION } from './terms-text.js';
 import { RM } from './motion.js';
 import { openOnboarding } from './onboard.js';
+import { appReturn, appReturnLink, isApp, isAppReturn, openInBrowser } from './native.js';
 
 const $ = s => document.querySelector(s);
 
@@ -120,7 +121,9 @@ function returnUri() {
 // this server's page, which holds the PKCE verifier and finishes the sign-in. The website forwards only
 // to the server it is set up to use (server.json), never to an address named in the link.
 const BOUNCE = '.b.';
-const viaSite = () => !returnUri() && !!prov?.redirect_uris?.length && location.protocol === 'https:';
+// Inside the Phoenix apps the page has its own address (phoenix://app, https://localhost), never a
+// registered one: the provider returns to the website, and the website hands the answer to the app.
+const viaSite = () => !!prov?.redirect_uris?.length && (isApp || (!returnUri() && location.protocol === 'https:'));
 const encOrigin = o => b64url(new TextEncoder().encode(o));
 const decOrigin = s => { try { return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); } catch (e) { return ''; } };
 
@@ -134,6 +137,22 @@ function forwardToServer(q) {
   if (!target || target === location.origin) return false;
   if (target !== server) { flash = { key: 'ac.oaBounceOld', tone: 'bad' }; return false; }
   location.replace(target + '/' + location.search);
+  return true;
+}
+
+/** On the website: a sign-in that started in the computer or phone app goes back to that app.
+ *  Runs first thing at start-up (no server needed). True when the answer was handed on. */
+export function handBackToApp() {
+  const q = new URLSearchParams(location.search);
+  const st = q.get('state') || '', i = st.indexOf(BOUNCE);
+  if (i < 0 || !(q.has('code') || q.has('error'))) return false;
+  const target = decOrigin(st.slice(i + BOUNCE.length));
+  if (!isAppReturn(target)) return false;
+  const link = appReturnLink(target, location.search);
+  // the code must not stay in this browser's address bar or history
+  history.replaceState(null, '', location.pathname + '#akkaunt');
+  flash = { key: 'ac.oaToApp', link };
+  location.replace(link);
   return true;
 }
 
@@ -154,7 +173,15 @@ function paintOAuth() {
   });
   const note = $('#acct-oauth-note');   // privacy consent line: only when a button can actually be used
   if (note) note.hidden = btns.every(b => b.getAttribute('aria-disabled') === 'true');
-  if (flash) { status(flash.key, flash.vars, flash.tone); return; }
+  if (flash) {
+    status(flash.key, flash.vars, flash.tone);
+    if (flash.link) {   // back to the app, by hand, if the browser did not open it by itself
+      const a = document.createElement('a');
+      a.href = flash.link; a.className = 'ph-btn ph-btn--quiet acct-to-app'; a.textContent = t('ac.oaToAppBtn');
+      $('#acct-status').append(' ', a);
+    }
+    return;
+  }
   if (getMode() === 'offline') { status('ac.needServer'); return; }
   if (!prov) { status('ac.checking'); return; }
   if (off.length) { status('ac.oaOff', { p: both(off) }); return; }
@@ -187,7 +214,12 @@ async function startOAuth(e) {
   }
   const bounce = viaSite();
   const ret = bounce ? prov.redirect_uris[0] : returnUri();
-  const state = randomString(24) + (bounce ? BOUNCE + encOrigin(location.origin) : ''), verifier = randomString(48);
+  let back = location.origin;
+  if (isApp) {
+    try { back = await appReturn(); } catch (err) { back = null; }
+    if (!back) { status('ac.fail', { msg: '' }, 'bad'); return; }
+  }
+  const state = randomString(24) + (bounce ? BOUNCE + encOrigin(back) : ''), verifier = randomString(48);
   const pend = { p, state, verifier, redirect_uri: ret, hash: location.hash || '#akkaunt', t: Date.now() };
   try { sessionStorage.setItem(PEND, JSON.stringify(pend)); } catch (err) { status('ac.fail', { msg: '' }, 'bad'); return; }
   b.setAttribute('aria-busy', 'true');
@@ -195,7 +227,12 @@ async function startOAuth(e) {
   let ch = null;
   try { ch = await challengeFor(verifier); } catch (err) { ch = null; }
   if (!ch) { pend.verifier = null; try { sessionStorage.setItem(PEND, JSON.stringify(pend)); } catch (err) {} }
-  location.assign(AUTHORIZE[p](prov[p].client_id, ret, state, ch));
+  const url = AUTHORIZE[p](prov[p].client_id, ret, state, ch);
+  if (!isApp) { location.assign(url); return; }
+  // the app stays open; the system browser comes back to it with the answer
+  try { await openInBrowser(url); status('ac.oaInBrowser', { p: NAME[p] }); }
+  catch (err) { status('ac.fail', { msg: err?.message || '' }, 'bad'); }
+  b.removeAttribute('aria-busy');
 }
 
 /** Called once at startup, after the server is known: finishes a sign-in that just came back from Google/GitHub. */

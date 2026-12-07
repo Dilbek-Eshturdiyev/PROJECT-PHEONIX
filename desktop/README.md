@@ -1,7 +1,15 @@
 # Phoenix kompyuter ilovasi
 
-Windows, macOS va Linux uchun. Ilova Phoenix saytini (https://project-pheonix-ruby.vercel.app/) o'z oynasida ochadi:
-sayt yangilansa ilova ham o'zi yangilanadi, qayta o'rnatish shart emas.
+Windows, macOS va Linux uchun haqiqiy ilova: sahifalari ilovaning o'zi ichida (`frontend/` nusxasi, `web/` papkasi),
+`phoenix://app/` manzilidan ochiladi. Saytni yuklamaydi, internetsiz ham ochiladi va to'g'ridan-to'g'ri suhbat ekraniga
+tushadi (bosh sahifa faqat saytda). Imo-ishora va nutqni tanish Phoenix serverida ishlaydi, shuning uchun suhbat uchun
+internet kerak; ilova hozirgi server manzilini saytning `server.json` faylidan oladi.
+
+- Google/GitHub bilan kirish odamning o'z brauzerida ochiladi (Google ilova ichidagi oynada kirishni bloklaydi).
+  Provayder saytga qaytaradi, sayt javobni `http://127.0.0.1:<port>/auth` ga, ya'ni ilovaga uzatadi (`src/auth.js`).
+  PKCE kaliti ilovadan chiqmaydi, shuning uchun kodni ushlab olgan odam undan foydalana olmaydi.
+- Yangi versiya chiqsa, ilova bir marta aytadi (`src/update.js`, reliz ichidagi `Phoenix-version.txt`).
+- Sayt o'zgarsa, ilovaga avtomatik kirmaydi: Actions > Desktop apps > Run workflow yangi sahifalar bilan yangi versiya chiqaradi.
 
 ## Nega Electron
 
@@ -25,16 +33,18 @@ reposining "desktop" relizga qo'yadi (kod reposi yopiq qoladi). Sozlash: `deploy
 ```bash
 cd desktop
 npm ci
-npm start                        # ilovani ochadi
-PHOENIX_URL=http://localhost:8000/ npm start   # boshqa manzilni ochish (masalan, mahalliy server)
+npm start                        # frontend/ ni web/ ga ko'chirib, ilovani ochadi
+npm test                         # yangilanish va kirish qismlari testlari (Electronsiz)
 npm run dist:linux               # o'rnatuvchini dist/ ga yig'ish (dist:win, dist:mac ham bor)
 ```
 
 ## Fayllar
 
-- `src/main.js`: oyna, kamera/mikrofon ruxsatlari (faqat Phoenix sahifalari uchun), havolalar (begona saytlar oddiy brauzerda ochiladi), oflayn sahifa.
-- `src/preload.js`: saytga faqat "kompyuter ilovasidaman" belgisini beradi (`window.phoenixDesktop`), sayt shunda yuklab olish tugmalarini yashiradi.
-- `src/offline.html`: internet bo'lmaganda.
+- `src/main.js`: oyna, `phoenix://app/` dan sahifalarni berish, kamera/mikrofon ruxsatlari (faqat ilova sahifalari uchun), havolalar (begona saytlar oddiy brauzerda ochiladi), yangilanish xabari.
+- `src/preload.js`: sahifalarga `window.phoenixDesktop` beradi: versiya va brauzer orqali kirish. Boshqa hech narsa.
+- `src/auth.js`: kirish javobini qabul qiladigan vaqtinchalik mahalliy manzil.
+- `src/update.js`: yangi versiya bormi.
+- `scripts/copy-web.mjs`: `../frontend` ni `web/` ga ko'chiradi (o'rnatuvchiga shu kiradi).
 - `build/icon.png`: ilova belgisi (1024×1024).
 
 ## Imzo haqida

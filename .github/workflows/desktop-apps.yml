@@ -6,6 +6,9 @@
 #   github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/desktop/Phoenix-Windows.exe,
 #   Phoenix-macOS.dmg, Phoenix-Linux.deb, Phoenix-Linux.AppImage
 #   Needs the secret RELEASES_TOKEN: a token that may write "Contents" of phoenix-releases (deploy/ILOVALAR-RELIZ.md).
+# The app carries its own copy of frontend/ (desktop/scripts/copy-web.mjs). A site change alone does not rebuild the
+# installers (macOS minutes are expensive): Actions > Desktop apps > Run workflow puts the newest pages into the apps.
+# Each build gets version 1.1.<run number>, and Phoenix-version.txt tells installed apps that a newer one is out.
 name: Desktop apps
 
 on:
@@ -13,7 +16,7 @@ on:
     branches: [main]
     paths: ['desktop/**', '.github/workflows/desktop-apps.yml']
   pull_request:
-    paths: ['desktop/**', '.github/workflows/desktop-apps.yml']
+    paths: ['desktop/**', 'frontend/js/native.js', '.github/workflows/desktop-apps.yml']
   workflow_dispatch:
 
 permissions:
@@ -56,6 +59,15 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Test
+        run: npm test
+
+      - name: Put the pages into the app and stamp the version
+        run: |
+          npm run web
+          npm version "1.1.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+          node -p "require('./package.json').version" > Phoenix-version.txt
+
       - name: Build installer
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # no paid certificate yet: macOS gets an ad-hoc signature
@@ -71,6 +83,7 @@ jobs:
           for f in dist/*.AppImage; do cp "$f" out/Phoenix-Linux.AppImage; done
           ls -la out
           test -n "$(ls out)"
+          cp Phoenix-version.txt out/
 
       # Upload straight from this job to the public release: the shared artifact storage of this private
       # repo is often full, and then a separate "publish" job finds nothing to publish.

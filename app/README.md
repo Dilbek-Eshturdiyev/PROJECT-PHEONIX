@@ -1,6 +1,8 @@
 # Phoenix Android ilovasi
 
-`frontend/` saytining o'zi, Capacitor ichida. Yuklab olish, o'rnatish va serverga ulash: [`../deploy/SAYT-VA-ILOVA.md`](../deploy/SAYT-VA-ILOVA.md).
+`frontend/` sahifalari telefonning o'zi ichida (Capacitor), saytni yuklamaydi. Ilova bosh sahifasiz, to'g'ridan-to'g'ri
+suhbat ekraniga ochiladi. Google/GitHub bilan kirish telefon brauzerida (Custom Tab) ochiladi va sayt orqali
+`uz.phoenix.signs://auth` manziliga, ya'ni ilovaga qaytadi (`frontend/js/native.js`, `AndroidManifest.xml`). Yuklab olish, o'rnatish va serverga ulash: [`../deploy/SAYT-VA-ILOVA.md`](../deploy/SAYT-VA-ILOVA.md).
 
 | Fayl | Vazifasi |
 | --- | --- |

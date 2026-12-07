@@ -31,13 +31,13 @@ export function newClientId() {
 // server.json next to index.html names the shared server (the current Colab tunnel), so the site
 // works for everyone without ?api=. Settings > Server still wins for this browser.
 let siteApi = '';
-// The Android app carries a copy of the site, so its own server.json goes stale when the server moves.
+// The phone and computer apps carry a copy of the site, so its own server.json goes stale when the server moves.
 // It asks the live website for the current one first and falls back to the copy when offline.
 const LIVE_SITE = 'https://project-pheonix-ruby.vercel.app';
 const getJson = url => fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
 function readServerJson() {
   const local = () => getJson('server.json').catch(() => ({}));
-  if (!window.Capacitor?.isNativePlatform?.()) return local();
+  if (!window.Capacitor?.isNativePlatform?.() && !window.phoenixDesktop) return local();
   return getJson(LIVE_SITE + '/server.json').then(j => (j && j.api ? j : local())).catch(local);
 }
 let siteApiLoaded = null;

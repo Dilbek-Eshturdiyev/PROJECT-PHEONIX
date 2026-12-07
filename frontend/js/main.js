@@ -13,7 +13,8 @@ import { initFly, initProgress, replayFly } from './fly.js';
 import { initResources } from './resources.js';
 import { initPricing } from './pricing.js';
 import { initApps } from './apps.js';
-import { finishOAuth, initAccount } from './account.js';
+import { finishOAuth, handBackToApp, initAccount } from './account.js';
+import { appVersion, isApp } from './native.js';
 import { initPrivacy, initTerms } from './privacy.js';
 import { initCheckout } from './checkout.js';
 import { initCelebrate } from './celebrate.js';
@@ -32,7 +33,10 @@ let routed = false;  // the first view arrives with the intro, later ones fade i
 function route() {
   // the old one-screen translator became the conversation page; old links still land somewhere useful
   if (location.hash === '#translate') { history.replaceState(null, '', '#suhbat'); }
-  const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'landing';
+  // The apps have no home page (that is the website's introduction): they open on the conversation.
+  const home = isApp ? 'suhbat' : 'landing';
+  let name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : home;
+  if (isApp && (name === 'landing' || name === 'ilovalar')) name = home;
   $$('section[data-view]').forEach(v => {
     const on = v.dataset.view === name;
     if (!on && !v.hidden) pages[v.dataset.view]?.leave?.();
@@ -59,7 +63,8 @@ function intro() {
   const view = $('section[data-view]:not([hidden])');
   const items = $$('header[data-intro]').concat(view ? $$('[data-intro]', view) : []);
   items.forEach((el, i) => el.style.setProperty('--d', i));
-  if (RM || !ov) { ov?.remove(); html.classList.remove('phx-pre'); html.classList.add('phx-ready'); return; }
+  // an app opens straight on its work screen, no entrance show
+  if (RM || !ov || isApp) { ov?.remove(); html.classList.remove('phx-pre'); html.classList.add('phx-ready'); return; }
   let done = false;
   const finish = () => {
     if (done) return; done = true;
@@ -284,6 +289,8 @@ function safe(fn) {
 }
 
 async function init() {
+  // A sign-in that started in the computer or phone app came back to this website: hand it to the app first.
+  safe(handBackToApp);
   safe(applyTheme);
   safe(initLanguage);
   safe(initThemeToggle);
@@ -307,14 +314,22 @@ async function init() {
   paintLaunch(); onPlanChange(paintLaunch); onLangChange(paintLaunch);
   // the page uses the hash for routing, so the "How it works" link scrolls instead of changing it
   $('#to-how')?.addEventListener('click', e => { e.preventDefault(); $('#how').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); });
-  safe(initLangs10);
-  safe(initHeroMark);
+  // inside the phone or computer app: no home page, no download buttons (index.html marks html.is-app early)
+  if (isApp) {
+    document.documentElement.classList.add('is-app');
+    $('.dock-item[href="#landing"]')?.remove();   // the conversation already has its own dock button
+    $$('a[href="#landing"]').forEach(a => { a.href = '#suhbat'; });
+    const ver = $('#app-version');
+    const paintVer = v => { if (ver && v) ver.textContent = t('app.ver', { v }); };
+    appVersion().then(v => { paintVer(v); onLangChange(() => paintVer(v)); });
+  } else {
+    safe(initLangs10);
+    safe(initHeroMark);
+    safe(initStory);
+    safe(initEffects);
+    safe(initReveal);
+  }
   safe(intro);
-  safe(initStory);
-  safe(initEffects);
-  safe(initReveal);
-  // inside the Android app or the computer app: hide the download buttons (they are for the website)
-  if (window.Capacitor?.isNativePlatform?.() || window.phoenixDesktop) document.documentElement.classList.add('is-app');
   safe(initFly);
   safe(initProgress);
   safe(initDock);

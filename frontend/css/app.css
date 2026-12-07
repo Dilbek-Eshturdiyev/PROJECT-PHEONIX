@@ -581,6 +581,12 @@ html.phx-go [data-intro]{animation:phx-fade 900ms var(--ease-out) calc(600ms + v
 .res-end .ph-btn--ghost{background:transparent;color:var(--surface);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--surface) 45%,transparent)}
 .res-end .ph-btn--ghost:hover{box-shadow:inset 0 0 0 1.5px var(--surface)}
 .is-app .web-only{display:none!important}
+html:not(.is-app) .app-only{display:none!important}
+/* Inside the computer and phone apps: no home page and no website footer, the conversation is home */
+.is-app #landing,.is-app footer{display:none!important}
+.set-links{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+.set-links a{color:inherit;font-weight:600;text-underline-offset:3px}
+.acct-to-app{margin-top:var(--space-2)}
 @media (max-width:960px){
   .res-data,.res-asl,.res-nums{grid-template-columns:minmax(0,1fr)}
   .res-steps{grid-template-columns:repeat(2,minmax(0,1fr))}

@@ -1,36 +1,56 @@
 // Phoenix for Windows, macOS and Linux.
-// The window shows the Phoenix website, so the app always has the newest version of the site
-// without reinstalling. It runs on Chromium everywhere: camera, microphone, video calls and the
-// animations behave the same on every computer. Without internet it shows offline.html.
+// The app carries its own pages (a copy of frontend/, packed into web/ at build time) and shows them
+// from phoenix://app/, so it opens at once, with or without internet, and never shows the website.
+// Only the recognition itself needs the Phoenix server (camera frames, speech): the pages find the
+// current server through the website's server.json, like the phone app.
+// Runs on Chromium everywhere: camera, microphone, video calls and animations behave the same on every computer.
 'use strict';
 
-const { app, BrowserWindow, Menu, session, shell, systemPreferences, screen } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, screen, session, shell, systemPreferences } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
+const { startAuthReturn } = require('./auth');
+const { checkForUpdate } = require('./update');
 
-const SITE = new URL(process.env.PHOENIX_URL || 'https://project-pheonix-ruby.vercel.app/');
+const WEB = path.join(__dirname, '..', 'web');   // filled by scripts/copy-web.mjs
+const ORIGIN = 'phoenix://app';
+const HOME = ORIGIN + '/index.html';
+const SITE = 'https://project-pheonix-ruby.vercel.app/';
 
-// Pages the window may show itself. Everything else opens in the normal browser.
-function inApp(raw) {
+// phoenix://app behaves like a normal secure website: modules, fetch, storage, camera, microphone.
+protocol.registerSchemesAsPrivileged([{
+  scheme: 'phoenix',
+  privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, codeCache: true }
+}]);
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
+  '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
+  '.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.txt': 'text/plain; charset=utf-8'
+};
+
+async function serve(request) {
   let u;
-  try { u = new URL(raw); } catch (e) { return false; }
-  if (u.protocol === 'file:') return u.pathname.endsWith('/offline.html');
-  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(u.hostname))) return false;
-  if (u.origin === SITE.origin) return true;
-  if (u.hostname.endsWith('.trycloudflare.com')) return true;                  // the Phoenix server's own page
-  if (u.hostname === 'accounts.google.com' || u.hostname === 'accounts.youtube.com') return true;   // Google sign-in
-  if (u.hostname === 'github.com' && /^\/(login|session|sessions)(\/|$)/.test(u.pathname)) return true;  // GitHub sign-in
-  return false;
+  try { u = new URL(request.url); } catch (e) { return new Response('bad address', { status: 400 }); }
+  if (u.host !== 'app') return new Response('not found', { status: 404 });
+  let rel;
+  try { rel = decodeURIComponent(u.pathname); } catch (e) { return new Response('bad address', { status: 400 }); }
+  if (rel === '/' || rel === '') rel = '/index.html';
+  const file = path.normalize(path.join(WEB, rel));
+  if (!file.startsWith(WEB + path.sep)) return new Response('forbidden', { status: 403 });   // no ../ out of web/
+  try {
+    const body = await fs.promises.readFile(file);
+    return new Response(body, { headers: { 'content-type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-cache' } });
+  } catch (e) {
+    return new Response('not found', { status: 404 });
+  }
 }
 
-// Camera, microphone and the like: only for Phoenix's own pages.
-function trusted(raw) {
-  try {
-    const u = new URL(raw);
-    return u.origin === SITE.origin || u.hostname.endsWith('.trycloudflare.com') ||
-      (u.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(u.hostname));
-  } catch (e) { return false; }
-}
+// Camera, microphone and the like: only for the app's own pages.
+// (Node's URL gives origin "null" for custom schemes, so compare scheme and host.)
+const trusted = raw => { try { const u = new URL(raw); return u.protocol === 'phoenix:' && u.host === 'app'; } catch (e) { return false; } };
 const ALLOWED = new Set(['media', 'notifications', 'fullscreen', 'clipboard-sanitized-write', 'speaker-selection']);
 
 // Smooth animations and video: use the graphics card wherever the driver allows it.
@@ -38,11 +58,6 @@ app.commandLine.appendSwitch('enable-gpu-rasterization');
 app.commandLine.appendSwitch('enable-zero-copy');
 // Voice output may start without a click (the spoken translation).
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
-
-// Google refuses sign-in from browsers that call themselves "Electron"; look like plain Chrome.
-app.userAgentFallback = app.userAgentFallback
-  .replace(/\sElectron\/\S+/, '')
-  .replace(new RegExp('\\s' + app.getName().replace(/[^\w]/g, '\\$&') + '\\/\\S+'), '');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
@@ -63,11 +78,11 @@ function saveBounds() {
   try { fs.writeFileSync(stateFile(), JSON.stringify({ ...win.getNormalBounds(), maximized: win.isMaximized() })); } catch (e) {}
 }
 
-// ---------- offline page ----------
-let lastUrl = SITE.href;
-function showOffline() {
-  if (!win || win.isDestroyed()) return;
-  win.loadFile(path.join(__dirname, 'offline.html'), { query: { to: lastUrl } });
+function showWindow() {
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
 }
 
 function createWindow() {
@@ -95,28 +110,19 @@ function createWindow() {
   if (saved?.maximized) win.maximize();
 
   win.once('ready-to-show', () => win.show());
-  // Never wait more than a few seconds for the first paint.
-  setTimeout(() => { if (win && !win.isDestroyed() && !win.isVisible()) win.show(); }, 4000);
+  setTimeout(() => { if (win && !win.isDestroyed() && !win.isVisible()) win.show(); }, 3000);
 
   for (const ev of ['resize', 'move', 'close']) win.on(ev, saveBounds);
   win.on('closed', () => { win = null; });
 
   const wc = win.webContents;
-  wc.on('will-navigate', (e, url) => { if (!inApp(url)) { e.preventDefault(); openOutside(url); } });
-  wc.setWindowOpenHandler(({ url }) => {
-    if (trusted(url)) { wc.loadURL(url); return { action: 'deny' }; }
-    openOutside(url);
-    return { action: 'deny' };
-  });
-  wc.on('did-navigate', (e, url) => { if (!url.startsWith('file:')) lastUrl = url; });
-  wc.on('did-navigate-in-page', (e, url) => { if (!url.startsWith('file:')) lastUrl = url; });
-  wc.on('did-fail-load', (e, code, desc, url, isMainFrame) => {
-    // -3 = the load was replaced by another one, not an error
-    if (isMainFrame && code !== -3 && !url.startsWith('file:')) showOffline();
-  });
-  wc.on('render-process-gone', (e, d) => { if (d.reason !== 'clean-exit') setTimeout(() => wc.loadURL(lastUrl), 800); });
+  // The window only ever shows the app's own pages; any other link opens in the normal browser.
+  wc.on('will-navigate', (e, url) => { if (!trusted(url)) { e.preventDefault(); openOutside(url); } });
+  wc.on('will-redirect', (e, url) => { if (!trusted(url)) { e.preventDefault(); openOutside(url); } });
+  wc.setWindowOpenHandler(({ url }) => { openOutside(url); return { action: 'deny' }; });
+  wc.on('render-process-gone', (e, d) => { if (d.reason !== 'clean-exit') setTimeout(() => wc.loadURL(HOME), 800); });
 
-  wc.loadURL(SITE.href);
+  wc.loadURL(HOME);
 }
 
 function openOutside(url) {
@@ -147,6 +153,30 @@ function setupPermissions() {
   ses.setPermissionCheckHandler((wc, permission, origin) => ALLOWED.has(permission) && trusted(origin));
 }
 
+// ---------- what the pages may ask the app (desktop/src/preload.js) ----------
+const fromApp = e => trusted(e.senderFrame?.url || '');
+function setupBridge() {
+  ipcMain.on('phoenix:version', e => { e.returnValue = app.getVersion(); });
+  // Sign-in: the system browser returns through the website to a local address the app listens on.
+  ipcMain.handle('phoenix:auth-return', e => {
+    if (!fromApp(e)) throw new Error('not allowed');
+    return startAuthReturn(search => {
+      if (!win) createWindow();
+      win.webContents.loadURL(HOME + search);
+      showWindow();
+    });
+  });
+  // Only the Google and GitHub sign-in pages, over https.
+  ipcMain.handle('phoenix:open-auth', async (e, raw) => {
+    if (!fromApp(e)) throw new Error('not allowed');
+    const u = new URL(String(raw));
+    const ok = u.protocol === 'https:' && ((u.hostname === 'accounts.google.com' && u.pathname.startsWith('/o/oauth2/')) ||
+      (u.hostname === 'github.com' && u.pathname === '/login/oauth/authorize'));
+    if (!ok) throw new Error('not a sign-in page');
+    await shell.openExternal(u.href);
+  });
+}
+
 // ---------- menu: keyboard shortcuts (copy, paste, zoom, reload, full screen) ----------
 function setupMenu() {
   const mac = process.platform === 'darwin';
@@ -157,7 +187,7 @@ function setupMenu() {
       label: 'View',
       submenu: [
         // Cmd+H hides the app on a Mac, so Home gets Cmd+Shift+H there
-        { label: 'Home', accelerator: mac ? 'Cmd+Shift+H' : 'Ctrl+H', click: () => win?.webContents.loadURL(SITE.href) },
+        { label: 'Home', accelerator: mac ? 'Cmd+Shift+H' : 'Ctrl+H', click: () => win?.webContents.loadURL(HOME) },
         { role: 'reload' }, { role: 'forceReload' }, { role: 'toggleDevTools' },
         { type: 'separator' },
         { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' },
@@ -170,16 +200,34 @@ function setupMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
-app.on('second-instance', () => {
-  if (!win) return;
-  if (win.isMinimized()) win.restore();
-  win.focus();
-});
+// ---------- a newer version: say so once, in the language of the app ----------
+const UPDATE_TEXT = {
+  uz: { msg: 'Phoenix\'ning yangi versiyasi chiqdi', detail: v => `Sizda ${v.current}, yangisi ${v.latest}. Yuklab olib, ustidan o'rnating: hisobingiz va sozlamalaringiz saqlanib qoladi.`, get: 'Yuklab olish', later: 'Keyinroq' },
+  ru: { msg: 'Вышла новая версия Phoenix', detail: v => `У вас ${v.current}, новая ${v.latest}. Скачайте и установите поверх: аккаунт и настройки сохранятся.`, get: 'Скачать', later: 'Позже' },
+  en: { msg: 'A new version of Phoenix is out', detail: v => `You have ${v.current}, the new one is ${v.latest}. Download it and install over this one: your account and settings stay.`, get: 'Download', later: 'Later' }
+};
+async function offerUpdate() {
+  const v = await checkForUpdate(net, app.getVersion());
+  if (!v || !win) return;
+  const seen = path.join(app.getPath('userData'), 'update-seen.txt');
+  try { if (fs.readFileSync(seen, 'utf8').trim() === v.latest) return; } catch (e) {}
+  let lang = 'uz';
+  try { lang = await win.webContents.executeJavaScript('document.documentElement.lang'); } catch (e) {}
+  const tx = UPDATE_TEXT[lang] || UPDATE_TEXT.uz;
+  const r = await dialog.showMessageBox(win, { type: 'info', message: tx.msg, detail: tx.detail(v), buttons: [tx.get, tx.later], defaultId: 0, cancelId: 1 });
+  try { fs.writeFileSync(seen, v.latest); } catch (e) {}
+  if (r.response === 0) shell.openExternal(SITE + '#ilovalar').catch(() => {});
+}
+
+app.on('second-instance', showWindow);
 
 app.whenReady().then(() => {
+  protocol.handle('phoenix', serve);
   setupPermissions();
+  setupBridge();
   setupMenu();
   createWindow();
+  setTimeout(() => offerUpdate().catch(() => {}), 8000);
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
 });
 
