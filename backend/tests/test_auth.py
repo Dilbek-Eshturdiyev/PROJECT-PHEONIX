@@ -450,3 +450,44 @@ async def test_dilbek_voucher_sets_ultra(client, fakes):
     headers = {"Authorization": f"Bearer {r.json()['token']}"}
     r2 = await client.post("/api/auth/plan/redeem", json={"code": " Dilbek "}, headers=headers)
     assert r2.status_code == 200 and r2.json()["user"]["plan"] == "ultra"
+
+
+# ---------- timed voucher MIZAN (Pro for 10 days) ----------
+
+async def test_mizan_gives_pro_for_10_days_then_free(client, fakes, app):
+    from datetime import datetime, timedelta, timezone
+
+    from sqlalchemy import update
+
+    from app.models import User
+    r = await client.post("/api/auth/google", json={"id_token": "g-sub-miz1:miz@example.com"})
+    headers = {"Authorization": f"Bearer {r.json()['token']}"}
+    r2 = await client.post("/api/auth/plan/redeem", json={"code": "mizan"}, headers=headers)
+    assert r2.status_code == 200, r2.text
+    u = r2.json()["user"]
+    assert u["plan"] == "pro" and u["plan_until"]
+    until = datetime.fromisoformat(u["plan_until"].replace("Z", "+00:00"))
+    assert timedelta(days=9, hours=23) < until - datetime.now(timezone.utc) <= timedelta(days=10)
+    # once per account
+    again = await client.post("/api/auth/plan/redeem", json={"code": "MIZAN"}, headers=headers)
+    assert again.status_code == 409
+    # the end date passes: the server turns the account back to Free
+    async with app.state.sessionmaker() as db:
+        await db.execute(update(User).where(User.email == "miz@example.com")
+                         .values(plan_until=datetime.now(timezone.utc) - timedelta(minutes=1)))
+        await db.commit()
+    me = await client.get("/api/auth/me", headers=headers)
+    assert me.json()["user"]["plan"] == "free" and me.json()["user"]["plan_until"] is None
+    # used voucher does not come back
+    again = await client.post("/api/auth/plan/redeem", json={"code": "MIZAN"}, headers=headers)
+    assert again.status_code == 409
+
+
+async def test_mizan_does_not_touch_ultra(client, fakes, app):
+    r = await client.post("/api/auth/google", json={"id_token": "g-sub-miz2:miz2@example.com"})
+    headers = {"Authorization": f"Bearer {r.json()['token']}"}
+    await client.post("/api/auth/plan/redeem", json={"code": "DILBEK"}, headers=headers)
+    r2 = await client.post("/api/auth/plan/redeem", json={"code": "MIZAN"}, headers=headers)
+    assert r2.status_code == 409
+    me = await client.get("/api/auth/me", headers=headers)
+    assert me.json()["user"]["plan"] == "ultra" and me.json()["user"]["plan_until"] is None

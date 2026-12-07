@@ -61,6 +61,11 @@ class User(Base):
     avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     # "free", "pro" or "ultra". Only the server sets it (payments, or scripts/set_plan.py); the site cannot.
     plan: Mapped[str] = mapped_column(String(16), default="free", server_default="free")
+    # A timed voucher (MIZAN) sets plan until this moment; after it the account goes back to "free".
+    # None = the plan has no end date. Checked on the server every time the account is loaded.
+    plan_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Timed vouchers this account already used, comma separated: each one works once per account.
+    used_vouchers: Mapped[str | None] = mapped_column(String(200), nullable=True)
     # Asked once after the first sign-in (the person can change them on the Account page):
     # mode "sign" = uses sign language, "voice" = hearing person; age in years; purpose = one of PURPOSES.
     mode: Mapped[str | None] = mapped_column(String(16), nullable=True)
