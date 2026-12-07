@@ -31,6 +31,10 @@ Saytdagi tugmalar shu manzillarga olib boradi:
 
 Shundan keyin har safar `main` yangilanganda fayllar o'zi almashadi.
 
+Saytdagi kompyuter ilovasi tugmalari o'zi yoqiladi: sahifa GitHub'dan relizda qaysi fayllar borligini so'raydi
+(ochiq API), bor fayl uchun "yuklab olish" (bir bosishda, haqiqiy hajmi bilan), yo'g'i uchun "tez orada" ko'rsatadi.
+Kodga qo'l tegizish shart emas.
+
 ## Sayt
 
 Vercel yopiq repodan ham saytni yig'adi (Hobby tarifida o'z akkauntingizdagi private repo bepul).

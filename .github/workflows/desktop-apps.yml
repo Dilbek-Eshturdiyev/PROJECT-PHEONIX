@@ -72,35 +72,32 @@ jobs:
           ls -la out
           test -n "$(ls out)"
 
-      # Installers are large; keep them briefly so the shared artifact storage does not fill up.
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true
-        with:
-          name: Phoenix-${{ matrix.name }}
-          path: desktop/out/*
-          retention-days: 3
-
-  publish:
-    needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: files
-          merge-multiple: true
-
+      # Upload straight from this job to the public release: the shared artifact storage of this private
+      # repo is often full, and then a separate "publish" job finds nothing to publish.
       - name: Upload to the "desktop" release of phoenix-releases
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
           GH_REPO: ${{ github.repository_owner }}/phoenix-releases
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "::warning::RELEASES_TOKEN secret is not set; installers were not published (see deploy/ILOVALAR-RELIZ.md)"; exit 0; fi
-          ls -la files
-          if ! gh release view desktop >/dev/null 2>&1; then
-            gh release create desktop --latest=false \
-              --title "Phoenix kompyuter ilovasi (Windows, macOS, Linux)" \
-              --notes "Windows: Phoenix-Windows.exe · macOS: Phoenix-macOS.dmg · Linux: Phoenix-Linux.deb yoki Phoenix-Linux.AppImage. Fayllar har safar main yangilanganda almashtiriladi."
-          fi
-          gh release upload desktop files/* --clobber
-          gh release edit desktop --notes "Windows: Phoenix-Windows.exe · macOS: Phoenix-macOS.dmg · Linux: Phoenix-Linux.deb yoki Phoenix-Linux.AppImage. Oxirgi yig'ilish: $(date -u +%Y-%m-%d)."
+          ls -la out
+          # the three systems build at the same time: whoever comes first creates the release
+          gh release view desktop >/dev/null 2>&1 || gh release create desktop --latest=false \
+            --title "Phoenix kompyuter ilovasi (Windows, macOS, Linux)" \
+            --notes "Windows: Phoenix-Windows.exe · macOS: Phoenix-macOS.dmg · Linux: Phoenix-Linux.deb yoki Phoenix-Linux.AppImage. Fayllar har safar main yangilanganda almashtiriladi." \
+            || sleep 10
+          for i in 1 2 3; do
+            gh release upload desktop out/* --clobber && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
+
+      # For testing a pull request. Installers are large; keep them briefly so the storage does not fill up.
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        with:
+          name: Phoenix-${{ matrix.name }}
+          path: desktop/out/*
+          retention-days: 3
