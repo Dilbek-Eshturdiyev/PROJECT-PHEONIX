@@ -14,17 +14,30 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/onboard.css">
 <script>
-  // Before first paint: theme from settings, and hide the hero until its fade-in starts.
+  // Before first paint: theme from settings, and hide entrance items until the intro runs.
   try { const t = JSON.parse(localStorage.getItem('phoenix_settings') || '{}').theme || 'light'; if (t !== 'auto') document.documentElement.dataset.theme = t; } catch (e) {}
   // Animations: Settings choice wins, 'auto' follows the system switch (same rule as js/motion.js).
   var mo = 'auto'; try { mo = JSON.parse(localStorage.getItem('phoenix_settings') || '{}').motion || 'auto'; } catch (e) {}
-  var still = /[?&]motion=off/.test(location.search) || mo === 'off' || (mo !== 'on' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var still = /[?&]motion=off\b/.test(location.search) || mo === 'off' || (mo !== 'on' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   document.documentElement.classList.add(still ? 'still' : 'phx-pre');
-  // if the app script never runs (old browser, blocked file), never leave the hero invisible
-  setTimeout(function () { var h = document.documentElement; h.classList.remove('phx-pre'); h.classList.add('phx-ready'); }, 3000);
+  // Safety net: if the app script fails or is slow to start (old browser, blocked file, slow disk),
+  // never leave the visitor on the intro screen with an invisible page.
+  setTimeout(function () {
+    var h = document.documentElement;
+    if (h.classList.contains('phx-ready')) return;
+    h.classList.remove('phx-pre'); h.classList.add('phx-ready');
+    var ov = document.getElementById('intro'); if (ov) ov.remove();
+  }, 4500);
 </script>
 </head>
 <body>
+<div class="phx-intro" id="intro" aria-hidden="true">
+  <div class="phx-intro-in">
+    <svg class="logo-draw" viewBox="0 14 96 82" aria-hidden="true"><path d="M46 96A46 46 0 0 0 0 50" fill="none" stroke="currentColor" stroke-width="12"/><path d="M50 96A46 46 0 0 1 96 50" fill="none" stroke="currentColor" stroke-width="12"/><path d="M76 96A76 76 0 0 0 0 20" fill="none" stroke="currentColor" stroke-width="12"/><path d="M20 96A76 76 0 0 1 96 20" fill="none" stroke="currentColor" stroke-width="12"/></svg>
+    <div class="phx-intro-mark">Phoenix</div>
+    <div class="phx-intro-sub" data-i18n="intro.sub">imo-ishora · matn · ovoz</div>
+  </div>
+</div>
 
 <header class="top" data-intro><div class="wrap">
   <a class="brand" href="#landing" data-i18n-aria="brand.home">
@@ -43,69 +56,173 @@
 <main>
 <!-- ============ BOSH SAHIFA ============ -->
 <section id="landing" data-view="landing">
-  <div class="wrap home">
-    <!-- One screen: what Phoenix does and the one button that starts it -->
-    <header class="home-hero">
-      <svg class="home-logo" viewBox="0 14 96 82" role="img" aria-label="Phoenix" data-intro><path d="M46 96A46 46 0 0 0 0 50M50 96A46 46 0 0 1 96 50M76 96A76 76 0 0 0 0 20M20 96A76 76 0 0 1 96 20" fill="none" stroke="currentColor" stroke-width="12"/></svg>
-      <h1 class="home-title" data-intro data-i18n="hero.title"></h1>
-      <p class="home-lead" data-intro data-i18n="hero.lead"></p>
-      <div class="home-cta" data-intro>
+  <div class="aura" id="aura" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+  <div class="wrap hero">
+    <!-- The Phoenix mark at full size: four arcs draw in, then a light runs along them now and then -->
+    <div class="hero-mark" id="hero-mark" data-intro>
+      <span class="hm-ripple" aria-hidden="true"><i></i><i></i><i></i></span>
+      <svg class="hm-logo" viewBox="-2 12 100 86" role="img" aria-label="Phoenix">
+        <g class="hm-arcs">
+          <path class="hm-arc" style="--k:0" pathLength="1" d="M46 96A46 46 0 0 0 0 50"/>
+          <path class="hm-arc" style="--k:1" pathLength="1" d="M50 96A46 46 0 0 1 96 50"/>
+          <path class="hm-arc hm-arc--out" style="--k:2" pathLength="1" d="M76 96A76 76 0 0 0 0 20"/>
+          <path class="hm-arc hm-arc--out" style="--k:3" pathLength="1" d="M20 96A76 76 0 0 1 96 20"/>
+        </g>
+        <g class="hm-glint" aria-hidden="true">
+          <path pathLength="1" d="M46 96A46 46 0 0 0 0 50"/>
+          <path pathLength="1" d="M50 96A46 46 0 0 1 96 50"/>
+          <path pathLength="1" d="M76 96A76 76 0 0 0 0 20"/>
+          <path pathLength="1" d="M20 96A76 76 0 0 1 96 20"/>
+        </g>
+      </svg>
+      <div class="hm-word">
+        <p class="hm-name" aria-hidden="true">Phoenix</p>
+        <p class="hm-sub" data-i18n="intro.sub"></p>
+      </div>
+    </div>
+    <div class="hero-row">
+      <div class="hero-copy">
+        <h1 data-intro data-i18n="hero.title"></h1>
+        <p class="lead" data-intro data-i18n="hero.lead"></p>
+      </div>
+      <div class="hero-act" data-intro>
         <a class="tx-launch" href="#suhbat" id="tx-launch">
           <span class="tx-launch-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 10.5l6-3.5v10l-6-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
           <span class="tx-launch-t"><b data-i18n="launch.t"></b><small id="launch-left"></small></span>
           <svg class="tx-launch-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
         </a>
-        <a class="home-more" href="#how" id="to-how" data-i18n="hero.how"></a>
+        <button class="ph-btn ph-btn--quiet ph-btn--big" type="button" id="to-how" data-i18n="hero.how"></button>
+        <p class="caption muted" data-i18n="hero.note"></p>
       </div>
-    </header>
+    </div>
+  </div>
 
-    <!-- How it works: three steps in a row, divided by thin lines, no boxes -->
-    <section class="home-sec" id="how" aria-labelledby="how-t">
-      <h2 class="home-h" id="how-t" data-fly data-i18n="hero.how"></h2>
-      <ol class="home-steps">
-        <li data-fly><h3 data-i18n="story.s1.t"></h3><p data-i18n="story.s1.p"></p></li>
-        <li data-fly><h3 data-i18n="story.s3.t"></h3><p data-i18n="story.s3.p"></p></li>
-        <li data-fly><h3 data-i18n="home.s3t"></h3><p data-i18n="home.s3p"></p></li>
+  <!-- Ink reveal: the glosses Phoenix reads from the signs; moving over them uncovers the sentence underneath (js/effects.js) -->
+  <div class="ink" id="ink">
+    <div class="wrap ink-in">
+      <header class="ink-head">
+        <h2 class="ink-title" data-reveal data-i18n="ink.title"></h2>
+        <p class="ink-lead" data-reveal data-i18n="ink.lead"></p>
+      </header>
+      <div class="ink-stage" id="ink-stage" data-reveal>
+        <div class="ink-top" aria-hidden="true">
+          <span class="ink-g g1">ПРИВЕТ</span><span class="ink-g g2">Я</span><span class="ink-g g3">ВРАЧ</span>
+          <span class="ink-meta caption" data-i18n="ink.over"></span>
+        </div>
+        <canvas class="ink-cv" aria-hidden="true"></canvas>
+        <svg class="ink-defs" aria-hidden="true" width="0" height="0"><filter id="ink-goo"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></svg>
+        <p class="ink-hint caption"><span class="ink-dot" aria-hidden="true"></span><span data-i18n="ink.hint"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll storyboard: the stage stays in view while the five steps scroll past -->
+  <div class="story" id="how">
+    <div class="wrap story-head">
+      <h2 class="story-title" data-i18n="story.title"></h2>
+      <p class="story-lead" data-i18n="story.lead"></p>
+    </div>
+    <div class="wrap story-grid">
+      <div class="story-stage-wrap">
+        <div class="story-stage" id="story-stage" data-scene="1" aria-hidden="true">
+          <div class="sc sc-cam">
+            <span class="sc-rec"><i></i><span data-i18n="story.cam"></span></span>
+            <span class="sc-corners"><i></i><i></i><i></i><i></i></span>
+            <span class="sc-frames"><b id="story-fps">15</b> <span data-i18n="tx.fps"></span></span>
+            <span class="sc-stream"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="sc sc-words"><span class="sc-chip" style="--i:0">привет <em>91%</em></span><span class="sc-chip" style="--i:1">я <em>88%</em></span><span class="sc-chip" style="--i:2">врач <em>86%</em></span></div>
+          <p class="sc sc-sentence" data-i18n="story.sentence"></p>
+          <div class="sc sc-voice"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="sc-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+          <p class="sc sc-reply"><span class="caption" data-i18n="tx.fromSpeech"></span><span class="sc-reply-t" data-i18n="story.reply"></span></p>
+          <ol class="sc-progress"><li></li><li></li><li></li><li></li><li></li></ol>
+          <span class="sc-sample caption" data-i18n="story.sample"></span>
+        </div>
+      </div>
+      <ol class="story-steps" role="list">
+        <li class="step" data-step="1"><div class="step-in"><h3 data-i18n="story.s1.t"></h3><p data-i18n="story.s1.p"></p></div></li>
+        <li class="step" data-step="2"><div class="step-in"><h3 data-i18n="story.s2.t"></h3><p data-i18n="story.s2.p"></p></div></li>
+        <li class="step" data-step="3"><div class="step-in"><h3 data-i18n="story.s3.t"></h3><p data-i18n="story.s3.p"></p></div></li>
+        <li class="step" data-step="4"><div class="step-in"><h3 data-i18n="story.s4.t"></h3><p data-i18n="story.s4.p"></p></div></li>
+        <li class="step" data-step="5"><div class="step-in"><h3 data-i18n="story.s5.t"></h3><p data-i18n="story.s5.p"></p></div></li>
       </ol>
-    </section>
+    </div>
+  </div>
 
-    <!-- Two sides of one conversation: each row opens the chat with that side picked -->
-    <section class="home-sec home-split" aria-labelledby="meet-t">
-      <div class="home-split-head" data-fly>
-        <h2 class="home-h" id="meet-t" data-i18n="meet.title"></h2>
-        <p class="home-p" data-i18n="meet.lead"></p>
-      </div>
-      <div class="home-modes">
-        <a class="home-mode meet-btn" href="#suhbat" data-role="sign" data-fly>
-          <span class="home-mode-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 10.5l6-3.5v10l-6-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-          <span class="home-mode-t"><b data-i18n="role.sign"></b><span data-i18n="role.signP"></span></span>
-          <svg class="home-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+
+  <!-- Two people, two screens: pick a side and Phoenix finds the other person (#suhbat) -->
+  <div class="meet" id="meet">
+    <div class="wrap meet-in">
+      <h2 class="meet-title" data-reveal data-i18n="meet.title"></h2>
+      <p class="meet-lead" data-reveal data-i18n="meet.lead"></p>
+      <div class="meet-pair">
+        <a class="meet-btn meet-btn--sign" href="#suhbat" data-role="sign" data-fly="left">
+          <span class="meet-face">
+            <span class="meet-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 10.5l6-3.5v10l-6-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><i class="meet-rec"></i></span>
+            <b data-i18n="role.sign"></b>
+            <span class="meet-p" data-i18n="role.signP"></span>
+            <span class="meet-cta"><span data-i18n="meet.go"></span><svg class="meet-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+          </span>
         </a>
-        <a class="home-mode meet-btn" href="#suhbat" data-role="voice" data-fly>
-          <span class="home-mode-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-          <span class="home-mode-t"><b data-i18n="role.voice"></b><span data-i18n="role.voiceP"></span></span>
-          <svg class="home-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <div class="meet-line" aria-hidden="true"><i></i><i></i></div>
+        <a class="meet-btn meet-btn--voice" href="#suhbat" data-role="voice" data-fly="right">
+          <span class="meet-face">
+            <span class="meet-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="meet-eq"><i></i><i></i><i></i><i></i></span></span>
+            <b data-i18n="role.voice"></b>
+            <span class="meet-p" data-i18n="role.voiceP"></span>
+            <span class="meet-cta"><span data-i18n="meet.go"></span><svg class="meet-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+          </span>
         </a>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <!-- Sign languages: the two that translate today, then the rest as one line (js/main.js paintLangs10) -->
-    <section class="home-sec home-split" id="tillar" aria-labelledby="l10-t">
-      <div class="home-split-head" data-fly>
-        <h2 class="home-h" id="l10-t" data-i18n="l10.title"></h2>
-        <p class="home-p" data-i18n="l10.lead"></p>
+  <!-- Hyperspace: scroll down a tunnel lined with words the models know (js/effects.js) -->
+  <div class="tunnel" id="tunnel">
+    <div class="tunnel-stick">
+      <canvas class="tunnel-cv" id="tunnel-cv" aria-hidden="true"></canvas>
+      <div class="tunnel-mid">
+        <p class="tunnel-k caption" data-i18n="tun.k"></p>
+        <p class="tunnel-n"><b>3 000</b></p>
+        <p class="tunnel-t" data-i18n="tun.t"></p>
       </div>
-      <div class="home-langs" data-fly>
-        <ul class="home-ready" id="l10-ready"></ul>
-        <p class="home-soon"><b data-i18n="l10.soonH"></b> <span id="l10-soon"></span></p>
-      </div>
-    </section>
+    </div>
+  </div>
 
-    <section class="home-end" aria-labelledby="end-t">
-      <h2 class="home-end-t" id="end-t" data-fly data-i18n="hero.welcome"></h2>
-      <p class="home-p" data-fly data-i18n="close.lead"></p>
-      <a class="ph-btn ph-btn--big" href="#suhbat" data-fly><span data-i18n="hero.try"></span><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-    </section>
+  <!-- Ten sign languages, each one pickable for a conversation and in the dictionary (js/signlangs.js) -->
+  <div class="l10" id="tillar">
+    <div class="wrap">
+      <header class="l10-head">
+        <h2 class="l10-title" data-reveal data-i18n="l10.title"></h2>
+        <p class="l10-lead" data-reveal data-i18n="l10.lead"></p>
+      </header>
+      <div class="lring" id="lring" aria-hidden="true"><div class="lring-tilt"><div class="lring-spin" id="lring-spin"></div></div></div>
+      <div class="l10-ready" id="l10-ready"></div>
+      <div class="l10-soon">
+        <p class="l10-soon-h" data-reveal><span data-i18n="l10.soonH"></span><span class="l10-soon-rule" aria-hidden="true"></span></p>
+        <ul class="l10-grid" id="l10-grid"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap block">
+    <h2 class="block-title" data-reveal data-i18n="news.title"></h2>
+    <dl class="news">
+      <div data-reveal><dt data-i18n="news.1t"></dt><dd data-i18n="news.1d"></dd></div>
+      <div data-reveal><dt data-i18n="news.2t"></dt><dd data-i18n="news.2d"></dd></div>
+      <div data-reveal><dt data-i18n="news.3t"></dt><dd data-i18n="news.3d"></dd></div>
+      <div data-reveal><dt data-i18n="news.4t"></dt><dd data-i18n="news.4d"></dd></div>
+      <div data-reveal><dt data-i18n="news.5t"></dt><dd data-i18n="news.5d"></dd></div>
+    </dl>
+  </div>
+
+  <div class="close">
+    <div class="wrap close-in" data-reveal>
+      <p class="close-word" data-i18n="hero.welcome"></p>
+      <p class="close-lead" data-i18n="close.lead"></p>
+      <a class="ph-btn ph-btn--big ph-btn--invert" href="#suhbat"><span data-i18n="hero.try"></span><svg class="ph-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+    </div>
+    <div class="drop" id="drop" aria-hidden="true"></div>
   </div>
 </section>
 

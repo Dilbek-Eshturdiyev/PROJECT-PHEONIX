@@ -1,5 +1,5 @@
-// Scroll fly-in: elements marked data-fly="left|right|up|down|zoom|tilt-l|tilt-r" enter from that
-// direction when they scroll into view. Visible by default; hidden only while JS runs with motion on.
+// Scroll entrance: elements marked data-fly fade in when they scroll into view (a plain opacity fade,
+// whatever the data-fly value says). Visible by default; hidden only while JS runs with motion on.
 import { RM } from './motion.js';
 
 let io = null;

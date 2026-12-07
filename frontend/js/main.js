@@ -1,5 +1,5 @@
 // Phoenix website entry: page router (#landing, #suhbat, #learn, #history, #resurslar, #sozlamalar, #narxlar, #akkaunt, #tolov, #maxfiylik, #shartlar, #ilovalar), site language,
-// a soft fade-in on load and on scroll, bottom dock.
+// entrance animation, landing storyboard, bottom dock.
 import { applyTheme, initSettingsView, setThemeSwitcher, settings } from './settings.js';
 import { burnTheme } from './theme-fx.js';
 import { api, apiBase, getMode, resolveMode } from './api.js';
@@ -8,6 +8,7 @@ import { initLearn } from './learn.js';
 import { initHistory } from './history.js';
 import { RM } from './motion.js';
 import './perf.js';   // light mode on slow computers: turns off glass blur (html.lite)
+import { initEffects } from './effects.js';
 import { initFly, initProgress, replayFly } from './fly.js';
 import { initResources } from './resources.js';
 import { initPricing } from './pricing.js';
@@ -52,16 +53,23 @@ function paintLaunch() {
   out.textContent = n <= 0 && !pro ? t('launch.none') : t(isUltra() ? 'launch.leftUltra' : pro ? 'launch.leftPro' : 'launch.left', { n: n.toLocaleString('ru-RU') });
 }
 
-// Entrance: the top bar and the hero fade in once, one after another. Nothing moves, nothing covers the page.
+// Entrance: the logo draws itself, the overlay wipes up, then the hero assembles.
 function intro() {
-  const html = document.documentElement;
+  const html = document.documentElement, ov = $('#intro');
   const view = $('section[data-view]:not([hidden])');
   const items = $$('header[data-intro]').concat(view ? $$('[data-intro]', view) : []);
   items.forEach((el, i) => el.style.setProperty('--d', i));
-  html.classList.remove('phx-pre');
-  if (RM) { html.classList.add('phx-ready'); return; }
-  html.classList.add('phx-go', 'phx-ready');
-  setTimeout(() => html.classList.remove('phx-go'), 1600);
+  if (RM || !ov) { ov?.remove(); html.classList.remove('phx-pre'); html.classList.add('phx-ready'); return; }
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true;
+    ov.classList.add('out');
+    setTimeout(() => { html.classList.remove('phx-pre'); html.classList.add('phx-go', 'phx-ready'); }, 120);
+    setTimeout(() => ov.remove(), 900);
+    setTimeout(() => html.classList.remove('phx-go'), 2600);
+  };
+  ov.addEventListener('click', finish);
+  setTimeout(finish, 1250);
 }
 
 // Site language: UZ / RU / EN buttons in the top bar and the select in Settings.
@@ -110,33 +118,132 @@ function initLanguage() {
   });
 }
 
-// Home: the ten sign languages. The two that translate today are rows with "Talk" and "Dictionary";
-// the other eight are one line of names. Every link picks that language for the whole site.
+// Home: the ten sign languages. The two that read signs today get big tiles; the other eight are
+// smaller tiles marked "coming soon". Every tile opens a conversation or the dictionary in that language.
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 function paintLangs10(lang = getLang()) {
-  const ready = $('#l10-ready'), soon = $('#l10-soon'); if (!ready || !soon) return;
-  ready.innerHTML = SIGN_LANGS.filter(l => l.ready).map(l => `
-    <li class="home-lang">
-      <span class="home-lang-abbr" aria-hidden="true">${esc(l.abbr)}</span>
-      <span class="home-lang-t"><b>${esc(langName(l, lang))}</b><span>${esc(langRegion(l, lang))}</span></span>
-      <span class="home-lang-acts">
-        <a href="#suhbat" data-sign="${l.code}">${esc(t('l10.talk'))}</a>
-        <a href="#learn" data-sign="${l.code}">${esc(t('l10.dict'))}</a>
-      </span>
+  const ready = $('#l10-ready'), grid = $('#l10-grid'); if (!ready || !grid) return;
+  const acts = l => `<span class="l10-acts">
+      <a class="l10-act l10-act--go" href="#suhbat" data-sign="${l.code}"><span>${esc(t('l10.talk'))}</span>${ARROW}</a>
+      <a class="l10-act" href="#learn" data-sign="${l.code}">${esc(t('l10.dict'))}</a></span>`;
+  ready.innerHTML = SIGN_LANGS.filter(l => l.ready).map((l, i) => `
+    <article class="l10-big" style="--i:${i}">
+      <span class="l10-abbr" aria-hidden="true">${esc(l.abbr)}</span>
+      <span class="l10-tag">${esc(t('l10.ready'))}</span>
+      <h3 class="l10-name">${esc(langName(l, lang))}</h3>
+      <p class="l10-region">${esc(langRegion(l, lang))}</p>
+      ${acts(l)}
+    </article>`).join('');
+  grid.innerHTML = SIGN_LANGS.filter(l => !l.ready).map((l, i) => `
+    <li class="l10-card" style="--i:${i}">
+      <span class="l10-abbr" aria-hidden="true">${esc(l.abbr)}</span>
+      <h3 class="l10-name">${esc(langName(l, lang))}</h3>
+      <p class="l10-region">${esc(langRegion(l, lang))}</p>
+      ${acts(l)}
     </li>`).join('');
-  soon.textContent = SIGN_LANGS.filter(l => !l.ready).map(l => langName(l, lang)).join(', ') + '.';
 }
 function initLangs10() {
   paintLangs10();
+  // a tile's link picks that language for the whole site, then the page opens as usual
   $('#tillar')?.addEventListener('click', e => {
     const a = e.target.closest('a[data-sign]'); if (a) settings.set('sign', a.dataset.sign);
   });
+  // tiles rise in, one after another, the first time each group comes into view
+  const groups = ['#l10-ready', '#l10-grid'].map(s => $(s)).filter(Boolean);
+  if (RM || !('IntersectionObserver' in window)) { groups.forEach(g => g.classList.add('in')); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+  groups.forEach(g => { g.classList.add('l10-wait'); io.observe(g); });
 }
 // Settings > sign language: all ten can be picked; the ones without a model yet say so.
 function paintSignSelect(lang = getLang()) {
   const sel = $('#set-sign'); if (!sel) return;
   sel.innerHTML = BY_READY.map(l => `<option value="${l.code}">${esc(langName(l, lang))}${l.ready ? '' : ' · ' + esc(t('l10.soon'))}</option>`).join('');
   sel.value = settings.get('sign');
+}
+
+// Hero mark: the big logo leans a little toward the pointer, and the small one in the top bar
+// only appears once the big one has scrolled away.
+function initHeroMark() {
+  const mark = $('#hero-mark'); if (!mark) return;
+  const html = document.documentElement;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => html.classList.toggle('past-mark', !e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' }).observe(mark);
+  } else html.classList.add('past-mark');
+  if (RM || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  let raf = 0, px = 0, py = 0;
+  addEventListener('pointermove', e => {
+    if ($('#landing').hidden || scrollY > innerHeight) return;
+    px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5;
+    raf ||= requestAnimationFrame(() => { raf = 0; mark.style.setProperty('--px', px.toFixed(3)); mark.style.setProperty('--py', py.toFixed(3)); });
+  }, { passive: true });
+}
+
+// Storyboard: a long scroll drives one continuous position (0..5) through the five scenes.
+// Each step is tall, so a scene stays on the stage for a good stretch of scrolling, and the
+// position eases toward the scroll instead of jumping, so a fast flick still plays each scene through.
+// Inside a scene, --lp (0..1) moves its parts: chips arrive one by one, the sentence writes itself, and so on.
+function initStory() {
+  const stage = $('#story-stage'), steps = $$('.story-steps .step'), story = $('#how');
+  if (!stage || !steps.length || !story) return;
+  const chips = $$('.sc-chip', stage);
+  const narrow = matchMedia('(max-width: 960px)');
+  let target = 0, cur = 0, raf = 0, near = false, shown = -1;
+
+  const measure = () => {
+    const line = innerHeight * (narrow.matches ? 0.72 : 0.55);   // the reading line
+    let pos = 0;
+    steps.forEach((s, i) => {
+      const r = s.getBoundingClientRect();
+      if (r.top <= line) pos = i + Math.min(1, (line - r.top) / Math.max(1, r.height));
+    });
+    target = Math.min(steps.length - 0.001, pos);
+  };
+  const paint = () => {
+    const scene = Math.floor(cur) + 1, lp = cur - Math.floor(cur);
+    stage.style.setProperty('--lp', lp.toFixed(3));
+    if (scene !== shown) {
+      shown = scene;
+      stage.dataset.scene = scene;
+      steps.forEach(s => s.classList.toggle('on', s.dataset.step === String(scene)));
+    }
+    // scene 2: the three words arrive one after another as the scene is scrolled
+    chips.forEach((c, i) => c.classList.toggle('on', scene > 2 || (scene === 2 && lp > 0.08 + i * 0.2)));
+  };
+  const frame = () => {
+    raf = 0;
+    measure();
+    const d = target - cur;
+    cur = RM || Math.abs(d) < 0.0015 ? target : cur + d * 0.075;   // ease toward the scroll position
+    paint();
+    if (near && cur !== target) raf = requestAnimationFrame(frame);
+  };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  // only work while the storyboard is on screen
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) wake(); }, { rootMargin: '20% 0px' }).observe(story);
+  addEventListener('scroll', () => { if (near) wake(); }, { passive: true });
+  addEventListener('resize', wake);
+  measure(); cur = target; paint();
+  // the frame counter on scene 1 ticks like a live camera
+  const fps = $('#story-fps');
+  if (fps && !RM) setInterval(() => { if (stage.dataset.scene === '1') fps.textContent = 14 + Math.round(Math.random() * 2); }, 700);
+}
+
+// Sections below the hero rise in once, as they first come into view.
+function initReveal() {
+  const els = $$('[data-reveal]');
+  if (RM || !('IntersectionObserver' in window)) return;
+  // Content is visible by default. Only once the visitor scrolls do sections still below the fold
+  // wait for their entrance; anything already on screen is marked seen and never hidden.
+  addEventListener('scroll', () => {
+    els.forEach(el => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('seen'); });
+    document.documentElement.classList.add('can-reveal');
+  }, { once: true, passive: true });
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); io.unobserve(e.target);
+  }), { rootMargin: '0px 0px -12% 0px' });
+  els.forEach((el, i) => { el.style.setProperty('--r', i % 5); io.observe(el); });
 }
 
 // Dock: icons grow under the pointer like a desktop dock (pointer devices only).
@@ -201,7 +308,11 @@ async function init() {
   // the page uses the hash for routing, so the "How it works" link scrolls instead of changing it
   $('#to-how')?.addEventListener('click', e => { e.preventDefault(); $('#how').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); });
   safe(initLangs10);
+  safe(initHeroMark);
   safe(intro);
+  safe(initStory);
+  safe(initEffects);
+  safe(initReveal);
   // inside the Android app or the computer app: hide the download buttons (they are for the website)
   if (window.Capacitor?.isNativePlatform?.() || window.phoenixDesktop) document.documentElement.classList.add('is-app');
   safe(initFly);
@@ -223,7 +334,7 @@ async function init() {
 
 init();
 
-// The explainer video in Settings stops when you change page, so its sound doesn't follow you around the site.
+// The explainer videos (Settings, homepage) stop when you change page, so its sound doesn't follow you around the site.
 window.addEventListener('hashchange', () => {
-  const v = document.querySelector('#set-explainer'); if (v && !v.paused) v.pause();
+  document.querySelectorAll('#set-explainer, #video-slot video').forEach(v => { if (!v.paused) v.pause(); });
 });
