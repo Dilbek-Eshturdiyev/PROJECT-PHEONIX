@@ -137,7 +137,7 @@ const D = {
   "res.c3.s4": ["Gapni brauzer yoki telefon o'qiydi. Eshituvchining nutqi Gemini yoki Whisper orqali subtitr bo'ladi.", "Предложение читает браузер или телефон. Речь слышащего становится субтитрами через Gemini или Whisper.", "The browser or phone reads the sentence aloud. The hearing person's speech becomes subtitles through Gemini or Whisper."],
   "res.c3.cap": ["Phoenix'ning tarjima sahifasi (namoyish rejimi, haqiqiy skrinshot).", "Страница перевода Phoenix (демо-режим, настоящий скриншот).", "Phoenix's translate page (demo mode, a real screenshot)."],
   "res.c4.t": ["O'lchangan natijalar", "Измеренные результаты", "Measured results"],
-  "res.c4.p": ["Tayyor modellar haqiqiy sinov videolarida tekshirildi. Kompyuter protsessorida bitta so'z taxminan 8 soniya oladi, shuning uchun jonli ishlash uchun bepul Google Colab GPU ishlatiladi.", "Готовые модели проверены на настоящих тестовых видео. На процессоре ноутбука одно слово занимает около 8 секунд, поэтому для живой работы используется бесплатный GPU Google Colab.", "The pretrained models were checked on real test clips. On a laptop CPU one word takes about 8 seconds, so live use runs on a free Google Colab GPU."],
+  "res.c4.p": ["Tayyor modellar haqiqiy sinov videolarida tekshirildi. Kompyuter protsessorida bitta so'z taxminan 15 soniya oladi, shuning uchun jonli ishlash uchun bepul Google Colab GPU ishlatiladi.", "Готовые модели проверены на настоящих тестовых видео. На процессоре ноутбука одно слово занимает около 15 секунд, поэтому для живой работы используется бесплатный GPU Google Colab.", "The pretrained models were checked on real test clips. On a laptop CPU one word takes about 15 seconds, so live use runs on a free Google Colab GPU."],
   "res.c4.b1": ["RSL, birinchi javob to'g'ri", "РЖЯ, верен первый ответ", "RSL, first answer right"],
   "res.c4.b2": ["RSL, to'g'ri javob 4 tadan birida", "РЖЯ, верный ответ среди 4", "RSL, right answer in top 4"],
   "res.c4.b3": ["ASL, birinchi javob to'g'ri", "ASL, верен первый ответ", "ASL, first answer right"],
@@ -354,7 +354,7 @@ const D = {
   // ---- settings ----
   'set.title': ['Sozlamalar', 'Настройки', 'Settings'],
   'set.videoT': ["Phoenix qanday ishlaydi", 'Как работает Phoenix', 'How Phoenix works'],
-  'set.videoHint': ["Saytning hamma imkoniyati bitta qisqa videoda, 1 daqiqa 47 soniya.", 'Все возможности сайта в одном коротком видео, 1 минута 47 секунд.', 'Everything the site can do in one short video, 1 minute 47 seconds.'],
+  'set.videoHint': ["Saytning hamma imkoniyati bitta qisqa videoda, 15 soniya.", 'Все возможности сайта в одном коротком видео, 15 секунд.', 'Everything the site can do in one short video, 15 seconds.'],
   'set.intro': ['Bu sozlamalar shu brauzerda saqlanadi.', 'Эти настройки хранятся в этом браузере.', 'These settings are saved in this browser.'],
   'set.uiLang': ['Sayt tili', 'Язык сайта', 'Site language'],
   'set.uiLangHint': ["Barcha bo'limlar shu tilda ko'rsatiladi.", 'Все разделы показываются на этом языке.', 'Every section is shown in this language.'],

@@ -11,7 +11,7 @@ const path = require('path'), fs = require('fs');
   const cvs = await page.$('canvas');
   const shot = async (t, file) => { await page.evaluate(t => renderFrame(t), t); await cvs.screenshot({ path: file, type: 'jpeg', quality: 95 }); };
   if (mode === 'cues') {
-    fs.writeFileSync(out, JSON.stringify(await page.evaluate('({duration: DURATION, cues: CUES, music: MUSIC})'), null, 1));
+    fs.writeFileSync(out, JSON.stringify(await page.evaluate('({duration: DURATION, cues: CUES})'), null, 1));
   } else if (mode === 'stills') {
     fs.mkdirSync(out, { recursive: true });
     for (const t of rest) await shot(+t, path.join(out, 't' + t + '.jpg'));
