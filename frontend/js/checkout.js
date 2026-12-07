@@ -28,12 +28,12 @@ export const detectBrand = digits => BRANDS.find(b => b.re.test(digits)) || null
 
 // Drawn marks for each brand (simple wordmarks and shapes, not the official artwork).
 const MARK = {
-  visa: '<svg viewBox="0 0 60 24"><text x="30" y="19" text-anchor="middle" font-family="Onest,Arial,sans-serif" font-size="21" font-weight="900" font-style="italic" letter-spacing="-.5" fill="currentColor">VISA</text></svg>',
+  visa: '<svg viewBox="0 0 60 24"><text x="30" y="19" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="21" font-weight="900" font-style="italic" letter-spacing="-.5" fill="currentColor">VISA</text></svg>',
   mastercard: '<svg viewBox="0 0 40 24"><circle cx="15" cy="12" r="10" fill="#eb001b"/><circle cx="25" cy="12" r="10" fill="#f79e1b" fill-opacity=".9"/><path d="M20 3.3a10 10 0 0 1 0 17.4 10 10 0 0 1 0-17.4z" fill="#ff5f00"/></svg>',
-  amex: '<svg viewBox="0 0 60 24"><rect x="1" y="2" width="58" height="20" rx="4" fill="#1f72cd"/><text x="30" y="16.5" text-anchor="middle" font-family="Onest,Arial,sans-serif" font-size="11" font-weight="800" fill="#fff" letter-spacing=".5">AMEX</text></svg>',
-  uzcard: '<svg viewBox="0 0 84 24"><circle cx="11" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M7 8v4.5a4 4 0 0 0 8 0V8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><text x="24" y="17" font-family="Onest,Arial,sans-serif" font-size="13" font-weight="800" fill="currentColor">UZCARD</text></svg>',
-  humo: '<svg viewBox="0 0 60 24"><path d="M4 18c3-9 8-13 12-13-2 4-2 8 1 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><text x="21" y="17" font-family="Onest,Arial,sans-serif" font-size="14" font-weight="800" fill="currentColor">HUMO</text></svg>',
-  mir: '<svg viewBox="0 0 50 24"><text x="25" y="18" text-anchor="middle" font-family="Onest,Arial,sans-serif" font-size="17" font-weight="900" fill="currentColor">МИР</text></svg>',
+  amex: '<svg viewBox="0 0 60 24"><rect x="1" y="2" width="58" height="20" rx="4" fill="#1f72cd"/><text x="30" y="16.5" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="11" font-weight="800" fill="#fff" letter-spacing=".5">AMEX</text></svg>',
+  uzcard: '<svg viewBox="0 0 84 24"><circle cx="11" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M7 8v4.5a4 4 0 0 0 8 0V8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><text x="24" y="17" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="800" fill="currentColor">UZCARD</text></svg>',
+  humo: '<svg viewBox="0 0 60 24"><path d="M4 18c3-9 8-13 12-13-2 4-2 8 1 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><text x="21" y="17" font-family="Manrope,Arial,sans-serif" font-size="14" font-weight="800" fill="currentColor">HUMO</text></svg>',
+  mir: '<svg viewBox="0 0 50 24"><text x="25" y="18" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="17" font-weight="900" fill="currentColor">МИР</text></svg>',
   unionpay: '<svg viewBox="0 0 60 24"><path d="M6 3h14l-4 18H2z" fill="#e21836"/><path d="M20 3h14l-4 18H16z" fill="#00447c"/><path d="M34 3h14l-4 18H30z" fill="#007b84"/><text x="25" y="16" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" font-weight="800" fill="#fff">UnionPay</text></svg>'
 };
 

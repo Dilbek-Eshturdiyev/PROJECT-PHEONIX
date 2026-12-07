@@ -1,6 +1,6 @@
 # Sayt tushuntiruvchi video (Sozlamalar bo'limida)
 
-8,7 soniyalik tez motion-graphics video, 1080p 120 fps, ovozi bilan. Har bir kesish va yozuv zarbasi `sfx/sfx.wav` dagi ovoz zarbalariga mos (0.34, 1.10, 1.30 ... 7.21 soniya). Logotip yo'q: katta yozuv, stikerlar, tebranish va flesh kesishlar. Palitra: kobalt, krem, olov, limon.
+8,7 soniyalik tez motion-graphics video, 1080p 120 fps, ovozi bilan. Har bir kesish va yozuv zarbasi `sfx/sfx.wav` dagi ovoz zarbalariga mos (0.34, 1.10, 1.30 ... 7.21 soniya). Logotip yo'q. Uslub: Unbounded + Playfair kursiv, uch rang (kobalt, olov, limon) teng ishlatiladi; har bir harf o'z zarbasida kinetik tushadi, RGB-split, 6 kadrli motion blur, bars / iris / slice o'tishlari. Elementlar 80% masshtabda, atrofida bo'sh joy bor.
 
 Tayyor fayllar: `frontend/assets/explainer/` (sayt Sozlamalar bo'limida ko'rsatadi).
 

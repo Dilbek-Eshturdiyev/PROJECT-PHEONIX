@@ -30,9 +30,10 @@ function whileVisible(el, tick) {
 }
 
 // ---------------------------------------------------------------- 1. ash logo
-// the Phoenix mark: a flame with six rising wing-feathers (same shapes as assets/logo.svg), viewBox 0 0 100 100
-const WINGS = ["M45 80Q31.9 51.9 2 60Q26.9 62.7 45 80Z", "M46 74Q39.5 39.7 5 34Q31.1 48.3 46 74Z", "M47 68Q50.9 29.4 20 6Q39.9 34.2 47 68Z", "M55 80Q68.1 51.9 98 60Q73.1 62.7 55 80Z", "M54 74Q60.5 39.7 95 34Q68.9 48.3 54 74Z", "M53 68Q49.1 29.4 80 6Q60.1 34.2 53 68Z"];
-const FLAME = "M50 88C32 72 37 46 50 10C63 46 68 72 50 88Z";
+// the Phoenix mark: a raised hand (sign language) with a flame in the palm (same shapes as assets/logo.svg), viewBox 0 0 100 100
+const HAND = ["M37.3 64L37.3 31.3A5.3 5.3 0 0 0 26.7 31.3L26.7 64A5.3 5.3 0 0 0 37.3 64Z", "M49.3 64L49.3 17.3A5.3 5.3 0 0 0 38.7 17.3L38.7 64A5.3 5.3 0 0 0 49.3 64Z", "M61.3 64L61.3 21.3A5.3 5.3 0 0 0 50.7 21.3L50.7 64A5.3 5.3 0 0 0 61.3 64Z", "M73.3 64L73.3 35.3A5.3 5.3 0 0 0 62.7 35.3L62.7 64A5.3 5.3 0 0 0 73.3 64Z", "M34.51 76.36L13.51 50.36A5.8 5.8 0 0 0 4.49 57.64L25.49 83.64A5.8 5.8 0 0 0 34.51 76.36Z", "M26 66Q26 60 32 60H68Q74 60 74 66V80C74 90 66 97 56 97H44C34 97 26 90 26 80Z"];
+const FLAME = ["M50 93C39 90 37 79 44 70C45.5 73 47.5 74.5 49 74C48 66 52 60 57 54C64 64 63 90 50 93Z"];
+const CORE = ["M50 91C45 89.5 44.5 84 48 79.5C49 82.5 51 83.5 52.5 82C54.5 86 54.5 90 50 91Z"];
 
 function initAsh() {
   const mark = $('#hero-mark'), logo = $('.hm-logo', mark || document);
@@ -42,7 +43,7 @@ function initAsh() {
   mark.append(cv);
   const ctx = cv.getContext('2d');
   const PAD = 70;
-  let P = [], W = 0, H = 0, color = '#f6efe3', color2 = '#ff4a1c', frame = 0, energy = 1, ptr = null, ready = false;
+  let P = [], W = 0, H = 0, color = '#f6efe3', color2 = '#ff4a1c', color3 = '#e9ff4d', frame = 0, energy = 1, ptr = null, ready = false;
 
   const build = () => {
     const mr = mark.getBoundingClientRect(), lr = logo.getBoundingClientRect();
@@ -59,8 +60,8 @@ function initAsh() {
     o.setTransform(s, 0, 0, s, PAD, PAD);
     const old = P; P = [];
     const step = lr.height > 220 ? 4 : 3;
-    // wings first, then the flame: each keeps its own colour
-    [[WINGS, 0], [[FLAME], 1]].forEach(([paths, c]) => {
+    // hand, then flame, then the lemon core: each keeps its own colour
+    [[HAND, 0], [FLAME, 1], [CORE, 2]].forEach(([paths, c]) => {
       o.save(); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, W, H); o.restore(); o.fillStyle = '#000';
       paths.forEach(a => o.fill(new Path2D(a)));
       const px = o.getImageData(0, 0, W, H).data;
@@ -77,12 +78,12 @@ function initAsh() {
 
   const tick = () => {
     if (!ready) return false;
-    if (frame++ % 30 === 0) { const cs = getComputedStyle(mark); color = cs.getPropertyValue('--logo-wing').trim() || color; color2 = cs.getPropertyValue('--logo-flame').trim() || color2; }
+    if (frame++ % 30 === 0) { const cs = getComputedStyle(mark); color = cs.getPropertyValue('--lg-hand').trim() || color; color2 = cs.getPropertyValue('--lg-flame').trim() || color2; color3 = cs.getPropertyValue('--lg-core').trim() || color3; }
     const R = Math.max(60, H * .22), R2 = R * R;
     let e = 0;
     ctx.clearRect(0, 0, W, H);
     for (const p of P) {
-      ctx.fillStyle = p.c ? color2 : color;
+      ctx.fillStyle = p.c === 2 ? color3 : p.c ? color2 : color;
       if (ptr) {
         const dx = p.x - ptr.x, dy = p.y - ptr.y, d2 = dx * dx + dy * dy;
         if (d2 < R2) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) * 5 * p.z; p.vx += dx / d * f; p.vy += dy / d * f - .4; }

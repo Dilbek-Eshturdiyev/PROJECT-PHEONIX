@@ -191,9 +191,9 @@ const D = {
   'intro.sub': ['imo-ishora · matn · ovoz', 'жест · текст · голос', 'sign · text · voice'],
   'footer.line': ['© 2026 Phoenix · imo-ishora tarjimoni', '© 2026 Phoenix · переводчик жестового языка', '© 2026 Phoenix · sign language translator'],
   'footer.lic': [
-    "Slovo ma'lumotlar to'plami va rus modellari: CC BY-SA 4.0, © ai-forever. ASL modeli WLASL asosida, faqat notijorat foydalanish uchun. Nutqni tanish: Whisper (MIT) va Gemini. Shrift: Onest, SIL OFL 1.1.",
-    'Датасет Slovo и русские модели: CC BY-SA 4.0, © ai-forever. Модель ASL основана на WLASL, только некоммерческое использование. Распознавание речи: Whisper (MIT) и Gemini. Шрифт: Onest, SIL OFL 1.1.',
-    'Slovo dataset and Russian models: CC BY-SA 4.0, © ai-forever. The ASL model is based on WLASL, non-commercial use only. Speech recognition: Whisper (MIT) and Gemini. Font: Onest, SIL OFL 1.1.'
+    "Slovo ma'lumotlar to'plami va rus modellari: CC BY-SA 4.0, © ai-forever. ASL modeli WLASL asosida, faqat notijorat foydalanish uchun. Nutqni tanish: Whisper (MIT) va Gemini. Shriftlar: Unbounded, Playfair Display, Manrope, SIL OFL 1.1.",
+    'Датасет Slovo и русские модели: CC BY-SA 4.0, © ai-forever. Модель ASL основана на WLASL, только некоммерческое использование. Распознавание речи: Whisper (MIT) и Gemini. Шрифты: Unbounded, Playfair Display, Manrope, SIL OFL 1.1.',
+    'Slovo dataset and Russian models: CC BY-SA 4.0, © ai-forever. The ASL model is based on WLASL, non-commercial use only. Speech recognition: Whisper (MIT) and Gemini. Fonts: Unbounded, Playfair Display, Manrope, SIL OFL 1.1.'
   ],
 
   // ---- landing ----
