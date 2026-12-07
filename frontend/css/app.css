@@ -465,33 +465,17 @@ section[data-view].enter{animation:phx-fade var(--fade-dur) var(--ease-out) back
 .phx-intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--surface);color:var(--ink);clip-path:inset(0 0 0 0);transition:clip-path 760ms var(--ease-io);cursor:pointer}
 .phx-intro.out{clip-path:inset(0 0 100% 0)}
 .phx-intro-in{display:flex;flex-direction:column;align-items:center;gap:14px}
-.phx-intro .logo-draw{width:112px;height:auto;color:var(--red);position:relative;animation:intro-pop 1.5s cubic-bezier(.3,0,.2,1) both}
-.phx-intro .logo-draw path{stroke-dasharray:130;stroke-dashoffset:130;stroke-width:1.6;animation:intro-trace 1.5s cubic-bezier(.45,0,.2,1) both}
-.phx-intro .logo-draw path:nth-child(2){animation-delay:90ms}
-.phx-intro .logo-draw path:nth-child(3){animation-delay:180ms}
-.phx-intro .logo-draw path:nth-child(4){animation-delay:270ms}
-/* camera-style corner brackets around the mark, like a title card being framed */
-.phx-intro-in{position:relative;padding:34px 70px}
-.phx-intro-in::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;animation:intro-frame 1.5s cubic-bezier(.3,0,.2,1) both;
-  --c:var(--ink-muted);background:
-  linear-gradient(var(--c),var(--c)) 0 0/22px 2px,linear-gradient(var(--c),var(--c)) 0 0/2px 22px,
-  linear-gradient(var(--c),var(--c)) 100% 0/22px 2px,linear-gradient(var(--c),var(--c)) 100% 0/2px 22px,
-  linear-gradient(var(--c),var(--c)) 0 100%/22px 2px,linear-gradient(var(--c),var(--c)) 0 100%/2px 22px,
-  linear-gradient(var(--c),var(--c)) 100% 100%/22px 2px,linear-gradient(var(--c),var(--c)) 100% 100%/2px 22px;background-repeat:no-repeat}
-@keyframes intro-trace{
-  0%{stroke-dashoffset:130;stroke-width:1.6}
-  55%{stroke-dashoffset:0;stroke-width:1.6}
-  100%{stroke-dashoffset:0;stroke-width:12}}
-@keyframes intro-pop{
-  0%,55%{transform:scale(.96);filter:drop-shadow(0 0 0 rgba(217,36,28,0))}
-  65%{filter:drop-shadow(0 0 10px rgba(217,36,28,.55))}
-  80%{transform:scale(1.07)}
-  100%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(217,36,28,0))}}
-@keyframes intro-frame{0%{opacity:0;transform:scale(1.22)}25%{opacity:.9;transform:scale(1)}70%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(.97)}}
-@keyframes intro-word{from{opacity:0;letter-spacing:.42em;filter:blur(8px)}to{opacity:1;letter-spacing:-.03em;filter:blur(0)}}
+.phx-intro .logo-draw{width:112px;height:auto;color:var(--red);animation:intro-pop 1s cubic-bezier(.34,1.56,.64,1) both,intro-glow 1.4s ease-out both}
+.phx-intro .logo-draw path{stroke-dasharray:130;stroke-dashoffset:130;animation:draw 560ms cubic-bezier(.3,0,.2,1) forwards}
+.phx-intro .logo-draw path:nth-child(2){animation-delay:70ms}
+.phx-intro .logo-draw path:nth-child(3){animation-delay:140ms}
+.phx-intro .logo-draw path:nth-child(4){animation-delay:210ms}
+@keyframes intro-pop{0%{transform:scale(.55) rotate(-8deg);opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes intro-glow{0%{filter:drop-shadow(0 0 0 rgba(217,36,28,0))}40%{filter:drop-shadow(0 10px 22px rgba(217,36,28,.38))}100%{filter:drop-shadow(0 6px 14px rgba(217,36,28,.14))}}
+@keyframes intro-word{from{opacity:0;transform:translateY(14px);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes draw{to{stroke-dashoffset:0}}
-.phx-intro-mark{font:800 27px/1 var(--font-display);letter-spacing:-.03em;animation:intro-word 1s var(--ease-out) 1.05s backwards}
-.phx-intro-sub{font:500 14px/1 var(--font-sans);color:var(--ink-muted);animation:phx-fade var(--fade-dur) var(--ease-out) 1.55s backwards}
+.phx-intro-mark{font:800 27px/1 var(--font-display);letter-spacing:-.03em;animation:intro-word .8s var(--ease-out) .55s backwards}
+.phx-intro-sub{font:500 14px/1 var(--font-sans);color:var(--ink-muted);animation:phx-fade var(--fade-dur) var(--ease-out) .8s backwards}
 html.phx-pre [data-intro]{opacity:0}
 html.phx-go [data-intro]{animation:phx-fade 900ms var(--ease-out) calc(600ms + var(--d,0)*90ms) backwards}
 
