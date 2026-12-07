@@ -101,7 +101,6 @@ function buildSky() {                           // blush sky, soft clouds, candy
       const cg = x.createRadialGradient(px - rr_ * .25, py - rr_ * .35, rr_ * .1, px, py, rr_); cg.addColorStop(0, '#ffffff'); cg.addColorStop(.75, '#fff3f1'); cg.addColorStop(1, '#f8d4d0'); x.fillStyle = cg; x.beginPath(); x.arc(px, py, rr_, 0, 7); x.fill(); });
     x.restore();
   };
-  cloud(560, 330, 260, 1); cloud(160, 200, 150, 40); cloud(1000, 180, 160, 80); cloud(120, 560, 130, 120); cloud(1080, 470, 120, 160);
   x.save(); x.filter = 'blur(3px)';
   [[0.62, '#f7bdb5', '#ffd9d4', 0.0035, 0], [0.74, '#f4a79f', '#fdcfc9', 0.005, 2]].forEach(([y0, c0, c1, f, ph]) => {
     const hg = x.createLinearGradient(0, H * y0 - 60, 0, H); hg.addColorStop(0, c0); hg.addColorStop(1, c1); x.fillStyle = hg; x.beginPath(); x.moveTo(0, H);
@@ -126,19 +125,13 @@ function blobScene(ctx, t) {
   const [sx, sy] = sway(t, 1, 1);
   // morph into the first card at the top
   const hw = lerp(hw0, 82, mk), hh = lerp(hh0, 82, mk); cx = lerp(cx + sx, 540, mk); cy = lerp(cy + sy, 168, mk);
-  const squash = 1 - 0.1 * k34 + 0.03 * Math.sin(t * 9) * kick(t, 1.1, 4), stretch = 1 + 0.07 * k34;
+  const squash = 1 - 0.1 * k34 + 0.05 * (kick(t, 1.10, 9) + kick(t, 1.30, 9) + kick(t, 1.48, 9) + kick(t, 1.58, 9)) * Math.sin(t * 28), stretch = 1 + 0.07 * k34;
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(lerp(0, -0.14, mk)); ctx.scale(stretch, squash);
   const pts = outline(morph('blob', 'card', mk), hw, hh, 0, t, 4 * (1 - mk) + 0.8), rad = lerp(70, 30, mk), p = c => rpoly(c, pts, rad);
   const c1 = mk > 0 ? mix('#f9594c', '#ff6f61', mk) : '#f9594c';
   gloss(ctx, p, -hw, -hh, hw * 2, hh * 2, { glow: 0.9 * (1 - mk), depth: lerp(18, 8, mk), c0: c1, c1: '#f0463a', c2: '#ee8076' });
   if (mk < 0.7) { ctx.globalAlpha *= 1 - mk / 0.7; eyes(ctx, 0, hh * 0.1, 1 - mk, t, [1.0, 1.78, 2.25]); }
   ctx.restore();
-  // hearts pop around the blob
-  const hs = [[1.10, 150, 640, 62, -0.35, 0], [1.30, 930, 700, 66, 0.3, 1], [1.48, 360, 560, 52, -0.5, 2], [1.58, 700, 540, 58, 0.45, 3]];
-  hs.forEach(([t0, x, y, s, a, i]) => {
-    const k = spring(t, t0, 0.5, 12); if (k <= 0.01) return; const fl = out(prog(t, 2.0, 2.4)), [hx, hy] = sway(t, i + 2, 1.6);
-    heart(ctx, x + hx, y + hy - 18 * Math.sin(Math.max(0, t - t0) * 2.2) - fl * 160, s * k * (1 - fl * 0.6), a + Math.sin(t * 1.4 + i) * 0.08, t, { c0: i % 2 ? '#ff9b8e' : '#ff7a6c' });
-  });
   // headline
   const ht = t > 2.15 ? 1 - prog(t, 2.15, 2.45) : 1;
   ctx.save(); ctx.globalAlpha *= ht;
@@ -209,18 +202,39 @@ function ripple(ctx, t) {                       // halftone ring that opens from
 
 // ---------------------------------------------------------------- scene 3: quiet white end
 function endScene(ctx, t) {
+  ctx.save(); ctx.globalAlpha *= 1 - E.inCubic(prog(t, 8.2, 8.6));
   const lt = t - 6.22;
   const sk = spring(t, 6.55, 0.55, 12);            // small glossy square pops in
   const pts = outline(SHAPES.card, 24, 24, 0, t, 0.3);
   if (sk > 0.01) { ctx.save(); ctx.translate(318, 560); ctx.rotate(-0.1); ctx.scale(sk, sk); gloss(ctx, c => rpoly(c, pts, 10), -24, -24, 48, 48, { depth: 4, spec: false }); ctx.restore(); }
   blurText(ctx, 'Sinab koʻr', 372, 575, 46, 700, C.ink, prog(t, 6.65, 7.0), 'left', { blur: 10, rise: 14 });
   const q = prog(t, 6.78, 7.12); if (q > 0) { ctx.save(); ctx.font = `700 46px ${FONT}`; ctx.letterSpacing = '-0.9px'; const w0 = ctx.measureText('Sinab koʻr ').width; ctx.restore(); blurText(ctx, '“bepul”', 372 + w0, 575, 46, 500, C.mute, q, 'left', { blur: 10, rise: 14 }); }
-  // little face pops in at the end
-  const fk = spring(t, 7.21, 0.5, 11);
-  if (fk > 0.01) {
-    const [sx, sy] = sway(t, 9, 1.2); heart(ctx, 540 + sx, 712 + sy, 44 * fk, Math.sin(t * 2) * 0.1, t, {});
-  }
-  blurText(ctx, 'project-pheonix-ruby.vercel.app', 540, 850, 28, 500, C.mute, prog(t, 7.5, 8.0), 'center', { blur: 8, rise: 10 });
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- scene 4 (extension): feature cards, call to action
+const FEAT = [
+  { l: 'Kamera', sub: 'ishorani matnga', c: ['#ff7a6c', '#e8392f', '#f07a70'], x: 290, y: 420, a: -0.05, t0: 9.1 },
+  { l: 'Ovoz', sub: 'nutq subtitrga', c: ['#ff9a8a', '#f25c4c', '#f58a7e'], x: 790, y: 440, a: 0.04, t0: 9.8 },
+  { l: 'Lugʻat', sub: '10 ta til', c: ['#ff6a77', '#d92a4a', '#e8708a'], x: 290, y: 740, a: 0.05, t0: 10.5 },
+  { l: 'Video chat', sub: 'ikki kishi, bitta suhbat', c: ['#ff8f6a', '#ee5a34', '#f4916f'], x: 790, y: 760, a: -0.04, t0: 11.2 },
+];
+function extraScene(ctx, t) {
+  const lt = t - 8.7, leave = out(prog(t, 12.2, 12.7));
+  blurText(ctx, 'Hammasi bir joyda', 540, 170 - leave * 40, 80, 700, C.ink, prog(t, 8.85, 9.3) * (1 - leave), 'center', { blur: 20 });
+  FEAT.forEach((f, i) => {
+    const k = spring(t, f.t0, 0.5, 11); if (k <= 0.01) return; const [sx, sy] = sway(t, i + 20, 1.6);
+    const w = 360, h = 250, pts = outline(SHAPES.card, w / 2, h / 2, 0, t, 0.6);
+    ctx.save(); ctx.translate(f.x + sx, f.y + sy + leave * 700 * (i % 2 ? 1 : 0.8)); ctx.rotate(f.a + Math.sin(t * 1.5 + i) * 0.03 + leave * (i % 2 ? 0.4 : -0.4)); ctx.scale(k * (1 - leave * 0.4), k * (1 - leave * 0.4)); ctx.globalAlpha *= 1 - leave;
+    gloss(ctx, c => rpoly(c, pts, 64), -w / 2, -h / 2, w, h, { depth: 12, c0: f.c[0], c1: f.c[1], c2: f.c[2] });
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = `800 58px ${FONT}`; ctx.letterSpacing = '-1.5px'; ctx.fillText(f.l, 0, -2);
+    ctx.font = `500 26px ${FONT}`; ctx.letterSpacing = '0px'; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fillText(f.sub, 0, 46); ctx.restore();
+  });
+  // call to action
+  blurText(ctx, 'Bepul boshla', 540, 470, 104, 800, C.ink, prog(t, 12.5, 13.0), 'center', { blur: 24 });
+  const pk = spring(t, 13.1, 0.55, 11);
+  if (pk > 0.01) { ctx.save(); ctx.translate(540, 600); ctx.scale(pk, pk); const w = 330, h = 96; ctx.shadowColor = 'rgba(160,20,20,.35)'; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14; gloss(ctx, c => rr(c, -w / 2, -h / 2, w, h, h / 2), -w / 2, -h / 2, w, h, { depth: 8, spec: false }); ctx.shadowColor = 'transparent'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = `700 40px ${FONT}`; ctx.letterSpacing = '-0.5px'; ctx.fillText('Sinab koʻr', 0, 14); ctx.restore(); }
+  blurText(ctx, 'project-pheonix-ruby.vercel.app', 540, 760, 34, 500, C.mute, prog(t, 13.6, 14.1), 'center', { blur: 8, rise: 10 });
 }
 
 function draw(ctx, t) {
@@ -229,10 +243,10 @@ function draw(ctx, t) {
   ctx.save(); ctx.translate(X0, 0);
   const shake = 6 * Math.max(...[0.34, 1.10, 2.47, 4.23, 4.53, 4.78, 4.99, 6.22].map(h => kick(t, h, 12))), ff = Math.floor(t * 60);
   ctx.translate((rnd(ff) - 0.5) * shake, (rnd(ff + 5) - 0.5) * shake);
-  if (t < 2.47) blobScene(ctx, t); else if (t < 6.22) skyScene(ctx, t); else endScene(ctx, t);
+  if (t < 2.47) blobScene(ctx, t); else if (t < 6.22) skyScene(ctx, t); else if (t < 8.7) endScene(ctx, t); else extraScene(ctx, t);
   ctx.restore();
   if (t >= 2.47 && t < 6.22) { ctx.save(); ctx.translate(X0, 0); ripple(ctx, t); ctx.restore(); }
 }
-window.CUES = [0.34, 1.10, 1.30, 1.48, 1.58, 2.47, 2.69, 3.00, 3.40, 4.23, 4.53, 4.78, 4.99, 6.22, 6.65, 6.78, 7.21].map(t => ({ t, type: 'sfx' }));
-window.SCENE = { duration: 8.7, draw };
+window.CUES = [0.34, 1.10, 1.30, 1.48, 1.58, 2.47, 2.69, 3.00, 3.40, 4.23, 4.53, 4.78, 4.99, 6.22, 6.65, 6.78, 9.1, 9.8, 10.5, 11.2, 12.2, 12.5, 13.1, 13.6].map(t => ({ t, type: 'sfx' }));
+window.SCENE = { duration: 15.0, draw };
 })();

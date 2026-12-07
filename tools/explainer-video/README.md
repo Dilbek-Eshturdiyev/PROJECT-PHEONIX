@@ -1,4 +1,4 @@
-# Phoenix video (8,7 s)
+# Phoenix video (15 s)
 
 Canvas-2D, deterministik: `scene.js` har kadrni `t` vaqtidan chizadi, `render.js` (Playwright) kadrlarni saqlaydi, `build.sh` ffmpeg bilan 1080p120 mp4 yig'adi va `sfx/sfx.wav` ovozini qo'shadi.
 
