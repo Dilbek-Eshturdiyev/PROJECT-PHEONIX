@@ -439,11 +439,17 @@ export function initChat() {
   // The camera itself: a good size first, any camera if that fails. Permission refusals are not retried.
   async function openCam() {
     if (!navigator.mediaDevices?.getUserMedia) { const e = new Error('no camera API'); e.name = window.isSecureContext === false ? 'SecurityError' : 'NotFoundError'; throw e; }
-    try { return await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false }); }
+    // Signing is fast hand motion, so frame rate matters more than sharpness: ask for as many frames
+    // as the camera gives (most webcams 30, some 60) at a size every computer can handle.
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 60, max: 60 }, facingMode: 'user' }, audio: false }); }
     catch (e) {
       if (e?.name === 'NotAllowedError' || e?.name === 'SecurityError') throw e;
-      return await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
     }
+    const track = stream.getVideoTracks()[0];
+    if (track && 'contentHint' in track) track.contentHint = 'motion';   // the video call keeps frames, drops detail first
+    return stream;
   }
   function camErrKey(e, fallback = 'ch.camErr') {
     const n = e?.name || '';
@@ -661,6 +667,7 @@ export function initChat() {
         rtc.sender = tr.sender;
         if (rtc.local) await tr.sender.replaceTrack(rtc.local);
         await pc.setLocalDescription(await pc.createOffer());
+        tuneSender(tr.sender);
         send({ type: 'rtc', kind: 'offer', sdp: pc.localDescription.sdp });
       }
       return pc;
@@ -682,6 +689,7 @@ export function initChat() {
         if (tr) { tr.direction = 'sendrecv'; rtc.sender = tr.sender; if (rtc.local) await tr.sender.replaceTrack(rtc.local); }
         await pc.setLocalDescription(await pc.createAnswer());
         send({ type: 'rtc', kind: 'answer', sdp: pc.localDescription.sdp });
+        tuneSender(rtc.sender);
         await flushIce(pc);
       } else if (m.kind === 'answer') {
         await pc.setRemoteDescription({ type: 'answer', sdp: m.sdp });
@@ -691,9 +699,20 @@ export function initChat() {
       }
     } catch (e) { console.warn('[phoenix] video call:', e); }
   }
+  // A weak computer (or a slow link) makes the browser cut the call's frame rate first, and sign
+  // language turns into a slideshow. Ask it to lower the picture size instead and keep the motion.
+  async function tuneSender(sender) {
+    if (!sender?.getParameters) return;
+    try {
+      const p = sender.getParameters();
+      p.degradationPreference = 'maintain-framerate';
+      if (p.encodings?.length) p.encodings.forEach(e => { e.maxFramerate = 60; e.maxBitrate = 1_200_000; });
+      await sender.setParameters(p);
+    } catch (e) { /* an older browser: keep its defaults */ }
+  }
   function setLocalTrack(track) {
     rtc.local = track || null;
-    rtc.sender?.replaceTrack(rtc.local).catch(() => {});
+    rtc.sender?.replaceTrack(rtc.local).then(() => tuneSender(rtc.sender)).catch(() => {});
     send({ type: 'rtc', kind: 'cam', on: !!rtc.local });
   }
   function rtcStop() {
@@ -711,7 +730,10 @@ export function initChat() {
   // relay. Then each side sends a few small camera pictures a second over /ws/chat, and the other side
   // shows them in place of the video. It stops by itself as soon as the direct link connects.
   const peerImg = el('ch-peer-img');
-  const RELAY_W = 320, RELAY_H = 240, RELAY_FPS = 6, RELAY_GRACE_MS = 6000, RELAY_Q = 0.55, RELAY_FRESH_MS = 2500;
+  peerImg.decoding = 'async';   // decode the pictures off the main thread
+  // Up to 12 pictures a second (the server passes at most 12): the next one goes only when the last has
+  // left this browser, so a slow link gets fewer frames instead of a growing delay.
+  const RELAY_W = 320, RELAY_H = 240, RELAY_FPS = 12, RELAY_GRACE_MS = 6000, RELAY_Q = 0.55, RELAY_FRESH_MS = 2500, RELAY_QUEUE = 48 * 1024;
   const rcanvas = document.createElement('canvas'); rcanvas.width = RELAY_W; rcanvas.height = RELAY_H;
   const rctx = rcanvas.getContext('2d');
   const relay = { timer: 0, since: 0, busy: false, lastIn: 0, url: '', sending: false, shown: false };
@@ -730,7 +752,7 @@ export function initChat() {
     if (relay.shown !== relayLive() || was !== relay.sending) paintStage();
     if (!relay.sending) return;
     const ws = st.ws;
-    if (relay.busy || ws.bufferedAmount > 256 * 1024 || video.readyState < 2 || !video.videoWidth) return;
+    if (relay.busy || ws.bufferedAmount > RELAY_QUEUE || video.readyState < 2 || !video.videoWidth) return;
     const vw = video.videoWidth, vh = video.videoHeight;
     const scale = Math.max(RELAY_W / vw, RELAY_H / vh), sw = RELAY_W / scale, sh = RELAY_H / scale;
     rctx.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, RELAY_W, RELAY_H);

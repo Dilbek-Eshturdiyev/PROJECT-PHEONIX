@@ -1576,7 +1576,7 @@ html.cel-open{overflow:hidden}
 [data-peer=off][data-self=on] .ch-peer-ic svg{width:18px;height:18px}
 [data-peer=off][data-self=on] .ch-peer-off b{font-size:13px}
 [data-peer=off][data-self=on] .ch-peer-off span:last-child{display:none}
-.ch-vid-st{position:absolute;z-index:2;left:14px;top:14px;right:14px;margin:0;width:fit-content;max-width:calc(100% - 28px);padding:6px 12px;border-radius:999px;background:rgba(20,10,10,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 13px/1.35 var(--font-sans)}
+.ch-vid-st{position:absolute;z-index:2;left:14px;top:14px;right:14px;margin:0;width:fit-content;max-width:calc(100% - 28px);padding:6px 12px;border-radius:999px;background:rgba(20,10,10,.82);font:600 13px/1.35 var(--font-sans)}
 .ch-vid-st:empty{display:none}
 .ch-voice{padding-block:var(--space-3)}
 .ch-voice .ch-lvl{top:var(--space-3)}
@@ -1903,10 +1903,15 @@ html.lite .dock{background:#fff}
 html.lite .dock::before{display:none}
 :root[data-theme=dark].lite .dock{background:#211515}
 html.lite .tunnel-mid{background:var(--surface)}
-html.lite .ch-vid-st{background:rgba(20,10,10,.85)}
 html.lite .aura i{animation:none;will-change:auto;transition:none}
 html.lite .sc,html.lite .sc-chip,html.lite .ch-msg .sw{filter:none!important}
 html.lite .hm-name,html.lite .hm-sub,html.lite .tx-launch,html.lite .cel *,html.lite .ch-in,html.lite .ch-chip{filter:none!important}
 
 /* home-page blocks out of view: their endless loops wait (js/effects.js initPauseOffscreen) */
 .anim-off,.anim-off *,.anim-off *::before,.anim-off *::after{animation-play-state:paused!important}
+
+/* Conversation page: a glass panel over live video has to re-blur on every camera frame, which slows
+   weak computers. The status pill on the video is solid, and on this page the top bar and dock are too. */
+html[data-view=suhbat] .top{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface)}
+html[data-view=suhbat] .dock{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}
+:root[data-theme=dark][data-view=suhbat] .dock{background:#211515}
