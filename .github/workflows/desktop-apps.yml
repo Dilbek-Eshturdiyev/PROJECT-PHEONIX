@@ -1,11 +1,11 @@
 # Builds the Phoenix computer app (desktop/) for Windows, macOS and Linux.
 # - Every pull request: the installers are attached to the run as artifacts (for testing).
-# - Every push to main: they are uploaded to the release "desktop" of the PUBLIC repo phoenix-releases
+# - Every push to main: they are uploaded to the release "desktop" of the PUBLIC repo pheonix_realeas
 #   (this code repo stays private), under fixed names, so the site's download links (frontend/js/apps.js)
 #   always give the newest build:
-#   github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/desktop/Phoenix-Windows.exe,
+#   github.com/eshturdiyedilbek-max/pheonix_realeas/releases/download/desktop/Phoenix-Windows.exe,
 #   Phoenix-macOS.dmg, Phoenix-Linux.deb, Phoenix-Linux.AppImage
-#   Needs the secret RELEASES_TOKEN: a token that may write "Contents" of phoenix-releases (deploy/ILOVALAR-RELIZ.md).
+#   Needs the secret RELEASES_TOKEN: a token that may write "Contents" of pheonix_realeas (deploy/ILOVALAR-RELIZ.md).
 name: Desktop apps
 
 on:
@@ -74,11 +74,11 @@ jobs:
 
       # Upload straight from this job to the public release: the shared artifact storage of this private
       # repo is often full, and then a separate "publish" job finds nothing to publish.
-      - name: Upload to the "desktop" release of phoenix-releases
+      - name: Upload to the "desktop" release of pheonix_realeas
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-          GH_REPO: ${{ github.repository_owner }}/phoenix-releases
+          GH_REPO: ${{ github.repository_owner }}/pheonix_realeas
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "::warning::RELEASES_TOKEN secret is not set; installers were not published (see deploy/ILOVALAR-RELIZ.md)"; exit 0; fi
           ls -la out

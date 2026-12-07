@@ -1,14 +1,14 @@
 // #ilovalar: download the computer app for Windows, macOS or Linux.
 // The files are built by .github/workflows/desktop-apps.yml and kept in the release "desktop" of the
-// public repo phoenix-releases (installers only, no code) under fixed names, so these links always give the newest build.
+// public repo pheonix_realeas (installers only, no code) under fixed names, so these links always give the newest build.
 // The page asks GitHub (public API, CORS allowed) which files that release really holds. A file that is there gets a
 // direct one-click download link with its real size; a missing one keeps "coming soon" instead of a GitHub 404 page.
 // So the buttons switch on by themselves as soon as the workflow publishes (secret RELEASES_TOKEN, deploy/ILOVALAR-RELIZ.md).
 import { onLangChange, t } from './i18n.js';
 import { RM } from './motion.js';
 
-const BASE = 'https://github.com/eshturdiyedilbek-max/phoenix-releases/releases/download/desktop/';
-const API = 'https://api.github.com/repos/eshturdiyedilbek-max/phoenix-releases/releases/tags/desktop';
+const BASE = 'https://github.com/eshturdiyedilbek-max/pheonix_realeas/releases/download/desktop/';
+const API = 'https://api.github.com/repos/eshturdiyedilbek-max/pheonix_realeas/releases/tags/desktop';
 const CACHE_KEY = 'phoenix.desktopAssets';
 const CACHE_MS = 10 * 60 * 1000;   // unauthenticated GitHub API allows 60 calls/hour per visitor IP
 

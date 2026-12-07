@@ -6,7 +6,7 @@
 #   no token needed). This job refreshes that file when app/ changed, when it is missing, or on a manual run,
 #   so a 17 MB binary is not added to git history on every small site change.
 #   (Actions > Android APK > Run workflow puts the newest site into the downloadable APK.)
-#   If the secret RELEASES_TOKEN exists, the APK is also copied to the public repo phoenix-releases.
+#   If the secret RELEASES_TOKEN exists, the APK is also copied to the public repo pheonix_realeas.
 name: Android APK
 
 on:
@@ -79,13 +79,13 @@ jobs:
             --notes "Telefonga yuklab olib o'rnating: Phoenix.apk (doimiy havola: releases/latest/download/Phoenix.apk). Commit ${{ github.sha }}." \
             --latest
 
-      - name: Publish to the public phoenix-releases repo
+      - name: Publish to the public pheonix_realeas repo
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-          GH_REPO: ${{ github.repository_owner }}/phoenix-releases
+          GH_REPO: ${{ github.repository_owner }}/pheonix_realeas
         run: |
-          if [ -z "$GH_TOKEN" ]; then echo "::warning::RELEASES_TOKEN secret is not set; the APK was not copied to phoenix-releases"; exit 0; fi
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::RELEASES_TOKEN secret is not set; the APK was not copied to pheonix_realeas"; exit 0; fi
           gh release view android >/dev/null 2>&1 || gh release create android --latest=false \
             --title "Phoenix ilovasi (Android)" --notes "Telefonga yuklab olib o'rnating: Phoenix.apk"
           gh release upload android Phoenix.apk --clobber
