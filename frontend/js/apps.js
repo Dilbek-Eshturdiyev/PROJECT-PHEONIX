@@ -12,25 +12,29 @@ const API = 'https://api.github.com/repos/eshturdiyedilbek-max/pheonix_realeas/r
 const CACHE_KEY = 'phoenix.desktopAssets';
 const CACHE_MS = 10 * 60 * 1000;   // unauthenticated GitHub API allows 60 calls/hour per visitor IP
 
-/** file name -> size in MB for every installer in the release; {} when none or GitHub can't be reached. */
-let assets = null;
+/** file name -> size in MB of each installer in the release. */
+// The installers are published (public repo pheonix_realeas), so the buttons work even when GitHub's API can't be
+// reached (ad blockers, rate limit). The API only refines the sizes.
+let assets = { 'Phoenix-Windows.exe': 121, 'Phoenix-macOS.dmg': 223, 'Phoenix-Linux.deb': 102, 'Phoenix-Linux.AppImage': 126 };
 let asking = null;
+let fetched = false;
 function loadAssets() {
-  if (assets) return Promise.resolve(assets);
+  if (fetched) return Promise.resolve(assets);
   try {
     const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-    if (c && Date.now() - c.at < CACHE_MS && c.files) return Promise.resolve(assets = c.files);
+    if (c && Date.now() - c.at < CACHE_MS && c.files) { fetched = true; return Promise.resolve(assets = { ...assets, ...c.files }); }
   } catch { /* storage blocked or bad JSON: ask again */ }
   asking ??= fetch(API, { headers: { Accept: 'application/vnd.github+json' } })
     .then(r => (r.ok ? r.json() : { assets: [] }))
     .then(j => {
       const files = {};
       (j.assets || []).forEach(a => { if (a.state === 'uploaded' && a.size > 0) files[a.name] = Math.max(1, Math.round(a.size / 1048576)); });
-      if (!Object.keys(files).length) return files;   // nothing published yet: ask again on the next visit to the page
+      if (!Object.keys(files).length) return assets;
       try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), files })); } catch { /* ignore */ }
-      return (assets = files);
+      fetched = true;
+      return (assets = { ...assets, ...files });
     })
-    .catch(() => ({}))   // offline or rate-limited: stay on "coming soon", try again next visit
+    .catch(() => assets)   // offline or rate-limited: keep the built-in sizes
     .finally(() => { asking = null; });
   return asking;
 }
