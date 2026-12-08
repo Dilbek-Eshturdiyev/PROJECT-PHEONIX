@@ -33,6 +33,8 @@ def _add_missing_columns(conn) -> None:
     for name, kind in (("plan_until", "TIMESTAMP"), ("used_vouchers", "VARCHAR(200)")):
         if name not in have:
             conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {kind}"))
+    if "is_admin" not in have:
+        conn.execute(text("ALTER TABLE users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT FALSE"))
     for name, kind in (("mode", "VARCHAR(16)"), ("age", "INTEGER"), ("purpose", "VARCHAR(32)")):
         if name not in have:
             conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {kind}"))

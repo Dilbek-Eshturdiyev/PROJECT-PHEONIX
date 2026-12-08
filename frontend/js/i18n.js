@@ -744,6 +744,12 @@ const D = {
   "ch.vidRelay": ["Video server orqali ketyapti: biroz sekinroq, lekin ishlaydi.", "Видео идёт через сервер: чуть медленнее, но работает.", "Video goes through the server: a little slower, but it works."],
   "ch.offL": ["Suhbat uchun server kerak", "Для разговора нужен сервер", "Conversations need the server"],
   "ch.offT": ["Phoenix serveri hozir javob bermayapti. U yoqilgach, qayta tekshiring.", "Сервер Phoenix сейчас не отвечает. Когда он заработает, проверьте снова.", "The Phoenix server is not answering. Check again once it is running."],
+  "ch.fs": ["To'liq ekran", "На весь экран", "Full screen"],
+  "ch.fsExit": ["To'liq ekrandan chiqish (Esc)", "Выйти из полного экрана (Esc)", "Exit full screen (Esc)"],
+  "ac.admin": ["Admin panel", "Панель администратора", "Admin panel"],
+  "ann.news": ["Muhim yangilik", "Важная новость", "Important news"],
+  "ann.notice": ["Xabar", "Сообщение", "Message"],
+  "ann.ok": ["Tushunarli", "Понятно", "Got it"],
 };
 
 const IDX = { uz: 0, ru: 1, en: 2 };

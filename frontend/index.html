@@ -13,6 +13,7 @@
 <link rel="preload" href="fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/onboard.css">
+<link rel="stylesheet" href="css/admin.css">
 <script>
   // Before first paint: theme from settings, and hide entrance items until the intro runs.
   try { const t = JSON.parse(localStorage.getItem('phoenix_settings') || '{}').theme || 'light'; if (t !== 'auto') document.documentElement.dataset.theme = t; } catch (e) {}
@@ -309,6 +310,7 @@
         <div class="ch-input">
           <!-- video call: the other person big, you small in the corner (browser to browser, WebRTC) -->
           <div class="ch-stage" id="ch-stage" data-peer="off" data-self="off">
+            <button type="button" class="ch-fs" id="ch-fs" aria-pressed="false" data-i18n-aria="ch.fs" data-i18n-title="ch.fs" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <div class="ch-peer">
               <video id="ch-peer-v" playsinline autoplay muted data-i18n-aria="ch.peerVideo"></video>
               <img id="ch-peer-img" alt="" hidden>
@@ -795,7 +797,7 @@
           </dl>
           <p class="caption acct-prof-note" data-i18n="ac.profPrivate"></p>
         </div>
-        <div class="acct-actions"><button class="ph-btn ph-btn--quiet" type="button" id="acct-logout" data-i18n="ac.logout"></button></div>
+        <div class="acct-actions"><a class="ph-btn" href="#admin" id="acct-admin" hidden data-i18n="ac.admin"></a><button class="ph-btn ph-btn--quiet" type="button" id="acct-logout" data-i18n="ac.logout"></button></div>
       </article>
 
       <aside class="acct-side" data-fly="up">
@@ -810,6 +812,11 @@
       </aside>
     </div>
   </div>
+</section>
+
+<!-- ============ ADMIN (owner only; the server checks every request) ============ -->
+<section id="admin" data-view="admin" hidden>
+  <div class="wrap page adm" id="adm-root"></div>
 </section>
 
 <!-- ============ TO'LOV (Pro checkout) ============ -->

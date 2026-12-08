@@ -526,6 +526,39 @@ export function initChat() {
     if (cam.ws?.readyState === 1 && cam.ready && cam.words.length) cam.ws.send(JSON.stringify({ type: 'stop' }));
   }
   el('ch-cam-btn').addEventListener('click', () => (cam.stream ? camOff() : camOn()));
+
+  // ---- full screen: the camera picture, live words and buttons fill the screen; Esc or the button leaves ----
+  const fsBtn = el('ch-fs'), fsBox = el('ch-stage').closest('.ch-input');
+  const fsNative = fsBox.requestFullscreen || fsBox.webkitRequestFullscreen;
+  const fsActive = () => document.fullscreenElement === fsBox || document.webkitFullscreenElement === fsBox || fsBox.classList.contains('is-fs');
+  function paintFs() {
+    const on = fsActive();
+    fsBtn.setAttribute('aria-pressed', String(on));
+    const key = on ? 'ch.fsExit' : 'ch.fs';
+    fsBtn.dataset.i18nAria = key; fsBtn.dataset.i18nTitle = key;
+    fsBtn.setAttribute('aria-label', t(key)); fsBtn.title = t(key);
+    document.documentElement.classList.toggle('ch-fs-on', on);
+  }
+  async function fsEnter() {
+    try {
+      if (fsNative) await (fsBox.requestFullscreen || fsBox.webkitRequestFullscreen).call(fsBox);
+      else fsBox.classList.add('is-fs');   // iPhone Safari: no element full screen, so cover the page instead
+    } catch (e) { fsBox.classList.add('is-fs'); }
+    paintFs();
+  }
+  async function fsLeave() {
+    fsBox.classList.remove('is-fs');
+    try { if (document.fullscreenElement) await document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (e) {}
+    paintFs();
+  }
+  fsBtn.addEventListener('click', () => (fsActive() ? fsLeave() : fsEnter()));
+  document.addEventListener('fullscreenchange', paintFs);
+  document.addEventListener('webkitfullscreenchange', paintFs);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && fsBox.classList.contains('is-fs')) fsLeave(); });
+  addEventListener('hashchange', () => { if (fsActive()) fsLeave(); });
+  // the button shows once the picture is on (your camera or the other person's video)
+  new MutationObserver(() => { fsBtn.hidden = el('ch-stage').dataset.self !== 'on' && el('ch-stage').dataset.peer !== 'on'; })
+    .observe(el('ch-stage'), { attributes: true, attributeFilter: ['data-self', 'data-peer'] });
   el('ch-send-sign').addEventListener('click', sendPhrase);
   addEventListener('keydown', e => {
     if (e.code === 'Space' && cam.stream && !view.hidden && !e.target.closest('input,button,select,textarea')) { e.preventDefault(); sendPhrase(); }
