@@ -45,7 +45,7 @@ A laptop CPU needs ~8 s per sign, too slow for live. Colab's free T4 GPU is mean
 - Free Colab disconnects after ~90 min without activity and after 12 h at most, and a GPU isn't always available at busy times. Start it 15 minutes before you need it and keep the tab open.
 - Colab's free tier is meant for interactive notebook work, and Google may stop sessions that look like long-running web hosting. Good for testing and short sessions; not a permanent host.
 - Quick tunnels (`trycloudflare.com`) have no uptime guarantee.
-- History and contributions are stored in `/content` and are lost when the runtime resets.
+- Accounts, plans and history are copied to Google Drive (`phoenix/phoenix.db`, every 2 min) when `PERSIST_DB` is on; the contributions upload folder is not. Guide in Uzbek: [`COLAB-YORIQNOMA.md`](COLAB-YORIQNOMA.md).
 - The Gemini key is only inside the Colab runtime. Rotate it regularly and revoke it if it ever leaks.
 
 ## If something goes wrong
