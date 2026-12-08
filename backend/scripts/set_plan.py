@@ -16,7 +16,7 @@ from sqlalchemy import func, select  # noqa: E402
 
 from app.config import get_settings  # noqa: E402
 from app.db import init_db, make_engine, make_sessionmaker  # noqa: E402
-from app.models import User  # noqa: E402
+from app.models import PlanEvent, User  # noqa: E402
 
 
 async def main(email: str, plan: str) -> int:
@@ -30,6 +30,7 @@ async def main(email: str, plan: str) -> int:
         for u in users:
             u.plan = plan
             u.plan_until = None
+            db.add(PlanEvent(user_id=u.id, plan=plan, source="script", days=None))
         await db.commit()
     await engine.dispose()
     print(f"{email}: {plan}")

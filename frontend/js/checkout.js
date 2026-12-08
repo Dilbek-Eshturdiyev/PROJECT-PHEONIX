@@ -210,6 +210,7 @@ export function initCheckout() {
       try {
         const r = await api.redeemVoucher(code);
         setAuth({ ...getAuth(), user: r.user });
+        if (r.user.is_admin) { location.hash = '#admin'; return true; }   // the owner's code: no celebration, straight to the panel
       } catch (e) {
         vErr = [e?.code === 'voucher_used' ? 'co.vUsed' : e?.code === 'plan_already' ? 'co.vHave' : 'co.vBad'];
         paintMsgs(); return false;

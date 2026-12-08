@@ -16,6 +16,8 @@ import { initApps } from './apps.js';
 import { finishOAuth, initAccount } from './account.js';
 import { initPrivacy, initTerms } from './privacy.js';
 import { initCheckout } from './checkout.js';
+import { initAdmin } from './admin.js';
+import { initAnnouncements } from './announce.js';
 import { initCelebrate } from './celebrate.js';
 import { initOnboarding } from './onboard.js';
 import { chooseRole, initChat } from './chat.js';
@@ -25,7 +27,7 @@ import { BY_READY, SIGN_LANGS, langName, langRegion } from './signlangs.js';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-const VIEWS = ['landing', 'suhbat', 'learn', 'history', 'resurslar', 'sozlamalar', 'narxlar', 'akkaunt', 'tolov', 'maxfiylik', 'shartlar', 'ilovalar'];
+const VIEWS = ['landing', 'suhbat', 'learn', 'history', 'resurslar', 'sozlamalar', 'narxlar', 'akkaunt', 'tolov', 'maxfiylik', 'shartlar', 'ilovalar', 'admin'];
 const pages = {};   // view name -> { enter(), leave() }
 let routed = false;  // the first view arrives with the intro, later ones fade in
 
@@ -299,6 +301,7 @@ async function init() {
   pages.maxfiylik = safe(initPrivacy);
   pages.shartlar = safe(initTerms);
   pages.tolov = safe(initCheckout);
+  pages.admin = safe(initAdmin);
   pages.suhbat = safe(initChat);
   // home page: the two mode buttons open the conversation page with that side already picked
   $$('.meet-btn').forEach(a => a.addEventListener('click', () => chooseRole(a.dataset.role)));
@@ -321,6 +324,7 @@ async function init() {
   const onScroll = () => document.documentElement.classList.toggle('scrolled', scrollY > 8);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   await resolveMode();   // live if a server answers, else offline (the site still opens)
+  safe(initAnnouncements);   // owner's message + heartbeat; needs to know the server is live
   finishOAuth();         // back from Google/GitHub? cleans the address bar now, signs in in the background
   addEventListener('hashchange', route);
   route();

@@ -34,6 +34,7 @@ function paintUser() {
   paintFrame($('#top-acct'), serverPlan());
   paintPlan();
   if (!u) return;
+  $('#acct-admin').hidden = !u.is_admin;
   const name = u.name || u.email || t('ac.noname');
   $('#acct-name').textContent = name;
   $('#acct-email').textContent = u.email || '';

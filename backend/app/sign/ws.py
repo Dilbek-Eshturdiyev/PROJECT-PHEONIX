@@ -289,6 +289,7 @@ async def sign_ws(ws: WebSocket, client_id: str | None = None, lang: str = "rsl"
 
     state.ws_connections += 1
     session = SignSession(ws, cid, lang)
+    state.sign_sessions.add(session)
     idle = state.settings.ws_idle_timeout_s
     try:
         while True:
@@ -308,4 +309,5 @@ async def sign_ws(ws: WebSocket, client_id: str | None = None, lang: str = "rsl"
         pass  # client went away mid-send
     finally:
         state.ws_connections -= 1
+        state.sign_sessions.discard(session)
         await session._cancel_inflight()

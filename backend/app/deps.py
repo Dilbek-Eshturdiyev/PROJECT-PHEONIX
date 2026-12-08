@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 import uuid
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
@@ -48,8 +49,12 @@ async def user_from_token(db: AsyncSession, token: str | None) -> "User | None":
     return user
 
 
-async def current_user(token: str | None = Depends(bearer_token), db: AsyncSession = Depends(get_db)):
-    return await user_from_token(db, token)
+async def current_user(request: Request, token: str | None = Depends(bearer_token),
+                       db: AsyncSession = Depends(get_db)):
+    user = await user_from_token(db, token)
+    if user is not None:
+        request.app.state.presence[str(user.uid)] = time.time()  # "online" in the admin panel
+    return user
 
 
 async def resolve_client_id(db: AsyncSession, token: str | None, raw_client_id: str | None) -> uuid.UUID | None:

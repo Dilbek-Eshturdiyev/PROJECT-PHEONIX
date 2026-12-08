@@ -81,7 +81,8 @@ async def chat_ws(ws: WebSocket, client_id: str | None = None, role: str = "", r
     # Pro and Ultra come only from the signed-in account's plan on this server, never from the site.
     plan = user.plan if user is not None else "free"
     peer = Peer(ws=ws, role=role, name=shown, pro=plan in ("pro", "ultra"), ultra=plan == "ultra",
-                mode=user.mode if user is not None else None)
+                mode=user.mode if user is not None else None,
+                uid=str(user.uid) if user is not None else None)
     try:
         try:
             if room == "new":

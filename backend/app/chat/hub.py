@@ -49,6 +49,7 @@ class Peer:
     name: str = ""
     pro: bool = False  # Pro or Ultra plan: the site shows a frame and a plan tag next to this person
     ultra: bool = False  # Ultra plan: the frame and tag are the gold Ultra ones
+    uid: str | None = None  # account id (admin panel: who is in a conversation)
     mode: str | None = None  # from the account profile: "sign" (sign language user) or "voice" (hearing)
     room: "Room | None" = None
     send_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
@@ -111,6 +112,16 @@ class ChatHub:
             "waiting": {r: len(q) for r, q in self.queue.items()},
             "conversations": sum(1 for r in self.rooms.values() if len(r.peers) == 2),
         }
+
+    def peers_online(self) -> list["Peer"]:
+        seen: dict[int, Peer] = {}
+        for r in self.rooms.values():
+            for p in r.peers:
+                seen[id(p)] = p
+        for q in self.queue.values():
+            for p in q:
+                seen[id(p)] = p
+        return [p for p in seen.values() if not p.closed]
 
     def _new_code(self) -> str:
         for _ in range(50):

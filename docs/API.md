@@ -477,3 +477,17 @@ Sending stops by itself once the direct link connects.
 Text is cut to 500 characters, drafts to 200.
 
 `GET /api/chat/stats` → `{"waiting": {"sign": 1, "voice": 0}, "conversations": 3}` (the search screen shows it).
+
+## 11. Admin panel and announcements
+
+Owner only. Set `ADMIN_EMAILS` (comma-separated, verified account emails) and `ADMIN_CODE` in `.env`; with either empty nobody can become admin.
+A signed-in person whose email is listed types the code into the voucher field (`POST /api/auth/plan/redeem`); the user object then carries `is_admin: true`.
+Anyone else gets the usual `invalid_voucher`. Taking an email out of `ADMIN_EMAILS` revokes admin at once.
+
+All `/api/admin/*` need `Authorization: Bearer <token>` of an admin (401 not signed in, 403 not admin).
+
+- `GET /api/admin/overview`: online now (signing, chatting), user counts per plan, `money` (`payments_connected:false` until a processor exists; `vouchers`/`manual` hold list-price worth of redeemed vouchers and hand-given plans, `real_received` is 0).
+- `GET /api/admin/users?q=&plan=&online_only=&limit=&offset=`: email, plan, `plan_until`, `last_login_at`, `online`, what they are doing.
+- `POST /api/admin/users/{id}/plan` `{plan: free|pro|ultra, days?}`: effective immediately on the server; the person's open site picks it up on its 30 s heartbeat (`GET /api/auth/me`).
+- `GET|POST /api/admin/announcements`, `PATCH|DELETE /api/admin/announcements/{id}` (`{kind: news|notice, title?, text, active}`).
+- `GET /api/announcements` (public): active announcements, newest first (max 3). The site shows each once.

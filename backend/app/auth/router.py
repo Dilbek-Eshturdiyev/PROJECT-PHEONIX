@@ -10,6 +10,7 @@ The client then sends `Authorization: Bearer <token>` instead of X-Client-Id, an
 
 from __future__ import annotations
 
+import hmac
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Literal
@@ -34,7 +35,7 @@ from app.auth.providers import (
 )
 from app.deps import bearer_token, current_user, get_db, parse_client_id
 from app.errors import ApiError
-from app.models import User
+from app.models import PlanEvent, User
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -63,8 +64,14 @@ def _iso(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-async def user_json(db: AsyncSession, u: User) -> dict:
+def is_admin(settings, u: User) -> bool:
+    """Admin only while the account's verified email is still on the server's ADMIN_EMAILS list."""
+    return bool(u.is_admin and u.email and u.email.lower() in settings.admin_email_list)
+
+
+async def user_json(db: AsyncSession, u: User, settings=None) -> dict:
     return {
+        "is_admin": bool(settings and is_admin(settings, u)),
         "id": str(u.uid),
         "name": u.name,
         "email": u.email,
@@ -113,7 +120,7 @@ async def _finish(request: Request, db: AsyncSession, profile: Profile, device: 
     user = await store.upsert_user(db, profile)
     moved = await store.adopt_device_history(db, user, parse_client_id(device))
     token, expires = await store.create_session(db, user, request.app.state.settings.session_days)
-    body = {"token": token, "expires_at": _iso(expires), "user": await user_json(db, user),
+    body = {"token": token, "expires_at": _iso(expires), "user": await user_json(db, user, request.app.state.settings),
             "adopted_history": moved}
     await db.commit()
     return body
@@ -235,10 +242,10 @@ async def github_poll(body: GithubPoll, request: Request, x_client_id: str | Non
 
 
 @router.get("/me")
-async def me(user: User | None = Depends(current_user), db: AsyncSession = Depends(get_db)):
+async def me(request: Request, user: User | None = Depends(current_user), db: AsyncSession = Depends(get_db)):
     if user is None:
         raise ApiError(401, "not_signed_in", "Send Authorization: Bearer <token>")
-    return {"user": await user_json(db, user)}
+    return {"user": await user_json(db, user, request.app.state.settings)}
 
 
 @router.post("/logout", status_code=204)
@@ -275,6 +282,7 @@ class RedeemVoucher(BaseModel):
 
 @router.post("/plan/redeem")
 async def redeem_voucher(
+    request: Request,
     body: RedeemVoucher,
     user: User | None = Depends(current_user),
     db: AsyncSession = Depends(get_db),
@@ -282,6 +290,15 @@ async def redeem_voucher(
     """Redeem a voucher code to upgrade the signed-in account's plan."""
     if user is None:
         raise ApiError(401, "not_signed_in", "Sign in to redeem a voucher")
+    # The owner's admin code: checked on the server only, only for accounts whose email is on ADMIN_EMAILS.
+    # For anyone else it falls through and looks exactly like any other wrong voucher.
+    cfg = request.app.state.settings
+    if (cfg.admin_code and hmac.compare_digest(body.code.strip().encode(), cfg.admin_code.encode())
+            and user.email and user.email.lower() in cfg.admin_email_list):
+        user.is_admin = True
+        await db.commit()
+        await db.refresh(user)
+        return {"user": await user_json(db, user, cfg)}
     code = _norm_voucher(body.code)
     timed = _TIMED_VOUCHERS.get(code)
     if timed is not None:
@@ -295,18 +312,20 @@ async def redeem_voucher(
         user.plan = plan
         user.plan_until = datetime.now(timezone.utc) + timedelta(days=days)
         user.used_vouchers = ",".join(sorted(used | {code}))
+        db.add(PlanEvent(user_id=user.id, plan=plan, source=f"voucher:{code}", days=days))
         await db.commit()
         await db.refresh(user)
-        return {"user": await user_json(db, user)}
+        return {"user": await user_json(db, user, request.app.state.settings)}
     plan = _SERVER_VOUCHERS.get(code)
     if plan is None:
         raise ApiError(400, "invalid_voucher", "Voucher code not found")
     if PLAN_RANK.get(plan, 0) > PLAN_RANK.get(user.plan or "free", 0):
         user.plan = plan
         user.plan_until = None  # a permanent voucher replaces any timed one
+        db.add(PlanEvent(user_id=user.id, plan=plan, source=f"voucher:{code}", days=None))
         await db.commit()
         await db.refresh(user)
-    return {"user": await user_json(db, user)}
+    return {"user": await user_json(db, user, request.app.state.settings)}
 
 
 # ---------- profile: asked once after sign-in, editable on the Account page ----------
@@ -318,7 +337,7 @@ class ProfileIn(BaseModel):
 
 
 @router.put("/profile")
-async def save_profile(body: ProfileIn, user: User | None = Depends(current_user),
+async def save_profile(request: Request, body: ProfileIn, user: User | None = Depends(current_user),
                        db: AsyncSession = Depends(get_db)):
     """Save who the person is: sign language user or hearing person, age and what they use Phoenix for."""
     if user is None:
@@ -326,4 +345,4 @@ async def save_profile(body: ProfileIn, user: User | None = Depends(current_user
     user.mode, user.age, user.purpose = body.mode, body.age, body.purpose
     await db.commit()
     await db.refresh(user)
-    return {"user": await user_json(db, user)}
+    return {"user": await user_json(db, user, request.app.state.settings)}

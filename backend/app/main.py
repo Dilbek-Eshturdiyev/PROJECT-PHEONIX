@@ -78,6 +78,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.inference_semaphore = asyncio.Semaphore(settings.max_concurrent_inferences)
     app.state.stt_semaphore = asyncio.Semaphore(settings.max_concurrent_stt)
     app.state.ws_connections = 0
+    app.state.presence = {}  # account uid -> time.time() of the last sign of life (admin panel: who is online)
+    app.state.sign_sessions = set()  # live /ws/sign sessions
     from app.auth.providers import verify_github, verify_google
 
     app.state.verify_google = verify_google  # tests swap these for fakes
@@ -96,12 +98,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     install_error_handlers(app)
 
     from app.api import contributions, dictionary, history, meta, sentence
+    from app.api import admin
     from app.auth import router as auth
     from app.chat import ws as chat_ws
     from app.sign import ws as sign_ws
     from app.stt import router as stt
 
-    for module in (meta, auth, dictionary, history, contributions, sentence, stt, sign_ws, chat_ws):
+    for module in (meta, auth, dictionary, history, contributions, sentence, stt, sign_ws, chat_ws, admin):
         app.include_router(module.router)
     mount_frontend(app, settings)
     return app

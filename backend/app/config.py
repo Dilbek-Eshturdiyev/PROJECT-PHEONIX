@@ -63,6 +63,11 @@ class Settings(BaseSettings):
     # comma-separated. Empty = taken from config/auth.json "web_redirect_uris".
     auth_redirect_uris: str = ""
     session_days: int = 60
+    # Admin panel. Both must be set in .env, otherwise nobody can become admin (the code is never in the repo).
+    # ADMIN_CODE is typed into the voucher field by a signed-in person; it only works if their verified
+    # account email is in ADMIN_EMAILS (comma-separated). Removing an email revokes admin at once.
+    admin_code: str = ""
+    admin_emails: str = ""
     # Who may join the two-person chat (WS /ws/chat). auto = a Google/GitHub account is required as soon as
     # either sign-in is fully set up on this server; before that anyone may join. yes = always. no = never.
     chat_require_login: Literal["auto", "yes", "no"] = "auto"
@@ -97,6 +102,10 @@ class Settings(BaseSettings):
     @property
     def google_client_id_list(self) -> list[str]:
         return [c.strip() for c in self.google_client_ids.split(",") if c.strip()]
+
+    @property
+    def admin_email_list(self) -> list[str]:
+        return [e.strip().lower() for e in self.admin_emails.split(",") if e.strip()]
 
     @property
     def auth_redirect_uri_list(self) -> list[str]:
