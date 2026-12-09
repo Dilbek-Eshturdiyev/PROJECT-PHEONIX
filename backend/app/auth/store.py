@@ -83,6 +83,14 @@ async def expire_plan(db: AsyncSession, user: User) -> None:
         await db.refresh(user)
 
 
+async def expire_all(db: AsyncSession) -> int:
+    """Send every account whose plan end date has passed back to Free (admin panel lists, startup)."""
+    res = await db.execute(update(User).where(User.plan_until.is_not(None), User.plan_until <= _now())
+                           .values(plan="free", plan_until=None))
+    await db.commit()
+    return res.rowcount or 0
+
+
 async def delete_session(db: AsyncSession, token: str) -> None:
     await db.execute(delete(AuthSession).where(AuthSession.token_hash == hash_token(token)))
 

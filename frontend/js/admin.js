@@ -40,7 +40,7 @@ function left(iso) {
 export function initAdmin() {
   const root = document.getElementById('adm-root');
   let timer = null, busy = false;
-  const st = { q: '', plan: '', onlineOnly: false, days: '' };
+  const st = { q: '', plan: '', onlineOnly: false, days: '30' };
   let built = false;
   const $ = id => root.querySelector('#' + id);
 
@@ -71,11 +71,11 @@ export function initAdmin() {
             h('option', { value: '' }, 'Barcha rejalar'), h('option', { value: 'free' }, 'Bepul'),
             h('option', { value: 'pro' }, 'Pro'), h('option', { value: 'ultra' }, 'Ultra')),
           h('label', { class: 'adm-check' }, h('input', { type: 'checkbox', id: 'adm-onl' }), ' Faqat onlayn'),
-          h('label', { class: 'adm-days' }, 'Muddat: ',
+          h('label', { class: 'adm-days' }, 'Berish muddati: ',
             h('select', { id: 'adm-d', 'aria-label': 'Berilgan reja muddati' },
-              h('option', { value: '' }, 'cheksiz'), h('option', { value: '7' }, '7 kun'),
-              h('option', { value: '30' }, '30 kun'), h('option', { value: '90' }, '90 kun'),
-              h('option', { value: '365' }, '365 kun')))),
+              h('option', { value: '30' }, '30 kun (oylik)'), h('option', { value: '7' }, '7 kun'),
+              h('option', { value: '90' }, '90 kun'), h('option', { value: '365' }, '365 kun'),
+              h('option', { value: '' }, 'cheksiz')))),
         h('div', { class: 'adm-tablewrap' }, h('table', { class: 'adm-table adm-users', id: 'adm-users' }))),
 
       h('section', { class: 'adm-block' },
@@ -117,7 +117,8 @@ export function initAdmin() {
     $('adm-online').replaceChildren(
       stat('onlayn', o.online.now), stat('imo-ishora tarjima qilmoqda', o.online.signing),
       stat('suhbatda', o.online.chatting),
-      stat("ro'yxatdan o'tgan", o.users.total, `Bepul ${o.users.by_plan.free} · Pro ${o.users.by_plan.pro} · Ultra ${o.users.by_plan.ultra}`));
+      stat("ro'yxatdan o'tgan", o.users.total, `Bepul ${o.users.by_plan.free} · Pro ${o.users.by_plan.pro} · Ultra ${o.users.by_plan.ultra}`),
+      stat('7 kun ichida tugaydi', o.users.expiring_7d, 'Reja 30 kundan keyin o\u2018zi Bepulga qaytadi'));
     const m = o.money;
     $('adm-warn').textContent = m.payments_connected ? '' :
       "Haqiqiy to'lov tizimi hali ulanmagan: hozirgacha hech qanday haqiqiy pul tushmagan. Quyida voucher va qo'lda berilgan rejalarning ro'yxat narxi (Pro 39 000, Ultra 89 000 so'm/oy) bo'yicha qiymati.";
