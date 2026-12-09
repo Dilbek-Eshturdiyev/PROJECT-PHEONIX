@@ -81,6 +81,7 @@ async def test_users_list_and_plan_buttons(client, fakes):
     uh, u = await signin(client, "pupil", "pupil@example.com")
     r = await client.post(f"/api/admin/users/{u['id']}/plan", json={"plan": "ultra"}, headers=h)
     assert r.status_code == 200 and r.json()["user"]["plan"] == "ultra"
+    assert r.json()["user"]["plan_until"]  # a month by default
     assert (await client.get("/api/auth/me", headers=uh)).json()["user"]["plan"] == "ultra"  # effective at once
     r = await client.post(f"/api/admin/users/{u['id']}/plan", json={"plan": "pro", "days": 30}, headers=h)
     assert r.json()["user"]["plan"] == "pro" and r.json()["user"]["plan_until"]
@@ -138,3 +139,38 @@ async def test_announcements_flow(client, fakes):
     assert bad.status_code == 400
     empty = await client.post("/api/admin/announcements", headers=h, json={"kind": "notice", "text": ""})
     assert empty.status_code == 400
+
+
+async def test_grant_is_a_month_and_ends_by_itself(app, client, fakes):
+    from datetime import datetime, timedelta, timezone
+
+    from sqlalchemy import update
+
+    from app.models import User
+
+    h = await make_admin(client)
+    uh, u = await signin(client, "pupil", "pupil@example.com")
+    r = await client.post(f"/api/admin/users/{u['id']}/plan", json={"plan": "pro"}, headers=h)
+    until = datetime.fromisoformat(r.json()["user"]["plan_until"].replace("Z", "+00:00"))
+    assert timedelta(days=29, hours=23) < until - datetime.now(timezone.utc) <= timedelta(days=30)
+    # the month passes while nobody is signed in: the panel already shows Free, and so does the person's next request
+    async with app.state.sessionmaker() as db:
+        await db.execute(update(User).where(User.email == "pupil@example.com")
+                         .values(plan_until=datetime.now(timezone.utc) - timedelta(minutes=1)))
+        await db.commit()
+    o = (await client.get("/api/admin/overview", headers=h)).json()
+    assert o["users"]["by_plan"]["pro"] == 0 and o["users"]["by_plan"]["free"] == 2
+    row = next(x for x in (await client.get("/api/admin/users", headers=h)).json()["users"] if x["email"] == "pupil@example.com")
+    assert row["plan"] == "free" and row["plan_until"] is None
+    assert (await client.get("/api/auth/me", headers=uh)).json()["user"]["plan"] == "free"
+
+
+async def test_expiring_soon_count_and_voucher_is_a_month(client, fakes):
+    h = await make_admin(client)
+    uh, _ = await signin(client, "pupil", "pupil@example.com")
+    r = await client.post("/api/auth/plan/redeem", json={"code": "TBA ACADEMY"}, headers=uh)
+    assert r.json()["user"]["plan"] == "pro" and r.json()["user"]["plan_until"]
+    _, u2 = await signin(client, "other", "other@example.com")
+    await client.post(f"/api/admin/users/{u2['id']}/plan", json={"plan": "ultra", "days": 3}, headers=h)
+    o = (await client.get("/api/admin/overview", headers=h)).json()
+    assert o["users"]["expiring_7d"] == 1

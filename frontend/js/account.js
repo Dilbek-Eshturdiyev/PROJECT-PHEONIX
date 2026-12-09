@@ -76,6 +76,9 @@ function paintPlan() {
   $('#acct-meter').dataset.low = String(l <= Math.ceil(lim / 5));
   $('#acct-meter-t').textContent = t(plan === 'ultra' ? 'q.leftUltra' : pro ? 'q.leftPro' : 'q.left', { left: l.toLocaleString('ru-RU').replace(/\s/g, '\u00a0'), limit: lim.toLocaleString('ru-RU').replace(/\s/g, '\u00a0') });
   // Free: "Get Pro"; Pro: "Get Ultra"; Ultra: nothing left to buy
+  const end = $('#acct-plan-end'), until = getAuth()?.user?.plan_until;
+  end.hidden = !(pro && until);
+  if (!end.hidden) end.textContent = t('ac.until', { date: new Date(until).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) });
   const up = $('#acct-upgrade');
   up.hidden = plan === 'ultra';
   up.dataset.i18n = pro ? 'pr.buyU' : 'pr.buy'; up.textContent = t(up.dataset.i18n);

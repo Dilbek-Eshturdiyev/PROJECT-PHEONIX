@@ -257,14 +257,14 @@ async def logout(token: str | None = Depends(bearer_token), db: AsyncSession = D
 
 
 # Server-side voucher table: normalized_code -> plan granted
-_SERVER_VOUCHERS: dict[str, str] = {
-    "TBAACADEMY": "pro",
-    "DILBEK": "ultra",
-}
+_SERVER_VOUCHERS: dict[str, str] = {}  # permanent vouchers: none any more, every plan is monthly
 
 # Timed vouchers: normalized_code -> (plan, days). The plan ends by itself after `days`, checked on the server.
 # Each timed voucher works once per account. Partner: Mizan (free Pro for 10 days).
+# Every plan lasts a month (30 days) and then goes back to Free by itself.
 _TIMED_VOUCHERS: dict[str, tuple[str, int]] = {
+    "TBAACADEMY": ("pro", 30),
+    "DILBEK": ("ultra", 30),
     "MIZAN": ("pro", 10),
 }
 

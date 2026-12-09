@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.history import iso_utc
 from app.auth.router import is_admin
-from app.auth.store import providers_of
+from app.auth.store import expire_all, providers_of
 from app.deps import current_user, get_db
 from app.errors import ApiError
 from app.models import Announcement, PlanEvent, User
@@ -86,8 +86,11 @@ def _user_row(u: User, online: dict[str, dict], providers: list[str]) -> dict:
 
 @router.get("/api/admin/overview")
 async def overview(request: Request, _: User = Depends(require_admin), db: AsyncSession = Depends(get_db)):
+    await expire_all(db)  # plans whose month ended count as Free right now, not when the person next signs in
     online = _online(request.app)
     total = await db.scalar(select(func.count()).select_from(User))
+    soon = await db.scalar(select(func.count()).select_from(User).where(
+        User.plan_until.is_not(None), User.plan_until <= datetime.now(timezone.utc) + timedelta(days=7)))
     by_plan = {p: 0 for p in PLANS}
     for plan, n in (await db.execute(select(User.plan, func.count()).group_by(User.plan))).all():
         by_plan[plan if plan in by_plan else "free"] += n
@@ -112,7 +115,7 @@ async def overview(request: Request, _: User = Depends(require_admin), db: Async
             "chatting": sum(1 for o in online.values() if o["chat"]),
             "sign_connections": len(request.app.state.sign_sessions),
         },
-        "users": {"total": total or 0, "by_plan": by_plan},
+        "users": {"total": total or 0, "by_plan": by_plan, "expiring_7d": soon or 0},
         "money": {
             # Honest: no processor is connected, so nothing was really paid. "worth" is list price of
             # vouchers redeemed and plans granted by hand.
@@ -137,6 +140,7 @@ async def users(
     _: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
+    await expire_all(db)
     online = _online(request.app)
     stmt = select(User)
     if q.strip():
@@ -159,7 +163,8 @@ async def users(
 
 class PlanIn(BaseModel):
     plan: Literal["free", "pro", "ultra"]
-    days: int | None = Field(None, ge=1, le=3650)  # None = no end date
+    # Every plan is monthly: 30 days unless the admin picks another length. null = no end date (rare).
+    days: int | None = Field(30, ge=1, le=3650)
 
 
 @router.post("/api/admin/users/{uid}/plan")

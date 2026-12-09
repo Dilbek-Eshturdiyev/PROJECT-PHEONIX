@@ -442,7 +442,9 @@ async def test_pro_voucher_never_downgrades_ultra(client, fakes, app):
         await db.execute(update(User).where(User.email == "ultra@example.com").values(plan="ultra"))
         await db.commit()
     r2 = await client.post("/api/auth/plan/redeem", json={"code": "TBA ACADEMY"}, headers=headers)
-    assert r2.status_code == 200 and r2.json()["user"]["plan"] == "ultra"
+    assert r2.status_code == 409  # already higher: nothing changes, voucher not burned
+    me = await client.get("/api/auth/me", headers=headers)
+    assert me.json()["user"]["plan"] == "ultra"
 
 
 async def test_dilbek_voucher_sets_ultra(client, fakes):
@@ -490,4 +492,4 @@ async def test_mizan_does_not_touch_ultra(client, fakes, app):
     r2 = await client.post("/api/auth/plan/redeem", json={"code": "MIZAN"}, headers=headers)
     assert r2.status_code == 409
     me = await client.get("/api/auth/me", headers=headers)
-    assert me.json()["user"]["plan"] == "ultra" and me.json()["user"]["plan_until"] is None
+    assert me.json()["user"]["plan"] == "ultra" and me.json()["user"]["plan_until"]  # DILBEK = 30 days

@@ -747,6 +747,7 @@ const D = {
   "ch.fs": ["To'liq ekran", "На весь экран", "Full screen"],
   "ch.fsExit": ["To'liq ekrandan chiqish (Esc)", "Выйти из полного экрана (Esc)", "Exit full screen (Esc)"],
   "ac.admin": ["Admin panel", "Панель администратора", "Admin panel"],
+  "ac.until": ["Tugash muddati: {date}", "Действует до: {date}", "Valid until: {date}"],
   "ac.codeL": ["Voucher yoki kod bormi?", "Есть ваучер или код?", "Have a voucher or code?"],
   "ac.codeGo": ["Qo'llash", "Применить", "Apply"],
   "ac.codeOk": ["Qabul qilindi.", "Принято.", "Accepted."],
