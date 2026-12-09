@@ -35,6 +35,7 @@ function paintUser() {
   paintPlan();
   if (!u) return;
   $('#acct-admin').hidden = !u.is_admin;
+  $('#acct-code').hidden = !getAuth()?.token;   // vouchers and the owner's code are checked by the server, so only for Google/GitHub accounts
   const name = u.name || u.email || t('ac.noname');
   $('#acct-name').textContent = name;
   $('#acct-email').textContent = u.email || '';
@@ -322,6 +323,21 @@ export function initAccount() {
   $('#auth-agree').addEventListener('change', e => { e.target.closest('.check').toggleAttribute('data-on', e.target.checked); });
   document.querySelectorAll('[data-oauth]').forEach(b => b.addEventListener('click', startOAuth));
   $('#acct-prof-edit').addEventListener('click', () => openOnboarding(true));
+  // Voucher or owner code, for every plan (the payment page has no place for it once you are on Ultra)
+  $('#acct-code').addEventListener('submit', async e => {
+    e.preventDefault();
+    const input = $('#acct-code-in'), msg = $('#acct-code-msg'), code = input.value.trim();
+    if (!code) return;
+    try {
+      const r = await api.redeemVoucher(code);
+      setAuth({ ...getAuth(), user: r.user });
+      input.value = '';
+      if (r.user.is_admin) { location.hash = '#admin'; return; }
+      msg.textContent = t('ac.codeOk');
+    } catch (er) {
+      msg.textContent = t(er?.code === 'voucher_used' ? 'co.vUsed' : er?.code === 'plan_already' ? 'co.vHave' : er?.code === 'invalid_voucher' ? 'co.vBad' : '') || er?.message || '';
+    }
+  });
   $('#acct-logout').addEventListener('click', async () => {
     if (getAuth()) {
       try { await api.logout(); } catch (e) { /* the token is dropped either way */ }

@@ -797,6 +797,11 @@
           </dl>
           <p class="caption acct-prof-note" data-i18n="ac.profPrivate"></p>
         </div>
+        <form class="acct-code" id="acct-code" hidden novalidate>
+          <label class="caption" for="acct-code-in" data-i18n="ac.codeL"></label>
+          <div class="acct-code-row"><input id="acct-code-in" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"><button class="ph-btn ph-btn--quiet" type="submit" data-i18n="ac.codeGo"></button></div>
+          <p class="caption" id="acct-code-msg" role="status"></p>
+        </form>
         <div class="acct-actions"><a class="ph-btn" href="#admin" id="acct-admin" hidden data-i18n="ac.admin"></a><button class="ph-btn ph-btn--quiet" type="button" id="acct-logout" data-i18n="ac.logout"></button></div>
       </article>
 
