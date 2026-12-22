@@ -528,6 +528,7 @@ const D = {
   "co.apply": ["Qo'llash", "Применить", "Apply"],
   "co.vOk": ["{name} voucheri qabul qilindi: Pro siz uchun bepul.", "Ваучер {name} принят: Pro для вас бесплатно.", "{name} voucher accepted: Pro is free for you."],
   "co.vBad": ["Bunday voucher topilmadi. Harflarni tekshiring.", "Такой ваучер не найден. Проверьте буквы.", "No such voucher. Check the letters."],
+  "collab.t": ["Mizan bilan hamkorlik: 10 kun bepul Pro", "Партнёрство с Mizan: 10 дней Pro бесплатно", "In partnership with Mizan: 10 days of free Pro"],
   "pr.partnerT": ["Mizan hamkorligi: 10 kun bepul Pro", "Партнёрство с Mizan: 10 дней Pro бесплатно", "Mizan partnership: 10 days of Pro, free"],
   "pr.partnerD": ["Voucher kodini to'lov sahifasida kiriting. Google yoki GitHub bilan kirgan bo'lishingiz kerak; har akkauntga bir marta, 10 kundan keyin reja o'zi Bepul'ga qaytadi.", "Введите код на странице оплаты. Нужен вход через Google или GitHub; один раз на аккаунт, через 10 дней тариф сам вернётся на Бесплатный.", "Enter the code on the payment page. You need to be signed in with Google or GitHub; once per account, and after 10 days the plan goes back to Free by itself."],
   "co.vUsed": ["Bu voucher shu akkauntda allaqachon ishlatilgan.", "Этот ваучер уже использован на этом аккаунте.", "This voucher was already used on this account."],
