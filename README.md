@@ -4,6 +4,8 @@ Phoenix kar va eshitmaydigan odamlar bilan eshitadigan odamlar o'rtasidagi suhba
 
 > Hozir rus imo-ishora tili (RSL) va amerika imo-ishora tili (ASL) taniladi. O'zbek imo-ishora tili uchun ochiq ma'lumotlar to'plami yo'q, shuning uchun o'zbek tili hozircha **natija tili** sifatida ishlaydi.
 
+**Jonli sayt:** [project-pheonix-ruby.vercel.app](https://project-pheonix-ruby.vercel.app) · **Android APK:** [Releases](https://github.com/Dilbek-Eshturdiyev/PROJECT-PHEONIX/releases) · **Litsenziya:** [MIT](LICENSE)
+
 ## Mundarija
 
 1. [Loyiha nima qiladi](#loyiha-nima-qiladi)
@@ -212,6 +214,7 @@ Loyiha qanday rivojlangani rasmlarda: dizayn izlanishlari, Colab GPU va tayyor s
 
 ## Litsenziyalar
 
+- Phoenix kodi: MIT (`LICENSE`).
 - Slovo ma'lumotlar to'plami va rus modellari: CC BY-SA 4.0, © ai-forever (Kapitanov va boshq., "Slovo: Russian Sign Language Dataset", 2023).
 - ASL modeli (SignFlow-A) WLASL asosida: faqat notijorat foydalanish (C-UDA).
 - Whisper: MIT.
